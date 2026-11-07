@@ -34,7 +34,8 @@ export const useDraftsStore = defineStore('drafts', () => {
                     id: albumData.id,
                     name: albumData.name,
                     artist: albumData.artist,
-                    cover_url: albumData.cover_url
+                    cover_url: albumData.cover_url,
+                    artist_id: albumData.artist_id || null
                 },
                 tracks: tracksData.map(t => ({
                     id: t.id,

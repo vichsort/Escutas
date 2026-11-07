@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
-import { ChevronLeft, Edit3, Trash2, Download, Lock, Unlock } from 'lucide-vue-next'
+import { ChevronLeft, Trash2, Download, Lock, Unlock } from 'lucide-vue-next'
 import { formatAlbumDuration, getReleaseYear } from '@/utils/formatters'
 import BaseToggle from '@/components/ui/BaseToggle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -44,11 +44,6 @@ const modeOptions = [
                 <BaseButton variant="ghost" @click="$emit('export')" :disabled="isExporting" class="text-sm px-4 py-2">
                     <Download :size="16" />
                     {{ isExporting ? 'Exportando...' : 'Exportar' }}
-                </BaseButton>
-
-                <BaseButton variant="secondary" @click="$emit('edit')" class="text-sm px-4 py-2">
-                    <Edit3 :size="16" />
-                    Editar
                 </BaseButton>
 
                 <BaseButton variant="secondary" @click="$emit('toggle-privacy')" class="text-sm px-4 py-2">
