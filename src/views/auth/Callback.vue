@@ -2,25 +2,32 @@
 import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth_store'
+import { useLoadingStore } from '@/stores/loading_store'
 import { Loader2 } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const loadingStore = useLoadingStore()
 
 onMounted(async () => {
   const code = route.query.code
 
-  if (code) {
-    const success = await authStore.handleCallback(code)
+  try {
+    if (code) {
+      const success = await authStore.handleCallback(code)
 
-    if (success) {
-      router.replace({ path: '/', query: {} })
+      if (success) {
+        await router.replace({ path: '/', query: {} })
+      } else {
+        await router.replace({ path: '/', query: { error: 'login_failed' } })
+      }
     } else {
-      router.replace({ path: '/', query: { error: 'login_failed' } })
+      await router.replace({ path: '/' })
     }
-  } else {
-    router.replace({ path: '/' })
+  } finally {
+    // O overlay "Sincronizando com o Spotify..." foi ligado pelo guard do router
+    loadingStore.stop()
   }
 })
 </script>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, shallowRef, watch } from 'vue'
+import { computed, onMounted, shallowRef, watch } from 'vue'
 import { useRoute, RouterView } from 'vue-router'
 import ToastContainer from '@/components/layout/ToastContainer.vue'
 import GlobalLoader from '@/components/ui/GlobalLoader.vue'
@@ -11,7 +11,9 @@ import { Sun, Moon } from 'lucide-vue-next'
 
 const authStore = useAuthStore()
 
-onMounted(() => authStore.initAuth())
+onMounted(() => {
+  authStore.initAuth().catch((e) => console.error('Falha ao iniciar a sessão:', e))
+})
 
 const route = useRoute()
 const preferencesStore = usePreferencesStore()

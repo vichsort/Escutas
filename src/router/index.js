@@ -40,6 +40,10 @@ const router = createRouter({
     ]
 })
 
+// Marca o "Redirect Humanizado": o afterEach precisa saber que o overlay foi ligado pelo guard
+// (o `from` do afterEach é a rota de origem, não a rota protegida que foi barrada)
+let redirectedByAuthGuard = false
+
 // Antes da rota mudar
 router.beforeEach((to, from, next) => {
     const authStore = useAuthStore()
@@ -51,6 +55,7 @@ router.beforeEach((to, from, next) => {
         loadingStore.start('Você precisa estar logado para acessar a biblioteca.')
 
         // Redireciona para a home
+        redirectedByAuthGuard = true
         next({ name: 'home' })
     } else {
         // Rota de Callback do Spotify: Ligamos o loader aqui. 
@@ -68,11 +73,18 @@ router.afterEach((to, from) => {
 
     // Se acabamos de sofrer um "Redirect Humanizado" para a Home, 
     // seguramos o overlay por 1.5s para o usuário ter tempo de ler a mensagem.
-    if (to.name === 'home' && from.meta && from.meta.requiresAuth) {
+    if (redirectedByAuthGuard) {
+        redirectedByAuthGuard = false
         setTimeout(() => {
             loadingStore.stop()
         }, 1500)
     }
+})
+
+// Falha ao carregar uma rota (ex: chunk lazy): não deixa o overlay preso na tela
+router.onError(() => {
+    redirectedByAuthGuard = false
+    useLoadingStore().stop()
 })
 
 export default router
