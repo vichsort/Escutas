@@ -77,7 +77,6 @@ export function useReviewDetails(exportCardRef) {
     const handleTogglePrivacy = async () => {
         try {
             await reviewStore.updateReview(review.value.id, { is_private: !review.value.is_private })
-            review.value.is_private = !review.value.is_private
         } catch (e) {
             toastError(e.response?.data?.message || 'Erro ao salvar.')
         }
