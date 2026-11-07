@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { Mic2, Trophy } from 'lucide-vue-next'
 
+// `artist` é um item de GET /users/<id>/platinums (PlatinumTrophyOutput no back):
+// spotify_artist_id, artist_name, artist_image_url, is_platinum, percentage, ...
 const props = defineProps({
     artist: { type: Object, required: true }
 })
@@ -10,6 +12,10 @@ defineEmits(['click'])
 
 const RADIUS = 44
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+
+const name = computed(() => props.artist.artist_name)
+const imageUrl = computed(() => props.artist.artist_image_url)
+const isPlatinum = computed(() => props.artist.is_platinum === true)
 
 const dashOffset = computed(() =>
     CIRCUMFERENCE - (props.artist.percentage / 100) * CIRCUMFERENCE
@@ -32,7 +38,7 @@ const dashOffset = computed(() =>
 
             <!-- Avatar -->
             <div class="absolute inset-[6px] rounded-full overflow-hidden bg-gray-200 dark:bg-gray-800">
-                <img v-if="artist.image_url" :src="artist.image_url" :alt="artist.name"
+                <img v-if="imageUrl" :src="imageUrl" :alt="name"
                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <div v-else class="w-full h-full flex items-center justify-center">
                     <Mic2 :size="20" class="text-gray-400 dark:text-gray-600" />
@@ -40,7 +46,7 @@ const dashOffset = computed(() =>
             </div>
 
             <!-- Troféu se platina -->
-            <div v-if="artist.is_platinum"
+            <div v-if="isPlatinum"
                 class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center shadow-md">
                 <Trophy :size="10" class="text-black" />
             </div>
@@ -48,7 +54,7 @@ const dashOffset = computed(() =>
 
         <!-- Nome -->
         <p class="text-xs font-medium text-gray-700 dark:text-gray-300 text-center truncate w-full max-w-[72px]">
-            {{ artist.name }}
+            {{ name }}
         </p>
     </div>
 </template>
