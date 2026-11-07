@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import StreakBadge from '@/components/ui/StreakBadge.vue'
-import RankBadge from '@/components/ui/RankBadge.vue'
+import StreakBadge from '@/components/me/StreakBadge.vue'
+import RankBadge from '@/components/me/RankBadge.vue'
 
 const props = defineProps({
     profile: { type: Object, required: true },
