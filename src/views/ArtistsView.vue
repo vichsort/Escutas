@@ -27,7 +27,7 @@ const error = computed(() => artistStore.error)
 
 const handleAlbumClick = (album) => {
     selectedAlbum.value = {
-        id: album.album_id,
+        id: album.spotify_album_id,
         name: album.clean_name,
         artist: artist.value?.name,
         cover_url: album.cover_url,

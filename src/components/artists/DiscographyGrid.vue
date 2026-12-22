@@ -13,7 +13,7 @@ const emit = defineEmits(['album-click'])
 
 const handleClick = (album) => {
     if (album.is_completed) {
-        console.log('[DiscographyGrid] Álbum já revisado:', album.album_id)
+        console.log('[DiscographyGrid] Álbum já revisado:', album.spotify_album_id)
         return
     }
     emit('album-click', album)
@@ -30,11 +30,11 @@ const handleClick = (album) => {
         <SkeletonGrid v-if="isLoading" :count="8" />
 
         <div v-else-if="albums.length" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            <AlbumCard v-for="album in albums" :key="album.album_id" :album="{
+            <AlbumCard v-for="album in albums" :key="album.spotify_album_id" :album="{
                 name: album.clean_name,
                 artist: artistName,
                 cover_url: album.cover_url,
-                id: album.album_id
+                id: album.spotify_album_id
             }" :is-completed="album.is_completed"
                 :class="album.is_completed ? 'opacity-60 cursor-default' : 'cursor-pointer'"
                 @click="handleClick(album)" />

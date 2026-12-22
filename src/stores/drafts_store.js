@@ -35,7 +35,8 @@ export const useDraftsStore = defineStore('drafts', () => {
                     name: albumData.name,
                     artist: albumData.artist,
                     cover_url: albumData.cover_url,
-                    artist_id: albumData.artist_id || null
+                    // O rascunho já guarda o álbum como o POST /reviews espera: lá o campo é artist_id
+                    artist_id: albumData.spotify_artist_id || null
                 },
                 tracks: tracksData.map(t => ({
                     id: t.id,
