@@ -64,8 +64,12 @@ const handleSubmit = async () => {
 
             <div class="flex-1 w-full space-y-10">
 
-                <ReviewHeader :album="fullAlbum || tracks[0]" :tracks="tracks" :is-legacy-mode="isLegacyMode"
+                <ReviewHeader v-if="fullAlbum" :album="fullAlbum" :tracks="tracks" :is-legacy-mode="isLegacyMode"
                     @update:is-legacy-mode="isLegacyMode = $event" />
+                <div v-else class="space-y-4 pb-8 border-b border-gray-200 dark:border-gray-800/50 animate-pulse">
+                    <div class="h-12 w-3/4 bg-gray-200 dark:bg-surfaceDark rounded"></div>
+                    <div class="h-4 w-1/2 bg-gray-200 dark:bg-surfaceDark rounded"></div>
+                </div>
 
                 <div class="flex items-center gap-3">
                     <Lock :size="16" class="text-gray-400" />
@@ -100,7 +104,11 @@ const handleSubmit = async () => {
                 </div>
             </div>
 
-            <AlbumDetailsSidebar :album="fullAlbum || tracks[0]" />
+            <AlbumDetailsSidebar v-if="fullAlbum" :album="fullAlbum" />
+            <div v-else class="hidden lg:block w-80 flex-shrink-0 space-y-6 animate-pulse">
+                <div class="w-full aspect-square bg-gray-200 dark:bg-surfaceDark rounded-xl"></div>
+                <div class="h-6 w-3/4 bg-gray-200 dark:bg-surfaceDark rounded"></div>
+            </div>
 
         </div>
     </div>
