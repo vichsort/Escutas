@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { Search, Disc } from 'lucide-vue-next'
 import { useSearch } from '@/composables/useSearch'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -9,6 +10,8 @@ import ArtistCard from '@/components/artists/ArtistCard.vue'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
+
+const router = useRouter()
 
 const { 
     query, 
@@ -31,8 +34,7 @@ const handleAlbumClick = (album) => {
 }
 
 const handleArtistClick = (artist) => {
-    // TODO: Redirecionar para o slug do artista no futuro
-    console.log('Navegar para o perfil do artista:', artist.name)
+    router.push({ name: 'artist', params: { id: artist.id } })
 }
 
 const onReviewSuccess = () => {
