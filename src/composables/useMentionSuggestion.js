@@ -1,7 +1,7 @@
 import { VueRenderer } from '@tiptap/vue-3'
 import tippy from 'tippy.js'
 import BlogMentionDropdown from '@/components/blog/BlogMentionDropdown.vue'
-import api from '@/services/api_service'
+import searchService from '@/services/search_service'
 
 export function useMentionSuggestion() {
     return {
@@ -11,8 +11,7 @@ export function useMentionSuggestion() {
         items: async ({ query }) => {
             if (!query || query.length < 2) return []
             try {
-                const response = await api.get('/search/quick', { params: { q: query } })
-                return response.data.data ?? []
+                return (await searchService.quickSearch(query)) ?? []
             } catch {
                 return []
             }
