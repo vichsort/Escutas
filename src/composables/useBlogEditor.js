@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useBlogStore } from '@/stores/blog_store'
 import { MENTION_ROUTES } from '@/constants/link_constants'
+import { postErrorMessage } from '@/utils/post_errors'
 
 const AUTOSAVE_DELAY = 1500
 
@@ -90,7 +91,7 @@ export function useBlogEditor(postId = null) {
 
             return post
         } catch (e) {
-            error.value = e.response?.data?.message || 'Erro ao salvar.'
+            error.value = postErrorMessage(e.response?.data) || 'Erro ao salvar.'
         } finally {
             isSaving.value = false
             isPublishing.value = false
