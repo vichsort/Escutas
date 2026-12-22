@@ -20,6 +20,11 @@ class BlogService {
         return response.data.data
     }
 
+    async getMyPost(postId) {
+        const response = await api.get(`/blog/my-posts/${postId}`)
+        return response.data.data
+    }
+
     async createPost(payload) {
         // payload esperado: { title, content, mentions: [...] }
         const response = await api.post('/blog', payload)

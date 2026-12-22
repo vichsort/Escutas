@@ -16,7 +16,10 @@ export function useBlogEditor(postId = null) {
     const isPublishing = ref(false)
     const error = ref(null)
     const savedPostId = ref(postId)
+    // Post existente: nada é gravado antes de o conteúdo original estar no editor
+    const isLoaded = ref(!postId)
     let autosaveTimer = null
+    let saveQueue = Promise.resolve()
 
     // Mapeamento target_type para rota
     const resolveMentionRoute = (targetType, attrs) => {
@@ -42,7 +45,7 @@ export function useBlogEditor(postId = null) {
     }
 
     const buildPayload = () => {
-        if (!editorInstance.value) return null
+        if (!isLoaded.value || !editorInstance.value || editorInstance.value.isDestroyed) return null
         const json = editorInstance.value.getJSON()
         const html = editorInstance.value.getHTML()
         return {
@@ -53,9 +56,9 @@ export function useBlogEditor(postId = null) {
         }
     }
 
-    const save = async (publish = false) => {
+    const persist = async (publish) => {
         const payload = buildPayload()
-        if (!payload || !payload.title) return
+        if (!payload) return
 
         if (publish) payload.status = 'PUBLISHED'
 
@@ -69,6 +72,8 @@ export function useBlogEditor(postId = null) {
             } else {
                 post = await blogStore.createPost(payload)
                 savedPostId.value = post.id
+                // A API cria sempre como rascunho: publicar exige o PUT
+                if (publish) post = await blogStore.updatePost(post.id, payload)
             }
 
             if (publish) {
@@ -84,10 +89,17 @@ export function useBlogEditor(postId = null) {
         }
     }
 
+    // Um salvamento por vez, para o autosave não criar o mesmo post duas vezes
+    const save = (publish = false) => {
+        saveQueue = saveQueue.then(() => persist(publish))
+        return saveQueue
+    }
+
     const scheduleAutosave = () => {
         clearTimeout(autosaveTimer)
         autosaveTimer = setTimeout(() => {
-            if (title.value) save(false)
+            // Post já criado vai mesmo sem título, para o erro da API aparecer
+            if (title.value || savedPostId.value) save(false)
         }, AUTOSAVE_DELAY)
     }
 
@@ -95,6 +107,20 @@ export function useBlogEditor(postId = null) {
         title.value = post.title
         coverImageUrl.value = post.cover_image_url || ''
         savedPostId.value = post.id
+        // Sem disparar autosave e fora do histórico, senão o desfazer esvaziaria o post
+        editorInstance.value.chain()
+            .setMeta('addToHistory', false)
+            .setContent(post.content, { emitUpdate: false })
+            .run()
+        isLoaded.value = true
+    }
+
+    const loadPost = async () => {
+        try {
+            initWithPost(await blogStore.fetchMyPost(postId))
+        } catch (e) {
+            error.value = e.response?.data?.message || 'Erro ao carregar o post.'
+        }
     }
 
     const initWithMention = (targetType, targetId, targetName) => {
@@ -114,9 +140,10 @@ export function useBlogEditor(postId = null) {
         isPublishing,
         error,
         savedPostId,
+        isLoaded,
         save,
         scheduleAutosave,
-        initWithPost,
+        loadPost,
         initWithMention,
         resolveMentionRoute,
         extractMentions

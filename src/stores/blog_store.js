@@ -98,6 +98,19 @@ export const useBlogStore = defineStore('blog', () => {
         }
     }
 
+    async function fetchMyPost(postId) {
+        isLoading.value.post = true
+        error.value = null
+        try {
+            return await blogService.getMyPost(postId)
+        } catch (err) {
+            error.value = err.response?.data?.message || 'Erro ao carregar o post.'
+            throw err
+        } finally {
+            isLoading.value.post = false
+        }
+    }
+
     async function createPost(payload) {
         isLoading.value.action = true
         error.value = null
@@ -157,6 +170,7 @@ export const useBlogStore = defineStore('blog', () => {
         fetchPosts,
         fetchMyPosts,
         fetchPostBySlug,
+        fetchMyPost,
         createPost,
         updatePost,
         deletePost

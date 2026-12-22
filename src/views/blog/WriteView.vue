@@ -1,23 +1,21 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useBlogStore } from '@/stores/blog_store'
 import { useBlogEditor } from '@/composables/useBlogEditor'
 import PostEditor from '@/components/blog/PostEditor.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const route = useRoute()
-const blogStore = useBlogStore()
 
 const postId = route.params.id || null
-const { title, coverImageUrl, editorInstance, isSaving, isPublishing, error, save, scheduleAutosave, initWithPost, initWithMention } = useBlogEditor(postId)
+const { title, coverImageUrl, editorInstance, isSaving, isPublishing, error, isLoaded, save, scheduleAutosave, loadPost, initWithMention } = useBlogEditor(postId)
 
 const postEditorRef = ref(null)
 
 const onEditorReady = () => {
     if (postEditorRef.value?.editor) {
-        editorInstance.value = postEditorRef.value.editor.value
+        editorInstance.value = postEditorRef.value.editor
     }
 }
 
@@ -25,15 +23,7 @@ onMounted(async () => {
     await Promise.resolve()
     onEditorReady()
 
-    if (postId) {
-        const post = blogStore.currentPost
-        if (post && post.id === postId) {
-            initWithPost(post)
-            if (editorInstance.value) {
-                editorInstance.value.commands.setContent(post.content, false)
-            }
-        }
-    }
+    if (postId) await loadPost()
 
     const { mentionType, mentionId, mentionName } = route.query
     if (mentionType && mentionId && mentionName) {
@@ -56,28 +46,35 @@ const handleUpdate = () => {
             </h1>
             <div class="flex items-center gap-2">
                 <span v-if="error" class="text-sm text-red-500">{{ error }}</span>
-                <BaseButton variant="ghost" :disabled="isSaving || isPublishing" @click="save(false)">
+                <BaseButton variant="ghost" :disabled="!isLoaded || isSaving || isPublishing" @click="save(false)">
                     {{ isSaving ? 'Salvando...' : 'Salvar rascunho' }}
                 </BaseButton>
-                <BaseButton variant="primary" :disabled="isSaving || isPublishing" @click="save(true)">
+                <BaseButton variant="primary" :disabled="!isLoaded || isSaving || isPublishing" @click="save(true)">
                     {{ isPublishing ? 'Publicando...' : 'Publicar' }}
                 </BaseButton>
             </div>
         </div>
 
-        <!-- Campos -->
-        <BaseInput v-model="title" placeholder="Título do post" />
+        <p v-if="!isLoaded && !error" class="text-sm text-gray-400">Carregando...</p>
 
-        <BaseInput v-model="coverImageUrl" placeholder="URL da imagem de capa (opcional)" />
+        <!-- Só libera a edição com o post carregado; v-show mantém o editor montado -->
+        <div v-show="isLoaded" class="space-y-6">
 
-        <!-- Preview da capa -->
-        <div v-if="coverImageUrl" class="rounded-xl overflow-hidden aspect-video bg-gray-100 dark:bg-gray-800">
-            <img :src="coverImageUrl" alt="Capa do post" class="w-full h-full object-cover"
-                @error="coverImageUrl = ''" />
+            <!-- Campos -->
+            <BaseInput v-model="title" placeholder="Título do post" />
+
+            <BaseInput v-model="coverImageUrl" placeholder="URL da imagem de capa (opcional)" />
+
+            <!-- Preview da capa -->
+            <div v-if="coverImageUrl" class="rounded-xl overflow-hidden aspect-video bg-gray-100 dark:bg-gray-800">
+                <img :src="coverImageUrl" alt="Capa do post" class="w-full h-full object-cover"
+                    @error="coverImageUrl = ''" />
+            </div>
+
+            <!-- Editor -->
+            <PostEditor ref="postEditorRef" :model-value="''" :on-update="handleUpdate" @vue:mounted="onEditorReady" />
+
         </div>
-
-        <!-- Editor -->
-        <PostEditor ref="postEditorRef" :model-value="''" :on-update="handleUpdate" @vue:mounted="onEditorReady" />
 
     </div>
 </template>
