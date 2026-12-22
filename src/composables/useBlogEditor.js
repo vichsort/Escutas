@@ -35,7 +35,8 @@ export function useBlogEditor(postId = null) {
                 mentions.push({
                     target_type: node.attrs.targetType,
                     target_id: node.attrs.targetId,
-                    target_name: node.attrs.label
+                    target_name: node.attrs.label,
+                    ...(node.attrs.spotifyAlbumId && { spotify_album_id: node.attrs.spotifyAlbumId })
                 })
             }
             if (node.content) node.content.forEach(walk)
@@ -128,7 +129,7 @@ export function useBlogEditor(postId = null) {
         if (!editorInstance.value) return
         editorInstance.value.commands.insertContent({
             type: 'mention',
-            attrs: { targetType, targetId, label: targetName }
+            attrs: { id: targetId, targetType, targetId, label: targetName }
         })
     }
 

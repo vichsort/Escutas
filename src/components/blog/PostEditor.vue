@@ -16,6 +16,25 @@ const props = defineProps({
 
 const mentionSuggestion = useMentionSuggestion()
 
+// Nomes dos data-* combinados com a lista permitida de HTML da API
+const dataAttribute = (name, htmlName) => ({
+    default: null,
+    parseHTML: element => element.getAttribute(htmlName),
+    renderHTML: attributes => attributes[name] ? { [htmlName]: attributes[name] } : {}
+})
+
+const BlogMention = Mention.extend({
+    addAttributes() {
+        return {
+            ...this.parent?.(),
+            targetType: dataAttribute('targetType', 'data-target-type'),
+            targetId: dataAttribute('targetId', 'data-target-id'),
+            spotifyAlbumId: dataAttribute('spotifyAlbumId', 'data-spotify-album-id'),
+            spotifyArtistId: dataAttribute('spotifyArtistId', 'data-spotify-artist-id')
+        }
+    }
+})
+
 const emit = defineEmits(['update:modelValue'])
 
 const editor = useEditor({
@@ -31,7 +50,7 @@ const editor = useEditor({
                 class: 'text-primary underline cursor-pointer'
             }
         }),
-        Mention.configure({
+        BlogMention.configure({
             HTMLAttributes: { class: 'mention-chip' },
             suggestion: mentionSuggestion
         })
