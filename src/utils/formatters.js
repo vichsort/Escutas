@@ -1,3 +1,6 @@
+// O dia é sempre o de Brasília, como na API, e não o do fuso do aparelho
+const TIME_ZONE = 'America/Sao_Paulo'
+
 /**
  * Soma a duração de um array de faixas e retorna no formato do Spotify (ex: "37min 54s" ou "1 h 15 min")
  */
@@ -62,7 +65,8 @@ export function formatDate(dateString) {
     return new Date(dateString).toLocaleDateString('pt-BR', {
         day: '2-digit',
         month: 'short',
-        year: 'numeric'
+        year: 'numeric',
+        timeZone: TIME_ZONE
     })
 }
 
@@ -71,5 +75,16 @@ export function formatDate(dateString) {
  */
 export function formatShortDate(dateString) {
     if (!dateString) return ''
-    return new Date(dateString).toLocaleDateString('pt-BR')
+    return new Date(dateString).toLocaleDateString('pt-BR', { timeZone: TIME_ZONE })
+}
+
+/**
+ * Mês (1-12) e ano de uma data em Brasília; sem argumento, os atuais
+ */
+export function getMonthYear(date = new Date()) {
+    const [month, year] = new Date(date)
+        .toLocaleDateString('en-US', { month: 'numeric', year: 'numeric', timeZone: TIME_ZONE })
+        .split('/')
+        .map(Number)
+    return { month, year }
 }

@@ -3,6 +3,7 @@ import { ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
+import { getMonthYear } from '@/utils/formatters'
 import CalendarYear from '@/components/me/CalendarYear.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 
@@ -10,9 +11,9 @@ const userStore = useUserStore()
 const authStore = useAuthStore()
 const router = useRouter()
 
-const now = new Date()
-const month = ref(now.getMonth() + 1)
-const year = ref(now.getFullYear())
+const now = getMonthYear()
+const month = ref(now.month)
+const year = ref(now.year)
 
 const fetch = () => {
     userStore.fetchUserCalendar(authStore.user.id, month.value, year.value)

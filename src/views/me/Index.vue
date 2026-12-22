@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
+import { getMonthYear } from '@/utils/formatters'
 import UserHeader from '@/components/me/UserHeader.vue'
 import UserStats from '@/components/me/UserStats.vue'
 import PlatinumPreview from '@/components/me/PlatinumPreview.vue'
@@ -10,9 +11,7 @@ import CalendarPreview from '@/components/me/CalendarPreview.vue'
 const userStore = useUserStore()
 const authStore = useAuthStore()
 
-const now = new Date()
-const month = now.getMonth() + 1
-const year = now.getFullYear()
+const { month, year } = getMonthYear()
 
 onMounted(() => {
     userStore.fetchFullDashboard(authStore.user.id, month, year)

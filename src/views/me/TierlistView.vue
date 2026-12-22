@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
+import { getMonthYear } from '@/utils/formatters'
 import TierlistExport from '@/components/me/TierlistExport.vue'
 import { ChevronLeft, Download } from 'lucide-vue-next'
 import html2canvas from 'html2canvas'
@@ -15,8 +16,9 @@ const authStore = useAuthStore()
 const exportRef = ref(null)
 const isExporting = ref(false)
 
-const month = Number(route.query.month) || new Date().getMonth() + 1
-const year = Number(route.query.year) || new Date().getFullYear()
+const now = getMonthYear()
+const month = Number(route.query.month) || now.month
+const year = Number(route.query.year) || now.year
 
 const TIERS = ['S', 'A', 'B', 'C', 'D', 'E']
 

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import StreakBadge from '@/components/me/StreakBadge.vue'
 import RankBadge from '@/components/me/RankBadge.vue'
+import { getMonthYear } from '@/utils/formatters'
 
 const props = defineProps({
     profile: { type: Object, required: true },
@@ -16,7 +17,7 @@ const rankList = computed(() => Object.values(props.ranks))
 
 const joinedYear = computed(() => {
     if (!props.profile.joined_at) return null
-    return new Date(props.profile.joined_at).getFullYear()
+    return getMonthYear(props.profile.joined_at).year
 })
 </script>
 
