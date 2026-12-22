@@ -9,7 +9,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 const route = useRoute()
 
 const postId = route.params.id || null
-const { title, coverImageUrl, editorInstance, isSaving, isPublishing, error, isLoaded, save, scheduleAutosave, loadPost, initWithMention } = useBlogEditor(postId)
+const { title, coverImageUrl, editorInstance, isSaving, isPublishing, error, isLoaded, isPublished, save, scheduleAutosave, loadPost, initWithMention } = useBlogEditor(postId)
 
 const postEditorRef = ref(null)
 
@@ -47,7 +47,7 @@ const handleUpdate = () => {
             <div class="flex items-center gap-2">
                 <span v-if="error" class="text-sm text-red-500">{{ error }}</span>
                 <BaseButton variant="ghost" :disabled="!isLoaded || isSaving || isPublishing" @click="save(false)">
-                    {{ isSaving ? 'Salvando...' : 'Salvar rascunho' }}
+                    {{ isSaving ? 'Salvando...' : isPublished ? 'Salvar alterações' : 'Salvar rascunho' }}
                 </BaseButton>
                 <BaseButton variant="primary" :disabled="!isLoaded || isSaving || isPublishing" @click="save(true)">
                     {{ isPublishing ? 'Publicando...' : 'Publicar' }}

@@ -18,6 +18,8 @@ export function useBlogEditor(postId = null) {
     const savedPostId = ref(postId)
     // Post existente: nada é gravado antes de o conteúdo original estar no editor
     const isLoaded = ref(!postId)
+    // Edição de post publicado só vai ao ar pelo botão, nunca pelo autosave
+    const isPublished = ref(false)
     let autosaveTimer = null
     let saveQueue = Promise.resolve()
 
@@ -57,7 +59,10 @@ export function useBlogEditor(postId = null) {
         }
     }
 
-    const persist = async (publish) => {
+    const persist = async (publish, isAutosave) => {
+        // Conferido aqui, na vez da fila: o post pode ter sido publicado depois do agendamento
+        if (isAutosave && isPublished.value) return
+
         const payload = buildPayload()
         if (!payload) return
 
@@ -77,6 +82,8 @@ export function useBlogEditor(postId = null) {
                 if (publish) post = await blogStore.updatePost(post.id, payload)
             }
 
+            isPublished.value = post.status === 'PUBLISHED'
+
             if (publish) {
                 router.push({ name: 'blog-post', params: { slug: post.slug } })
             }
@@ -91,8 +98,8 @@ export function useBlogEditor(postId = null) {
     }
 
     // Um salvamento por vez, para o autosave não criar o mesmo post duas vezes
-    const save = (publish = false) => {
-        saveQueue = saveQueue.then(() => persist(publish))
+    const save = (publish = false, isAutosave = false) => {
+        saveQueue = saveQueue.then(() => persist(publish, isAutosave))
         return saveQueue
     }
 
@@ -100,7 +107,7 @@ export function useBlogEditor(postId = null) {
         clearTimeout(autosaveTimer)
         autosaveTimer = setTimeout(() => {
             // Post já criado vai mesmo sem título, para o erro da API aparecer
-            if (title.value || savedPostId.value) save(false)
+            if (title.value || savedPostId.value) save(false, true)
         }, AUTOSAVE_DELAY)
     }
 
@@ -108,6 +115,7 @@ export function useBlogEditor(postId = null) {
         title.value = post.title
         coverImageUrl.value = post.cover_image_url || ''
         savedPostId.value = post.id
+        isPublished.value = post.status === 'PUBLISHED'
         // Sem disparar autosave e fora do histórico, senão o desfazer esvaziaria o post
         editorInstance.value.chain()
             .setMeta('addToHistory', false)
@@ -142,6 +150,7 @@ export function useBlogEditor(postId = null) {
         error,
         savedPostId,
         isLoaded,
+        isPublished,
         save,
         scheduleAutosave,
         loadPost,
