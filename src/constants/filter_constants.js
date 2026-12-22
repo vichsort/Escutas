@@ -2,7 +2,9 @@ export const TIER_OPTIONS = [
     { label: 'Peak', value: 'S' },
     { label: 'Ótimos', value: 'A' },
     { label: 'Médios', value: 'B' },
-    { label: 'Ruins', value: 'C' }
+    { label: 'Ruins', value: 'C' },
+    { label: 'Muito ruins', value: 'D' },
+    { label: 'Péssimos', value: 'E' }
 ]
 
 export const SORT_OPTIONS = [
