@@ -29,9 +29,8 @@ export const useInteractionStore = defineStore('interactions', () => {
         isLoading.value.comments = true
         error.value = null
         try {
-            const data = await interactionService.getComments(targetType, targetId, page, perPage)
-            
-            const newItems = data.items || data.data || []
+            const { data: newItems, meta } = await interactionService.getComments(targetType, targetId, page, perPage)
+
             if (reset) {
                 currentComments.value.items = newItems
             } else {
@@ -40,8 +39,8 @@ export const useInteractionStore = defineStore('interactions', () => {
             
             currentComments.value.page = page
             currentComments.value.per_page = perPage
-            currentComments.value.total = data.total_items || data.total || currentComments.value.items.length
-            currentComments.value.has_next = page < (data.total_pages || data.pages || 1)
+            currentComments.value.total = meta.total_items
+            currentComments.value.has_next = meta.has_next
         } catch (err) {
             console.error('Erro ao buscar comentários:', err)
             error.value = 'Falha ao carregar comentários.'

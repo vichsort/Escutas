@@ -16,9 +16,7 @@ const route = useRoute()
 const authStore = useAuthStore()
 const userStore = useUserStore()
 
-const recentReviews = computed(() => {
-    return userStore.currentReviews?.items || userStore.currentReviews?.data || []
-})
+const recentReviews = computed(() => userStore.currentReviews?.data || [])
 const isLoading = computed(() => userStore.isLoading.reviews)
 
 const fetchSidebarReviews = () => {
