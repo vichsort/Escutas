@@ -46,7 +46,7 @@ export const useAlbumStore = defineStore('albums', () => {
             const result = await albumService.curateAlbum(spotifyId, isCanonical)
             
             // Otimismo na UI: atualiza a flag localmente se o álbum estiver aberto na tela
-            if (currentAlbum.value && currentAlbum.value.spotify_id === spotifyId) {
+            if (currentAlbum.value && currentAlbum.value.id === spotifyId) {
                 currentAlbum.value.is_canonical = isCanonical
             }
             return result
