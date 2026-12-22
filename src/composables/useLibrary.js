@@ -21,7 +21,6 @@ export function useLibrary() {
     const filters = reactive({
         search: '',
         tier: null,
-        genre: null,
         is_private: null,
         sort_by: 'created_at', // Padrão: mais recentes
         sort_order: 'desc'
@@ -51,12 +50,10 @@ export function useLibrary() {
 
             await userStore.fetchUserReviews('me', params)
 
-            const responseData = userStore.currentReviews
-            if (!responseData) return
+            const response = userStore.currentReviews
+            if (!response) return
 
-            const items = responseData.items || responseData.data || []
-            const total = responseData.total_items ?? responseData.meta?.total_items ?? items.length
-            const pages = responseData.total_pages ?? responseData.meta?.total_pages ?? responseData.pages ?? 1
+            const { data: items, meta } = response
 
             if (reset) {
                 reviews.value = items
@@ -64,8 +61,8 @@ export function useLibrary() {
                 reviews.value = [...reviews.value, ...items]
             }
 
-            pagination.total = total
-            pagination.has_next = pagination.page < pages
+            pagination.total = meta.total_items
+            pagination.has_next = pagination.page < meta.total_pages
 
         } catch (error) {
             console.error('Erro ao buscar biblioteca:', error)

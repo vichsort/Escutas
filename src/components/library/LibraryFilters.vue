@@ -32,7 +32,6 @@ const activeFilterCount = computed(() => {
     let count = 0
     if (props.filters.tier) count++
     if (props.filters.is_private) count++
-    // if (props.filters.genre) count++ (a gente faz isso dps)
     return count
 })
 
