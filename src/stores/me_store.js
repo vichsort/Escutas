@@ -24,12 +24,19 @@ export const useMeStore = defineStore('me', () => {
         }
     }
 
-    async function fetchNowPlaying() {
+    let isFetchingNowPlaying = false
+
+    // silent: atualização periódica, que não avisa da falha nem tira o cartão da tela por causa dela
+    async function fetchNowPlaying(silent = false) {
+        if (isFetchingNowPlaying) return
+        isFetchingNowPlaying = true
         try {
-            nowPlaying.value = await meService.getNowPlaying()
+            nowPlaying.value = await meService.getNowPlaying(silent)
         } catch (err) {
             console.error('Erro ao buscar o que está tocando:', err)
-            nowPlaying.value = null
+            if (!silent) nowPlaying.value = null
+        } finally {
+            isFetchingNowPlaying = false
         }
     }
 

@@ -32,8 +32,8 @@ api.interceptors.response.use(
             }
         }
 
-        // Limite de requisições: avisa aqui, para todas as rotas
-        if (error.response?.status === 429 && getActivePinia()) {
+        // Limite de requisições: avisa aqui, para todas as rotas (menos as chamadas em segundo plano, com silent)
+        if (error.response?.status === 429 && !error.config?.silent && getActivePinia()) {
             useToastStore().add(error.response.data?.message || 'Você está indo rápido demais! Tente de novo em instantes.')
         }
         return Promise.reject(error)

@@ -6,8 +6,8 @@ class MeService {
         return response.data.data
     }
 
-    async getNowPlaying() {
-        const response = await api.get('/me/now-playing')
+    async getNowPlaying(silent = false) {
+        const response = await api.get('/me/now-playing', { silent })
         return response.data.data
     }
 

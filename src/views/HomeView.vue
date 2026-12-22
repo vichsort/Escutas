@@ -1,10 +1,13 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
+import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { useAuthStore } from '@/stores/auth_store'
 import { useMeStore } from '@/stores/me_store'
 import AlbumCard from '@/components/albums/AlbumCard.vue'
 import NowPlayingCard from '@/components/media/NowPlayingCard.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
+
+const NOW_PLAYING_INTERVAL = 30000
 
 const authStore = useAuthStore()
 const meStore = useMeStore()
@@ -30,6 +33,22 @@ onMounted(async () => {
   } finally {
     isPageLoading.value = false
   }
+})
+
+const refreshNowPlaying = () => {
+  if (authStore.isAuthenticated) meStore.fetchNowPlaying(true)
+}
+
+// Só com a aba visível; ao voltar para ela, atualiza na hora e recomeça a contagem
+const visibility = useDocumentVisibility()
+const { pause, resume } = useIntervalFn(refreshNowPlaying, NOW_PLAYING_INTERVAL, {
+  immediate: visibility.value === 'visible'
+})
+
+watch(visibility, (state) => {
+  if (state !== 'visible') return pause()
+  refreshNowPlaying()
+  resume()
 })
 
 const handleAlbumClick = (album) => {
