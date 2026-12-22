@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useBlogStore } from '@/stores/blog_store'
 import { MENTION_ROUTES } from '@/constants/link_constants'
+import { useToast } from '@/composables/useToast'
 import { postErrorMessage } from '@/utils/post_errors'
 
 const AUTOSAVE_DELAY = 1500
@@ -9,6 +10,7 @@ const AUTOSAVE_DELAY = 1500
 export function useBlogEditor(postId = null) {
     const router = useRouter()
     const blogStore = useBlogStore()
+    const { toastError } = useToast()
 
     const title = ref('')
     const coverImageUrl = ref('')
@@ -23,6 +25,9 @@ export function useBlogEditor(postId = null) {
     const isPublished = ref(false)
     let autosaveTimer = null
     let saveQueue = Promise.resolve()
+    // Alteração do usuário que ainda não foi gravada
+    let isDirty = false
+    let isLeaving = false
 
     // Mapeamento target_type para rota
     const resolveMentionRoute = (targetType, attrs) => {
@@ -69,6 +74,9 @@ export function useBlogEditor(postId = null) {
 
         if (publish) payload.status = 'PUBLISHED'
 
+        const wasDirty = isDirty
+        isDirty = false
+
         try {
             publish ? isPublishing.value = true : isSaving.value = true
             error.value = null
@@ -79,6 +87,8 @@ export function useBlogEditor(postId = null) {
             } else {
                 post = await blogStore.createPost(payload)
                 savedPostId.value = post.id
+                // Recarregar passa a reabrir o rascunho. Saindo da tela, não: cancelaria a navegação do usuário
+                if (!isLeaving) router.replace({ name: 'blog-edit', params: { id: post.id } })
                 // A API cria sempre como rascunho: publicar exige o PUT
                 if (publish) post = await blogStore.updatePost(post.id, payload)
             }
@@ -91,6 +101,7 @@ export function useBlogEditor(postId = null) {
 
             return post
         } catch (e) {
+            isDirty = isDirty || wasDirty
             error.value = postErrorMessage(e.response?.data) || 'Erro ao salvar.'
         } finally {
             isSaving.value = false
@@ -104,12 +115,31 @@ export function useBlogEditor(postId = null) {
         return saveQueue
     }
 
+    // Post já criado vai mesmo sem título, para o erro da API aparecer
+    const canAutosave = () => isLoaded.value && !isPublished.value && !!(title.value || savedPostId.value)
+
+    const markDirty = () => { isDirty = true }
+
     const scheduleAutosave = () => {
+        markDirty()
         clearTimeout(autosaveTimer)
         autosaveTimer = setTimeout(() => {
-            // Post já criado vai mesmo sem título, para o erro da API aparecer
-            if (title.value || savedPostId.value) save(false, true)
+            if (canAutosave()) save(false, true)
         }, AUTOSAVE_DELAY)
+    }
+
+    // Segura a saída da tela até gravar o que falta, enquanto o editor ainda existe
+    const saveBeforeLeave = async () => {
+        isLeaving = true
+        await saveQueue
+        // Repete porque dá para digitar durante o salvamento; se falhar, avisa e deixa sair
+        while (isDirty && canAutosave()) {
+            if (!await save(false, true)) {
+                toastError(error.value)
+                break
+            }
+        }
+        clearTimeout(autosaveTimer)
     }
 
     const initWithPost = (post) => {
@@ -153,7 +183,9 @@ export function useBlogEditor(postId = null) {
         isLoaded,
         isPublished,
         save,
+        markDirty,
         scheduleAutosave,
+        saveBeforeLeave,
         loadPost,
         initWithMention,
         resolveMentionRoute,
