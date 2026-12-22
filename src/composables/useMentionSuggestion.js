@@ -20,11 +20,11 @@ export function useMentionSuggestion() {
         minLength: 1,
         pluginKey,
 
-        // Devolve null quando a busca falha ou é descartada, que é diferente de não ter resultado
+        // Devolve null quando não houve busca, ou ela falhou ou foi descartada, que é diferente de não ter resultado
         items: ({ query, editor }) => {
             clearTimeout(searchTimeout)
             finishSearch?.(null)
-            if (!query || query.length < 2) return []
+            if (!query || query.length < 2) return null
 
             return new Promise((resolve) => {
                 // Depois de encerrada, a resposta atrasada desta busca não tem mais efeito
