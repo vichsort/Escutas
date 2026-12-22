@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { useAuthStore } from '@/stores/auth_store'
 import { useMeStore } from '@/stores/me_store'
+import { useToast } from '@/composables/useToast'
 import AlbumCard from '@/components/albums/AlbumCard.vue'
 import NowPlayingCard from '@/components/media/NowPlayingCard.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
@@ -11,6 +12,7 @@ const NOW_PLAYING_INTERVAL = 30000
 
 const authStore = useAuthStore()
 const meStore = useMeStore()
+const { toastSuccess } = useToast()
 
 const isPageLoading = ref(true)
 const isModalOpen = ref(false)
@@ -63,7 +65,8 @@ const handleRateNowPlaying = () => {
 }
 
 const onReviewSuccess = () => {
-  // Lógica futura pós-review (ex: dar um toast ou recarregar as suggestions)
+  toastSuccess('Review publicada.')
+  meStore.fetchSuggestions()
 }
 </script>
 

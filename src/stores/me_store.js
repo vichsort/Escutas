@@ -46,7 +46,6 @@ export const useMeStore = defineStore('me', () => {
             suggestions.value = await meService.getSuggestions()
         } catch (err) {
             console.error('Erro ao buscar sugestões:', err)
-            suggestions.value = []
         } finally {
             isLoading.value = false
         }
