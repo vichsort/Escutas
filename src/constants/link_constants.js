@@ -21,7 +21,7 @@ export const SIDEBAR_LINKS = [
     },
     { 
         name: 'Blog', 
-        to: '/blog-home', 
+        to: '/blog', 
         icon: BookOpen, 
         requiresAuth: false 
     }
