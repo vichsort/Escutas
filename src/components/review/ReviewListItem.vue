@@ -86,7 +86,7 @@ const handleClick = () => {
         {{ review.tier }}
       </span>
       <span class="text-sm font-bold text-primary tabular-nums">
-        {{ review.score?.toFixed(1) }}
+        {{ review.average_score?.toFixed(1) }}
       </span>
     </div>
   </div>
