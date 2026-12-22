@@ -47,7 +47,8 @@ export const useAuthStore = defineStore('auth', () => {
             return true;
         } catch (error) {
             console.error('Erro no callback de login:', error);
-            logout();
+            // O logout recarrega a página e apagaria o aviso do 429 (toast do api_service)
+            if (error.response?.status !== 429) logout();
             return false;
         }
     }

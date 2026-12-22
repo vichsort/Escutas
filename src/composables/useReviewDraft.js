@@ -98,7 +98,10 @@ export function useReviewDraft(albumIdParam) {
             return true 
 
         } catch (e) {
-            error.value = e.response?.data?.message || "Erro ao salvar review."
+            // O 429 já aparece no toast do api_service
+            if (e.response?.status !== 429) {
+                error.value = e.response?.data?.message || "Erro ao salvar review."
+            }
             return false
         } finally {
             isSubmitting.value = false
