@@ -65,3 +65,11 @@ export function formatDate(dateString) {
         year: 'numeric'
     })
 }
+
+/**
+ * Formata uma data como dd/mm/aaaa
+ */
+export function formatShortDate(dateString) {
+    if (!dateString) return ''
+    return new Date(dateString).toLocaleDateString('pt-BR')
+}

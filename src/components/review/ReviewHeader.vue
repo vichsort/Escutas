@@ -2,13 +2,14 @@
 import { computed } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { ChevronLeft, Trash2, Download, Lock, Unlock } from 'lucide-vue-next'
-import { formatAlbumDuration, getReleaseYear } from '@/utils/formatters'
+import { formatAlbumDuration, formatShortDate, getReleaseYear } from '@/utils/formatters'
 import BaseToggle from '@/components/ui/BaseToggle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const props = defineProps({
     album: { type: Object, required: true },
-    artistSpotifyId: { type: String, default: null },
+    // Na tela de leitura: data em que o álbum foi ouvido, no lugar do ano de lançamento
+    listenedAt: { type: String, default: null },
     tracks: { type: Array, default: () => [] },
     isLegacyMode: { type: Boolean, required: true },
     showToolbar: { type: Boolean, default: false },
@@ -22,7 +23,10 @@ const emit = defineEmits(['update:isLegacyMode', 'edit', 'delete', 'export', 'to
 const router = useRouter()
 
 const formattedDuration = computed(() => formatAlbumDuration(props.tracks))
-const releaseYear = computed(() => getReleaseYear(props.album?.release_date))
+const dateLabel = computed(() => props.listenedAt
+    ? `Ouvido em ${formatShortDate(props.listenedAt)}`
+    : getReleaseYear(props.album?.release_date)
+)
 
 const modeOptions = [
     { label: 'Numérico', value: false },
@@ -80,8 +84,8 @@ const modeOptions = [
                 alt="Artist" />
 
             <RouterLink
-                v-if="album?.artistSpotifyId"
-                :to="{ name: 'artist', params: { id: album.artistSpotifyId } }"
+                v-if="album?.spotify_artist_id"
+                :to="{ name: 'artist', params: { id: album.spotify_artist_id } }"
                 class="font-bold text-gray-900 dark:text-white hover:underline transition-colors"
             >
                 {{ album?.artist }}
@@ -91,7 +95,7 @@ const modeOptions = [
             </span>
 
             <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
-            <span>{{ releaseYear }}</span>
+            <span>{{ dateLabel }}</span>
             <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
             <span>{{ album?.total_tracks || tracks.length }} músicas,</span>
             <span class="text-gray-500 dark:text-gray-400 font-normal ml-0.5">{{ formattedDuration }}</span>
