@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '@/services/api_service'
 import { useMeStore } from '@/stores/me_store'
+import { useSettingsStore } from '@/stores/settings_store'
 
 const REDIRECT_URL = import.meta.env.VITE_REDIRECT_URL || 'http://127.0.0.1:5173/auth/callback';
 
@@ -25,8 +26,18 @@ export const useAuthStore = defineStore('auth', () => {
     async function initAuth() {
         if (!token.value) return
         api.defaults.headers.common['Authorization'] = `Bearer ${token.value}`
+        // Adianta as preferências; se falhar, quem precisar delas tenta de novo
+        useSettingsStore().ensureLoaded().catch(() => {})
         const meStore = useMeStore()
-        await meStore.fetchProfile()
+        const { display_name, avatar_url } = await meStore.fetchProfile()
+        // O nome pode ter mudado em outro navegador
+        updateUser({ display_name, avatar_url })
+    }
+
+    function updateUser(changes) {
+        if (!user.value) return
+        Object.assign(user.value, changes)
+        localStorage.setItem('escutas_user', JSON.stringify(user.value))
     }
 
     async function handleCallback(code) {
@@ -68,6 +79,7 @@ export const useAuthStore = defineStore('auth', () => {
         isAuthenticated,
         loginWithSpotify,
         initAuth,
+        updateUser,
         handleCallback,
         logout
     }

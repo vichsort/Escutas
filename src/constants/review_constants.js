@@ -12,6 +12,10 @@ export const LEGACY_OPTIONS = [
     { label: '~~bad~~ 💀', value: 0.0, risk: true },
 ];
 
+// Usadas quando as preferências da conta não carregam
+export const DEFAULT_NUMERIC_SCORE = 5
+export const DEFAULT_LEGACY_SCORE = 6.5 // good
+
 export const TIER_CONFIG = {
     S: { bg: '#F59E0B', text: '#000000' },
     A: { bg: '#10B981', text: '#000000' },

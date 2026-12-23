@@ -1,7 +1,6 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Lock } from 'lucide-vue-next'
 import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import ReviewHeader from '@/components/review/ReviewHeader.vue'
 import AlbumDetailsSidebar from '@/components/albums/AlbumDetailsSidebar.vue'
@@ -9,7 +8,7 @@ import ReviewActionFooter from '@/components/review/ReviewActionFooter.vue'
 import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import TrackListSkeleton from '@/components/review/TrackListSkeleton.vue'
-import BaseToggle from '@/components/ui/BaseToggle.vue'
+import ReviewPrivacyToggle from '@/components/review/ReviewPrivacyToggle.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
 import { groupByDisc } from '@/utils/discs'
@@ -27,7 +26,7 @@ const {
 
 const {
     tracks, reviewText, isLegacyMode, isPrivate, isSubmitting, error: submitError, currentAverage, hasValidScores,
-    initializeDraft, toggleIgnoreTrack, submitReview
+    initializeDraft, setTrackScore, toggleIgnoreTrack, submitReview
 } = useReviewDraft(route.params.id)
 
 onMounted(async () => {
@@ -36,7 +35,7 @@ onMounted(async () => {
     if (needsFetch) {
         await loadAlbum(albumId)
         if (fullAlbum.value) {
-            initializeDraft(fullAlbum.value, fullAlbum.value.tracks)
+            await initializeDraft(fullAlbum.value, fullAlbum.value.tracks)
         }
     }
 
@@ -73,11 +72,7 @@ const handleSubmit = async () => {
                     <div class="h-4 w-1/2 bg-gray-200 dark:bg-surfaceDark rounded"></div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <Lock :size="16" class="text-gray-400" />
-                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Review privada</span>
-                    <BaseToggle variant="switch" :model-value="isPrivate" @update:model-value="isPrivate = $event" />
-                </div>
+                <ReviewPrivacyToggle v-model="isPrivate" />
 
                 <div
                     class="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-gray-400 px-2">
@@ -94,7 +89,7 @@ const handleSubmit = async () => {
                             <DiscHeading v-if="disc.label" :label="disc.label" />
                             <TrackRatingRow v-for="track in disc.tracks" :key="track.id" :track="track"
                                 :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
-                                @update:score="(payload) => track.userScore = payload.score"
+                                @update:score="setTrackScore"
                                 @toggle-ignore="toggleIgnoreTrack" />
                         </template>
                     </template>

@@ -68,7 +68,7 @@ const modeOptions = [
                 <BaseButton variant="secondary" @click="$emit('toggle-privacy')" class="text-sm px-4 py-2">
                     <Lock v-if="!isPrivate" :size="16" />
                     <Unlock v-else :size="16" />
-                    {{ isPrivate ? 'Pública' : 'Privada' }}
+                    {{ isPrivate ? 'Tornar pública' : 'Tornar privada' }}
                 </BaseButton>
 
                 <BaseButton variant="danger" @click="$emit('delete')" class="text-sm px-4 py-2">

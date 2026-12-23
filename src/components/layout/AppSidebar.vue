@@ -1,12 +1,13 @@
 <script setup>
-import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { onKeyStroke } from '@vueuse/core'
+import { RouterLink, useRoute } from 'vue-router'
 import {
     Headphones,
     PanelLeftClose,
     PanelLeftOpen,
-    LogOut,
-    LogIn
+    LogIn,
+    Settings
 } from 'lucide-vue-next'
 
 import { useAuthStore } from '@/stores/auth_store'
@@ -16,29 +17,35 @@ import { SIDEBAR_LINKS } from '@/constants/link_constants'
 import SidebarRecentReviews from '@/components/layout/SidebarRecentReviews.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import LoginModal from '@/components/auth/LoginModal.vue'
-import LogoutModal from '@/components/auth/LogoutModal.vue'
+import { getUserAvatar, getUserName } from '@/utils/users'
 
-const router = useRouter()
 const authStore = useAuthStore()
 const preferencesStore = usePreferencesStore()
 const isLoginModalOpen = ref(false)
-const isLogoutModalOpen = ref(false)
+
+// No celular, o menu aberto fica por cima da página
+const isDrawer = computed(() => preferencesStore.isSmallScreen && preferencesStore.isSidebarOpen)
+
+const route = useRoute()
+watch(() => route.fullPath, () => preferencesStore.closeDrawer())
+onKeyStroke('Escape', () => preferencesStore.closeDrawer())
 
 const handleLoginConfirm = () => {
     isLoginModalOpen.value = false
     authStore.loginWithSpotify()
 }
-
-const handleLogoutConfirm = () => {
-    isLogoutModalOpen.value = false
-    authStore.logout()
-}
 </script>
 
 <template>
+    <template v-if="isDrawer">
+        <!-- Guarda o lugar do menu recolhido, para a página não andar -->
+        <div class="w-20 flex-shrink-0" />
+        <div class="fixed inset-0 z-40 bg-black/50" @click="preferencesStore.closeDrawer()" />
+    </template>
+
     <aside
         class="flex-shrink-0 flex flex-col bg-surfaceLight dark:bg-black border-r border-gray-200 dark:border-gray-800 h-full transition-all duration-300 overflow-hidden"
-        :class="preferencesStore.isSidebarOpen ? 'w-64' : 'w-20'">
+        :class="[preferencesStore.isSidebarOpen ? 'w-64' : 'w-20', { 'fixed inset-y-0 left-0 z-50 shadow-2xl': isDrawer }]">
         <div class="h-20 flex items-center transition-all duration-300"
             :class="preferencesStore.isSidebarOpen ? 'px-6 justify-between' : 'px-0 justify-center'">
 
@@ -79,34 +86,27 @@ const handleLogoutConfirm = () => {
         <div class="p-4 border-t border-gray-200 dark:border-gray-800 flex justify-center"
             :class="preferencesStore.isSidebarOpen ? '' : 'px-2'">
 
-            <template v-if="authStore.user">
-                <div v-if="preferencesStore.isSidebarOpen" @click="router.push({ name: 'me' })" title="Ver meu perfil"
-                    class="flex items-center gap-3 bg-gray-100 dark:bg-white/5 p-2 rounded-xl transition-colors hover:bg-gray-200 dark:hover:bg-white/10 cursor-pointer group w-full">
-                    <img :src="authStore.user.avatar_url || `https://ui-avatars.com/api/?name=${authStore.user.display_name}&background=1DB954&color=fff`"
-                        class="w-9 h-9 rounded-full border border-gray-300 dark:border-gray-600 group-hover:border-primary transition-colors flex-shrink-0"
-                        alt="Avatar" />
-                    <div class="overflow-hidden flex-1">
-                        <p class="text-xs font-bold truncate text-gray-900 dark:text-white">
-                            {{ authStore.user.display_name }}
-                        </p>
-                        <button @click.stop="isLogoutModalOpen = true"
-                            class="text-[10px] text-red-500 hover:text-red-400 font-medium uppercase tracking-wide hover:underline whitespace-nowrap">
-                            Sair
-                        </button>
-                    </div>
-                </div>
+            <div v-if="authStore.user" class="flex items-center gap-2 w-full min-w-0"
+                :class="preferencesStore.isSidebarOpen ? '' : 'flex-col'">
+                <RouterLink :to="{ name: 'me' }" title="Ver meu perfil" class="group flex items-center gap-3 rounded-xl min-w-0"
+                    :class="preferencesStore.isSidebarOpen
+                        ? 'flex-1 p-2 bg-gray-100 dark:bg-white/5 transition-colors hover:bg-gray-200 dark:hover:bg-white/10'
+                        : ''">
+                    <img :src="getUserAvatar(authStore.user)" :alt="preferencesStore.isSidebarOpen ? '' : 'Meu perfil'"
+                        class="w-9 h-9 rounded-full object-cover border border-gray-300 dark:border-gray-600 group-hover:border-primary transition-colors flex-shrink-0" />
+                    <span v-if="preferencesStore.isSidebarOpen"
+                        class="text-xs font-bold truncate text-gray-900 dark:text-white">
+                        {{ getUserName(authStore.user) }}
+                    </span>
+                </RouterLink>
 
-                <div v-else @click="isLogoutModalOpen = true" title="Sair da conta"
-                    class="relative group cursor-pointer w-10 h-10 rounded-full overflow-hidden border border-gray-300 dark:border-gray-600 transition-colors hover:border-red-500 flex-shrink-0">
-                    <img :src="authStore.user.avatar_url || `https://ui-avatars.com/api/?name=${authStore.user.display_name}&background=1DB954&color=fff`"
-                        class="w-full h-full object-cover transition-all duration-300 group-hover:opacity-30 group-hover:blur-[1px]"
-                        alt="Avatar" />
-                    <div
-                        class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20">
-                        <LogOut :size="16" class="text-red-500" />
-                    </div>
-                </div>
-            </template>
+                <RouterLink :to="{ name: 'settings' }" title="Configurações" aria-label="Configurações"
+                    active-class="text-primary"
+                    class="p-2 rounded-lg flex-shrink-0 text-gray-500 hover:bg-gray-200 dark:hover:bg-white/10 transition-colors"
+                    :class="preferencesStore.isSidebarOpen ? '' : 'order-first'">
+                    <Settings :size="20" />
+                </RouterLink>
+            </div>
 
             <template v-else>
                 <div v-if="preferencesStore.isSidebarOpen" class="w-full">
@@ -124,6 +124,5 @@ const handleLogoutConfirm = () => {
         </div>
 
         <LoginModal :is-open="isLoginModalOpen" @close="isLoginModalOpen = false" @confirm="handleLoginConfirm" />
-        <LogoutModal :is-open="isLogoutModalOpen" @close="isLogoutModalOpen = false" @confirm="handleLogoutConfirm" />
     </aside>
 </template>

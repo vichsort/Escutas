@@ -1,15 +1,11 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { useDark, useToggle, useStorage } from '@vueuse/core'
+import { useColorMode, useMediaQuery, useStorage } from '@vueuse/core'
 
 export const usePreferencesStore = defineStore('preferences', () => {
   // Tema
-  const isDark = useDark({
-    storageKey: 'theme',
-    valueDark: 'dark',
-    valueLight: 'light',
-  })
-  const toggleTheme = useToggle(isDark)
+  // 'light', 'dark' ou 'auto' (segue o sistema)
+  const theme = useColorMode({ storageKey: 'theme', emitAuto: true })
 
   // View Mode
   const viewMode = useStorage('viewMode', 'grid')
@@ -25,15 +21,28 @@ export const usePreferencesStore = defineStore('preferences', () => {
   })
 
   // Sidebar State
-  const isSidebarOpen = useStorage('sidebarOpen', true)
-  const toggleSidebar = useToggle(isSidebarOpen)
+  // No celular o menu abre por cima da página e começa sempre recolhido; no computador, a escolha é lembrada
+  const isSmallScreen = useMediaQuery('(max-width: 767px)')
+  const isSidebarPinned = useStorage('sidebarOpen', true)
+  const isDrawerOpen = ref(false)
+  const isSidebarOpen = computed(() => isSmallScreen.value ? isDrawerOpen.value : isSidebarPinned.value)
+
+  function toggleSidebar() {
+    const state = isSmallScreen.value ? isDrawerOpen : isSidebarPinned
+    state.value = !state.value
+  }
+
+  function closeDrawer() {
+    isDrawerOpen.value = false
+  }
 
   return { 
-    isDark, 
-    toggleTheme,
+    theme,
     viewMode, 
     libraryViewMode,
+    isSmallScreen,
     isSidebarOpen,
-    toggleSidebar
+    toggleSidebar,
+    closeDrawer
   }
 })

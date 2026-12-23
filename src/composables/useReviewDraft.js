@@ -1,11 +1,15 @@
 import { ref, computed, toValue } from 'vue'
 import { useReviewStore } from '@/stores/reviews_store'
 import { useDraftsStore } from '@/stores/drafts_store'
+import { useSettingsStore } from '@/stores/settings_store'
+import { useToast } from '@/composables/useToast'
 import { getRatingError } from '@/utils/review_scores'
 
 export function useReviewDraft(albumIdParam) {
     const reviewStore = useReviewStore()
     const draftsStore = useDraftsStore()
+    const settingsStore = useSettingsStore()
+    const { toastError } = useToast()
 
     // toValue resolve ref, computed E getter function (() => value)
     const currentId = computed(() => toValue(albumIdParam))
@@ -37,12 +41,7 @@ export function useReviewDraft(albumIdParam) {
 
     const isLegacyMode = computed({
         get: () => activeDraft.value?.isLegacyMode || false,
-        set: (val) => { 
-            if (activeDraft.value) {
-                activeDraft.value.isLegacyMode = val
-                draftsStore.touchDraft(currentId.value)
-            }
-        }
+        set: (val) => draftsStore.setLegacyMode(currentId.value, val)
     })
 
     const isPrivate = computed({
@@ -60,10 +59,29 @@ export function useReviewDraft(albumIdParam) {
     const ratingError = computed(() => getRatingError(tracks.value, isLegacyMode.value))
     const hasValidScores = computed(() => !ratingError.value)
 
-    const initializeDraft = (albumData, rawTracks) => {
+    const initializeDraft = async (albumData, rawTracks) => {
         if (!albumData || !rawTracks) return
-        draftsStore.initDraft(albumData, rawTracks)
+
+        let defaults = null
+        if (!draftsStore.drafts[albumData.id]) {
+            try {
+                defaults = await settingsStore.ensureLoaded()
+            } catch {
+                // Sem isto, quem prefere privada publicaria como pública sem perceber
+                toastError('Suas preferências não carregaram. Confira a privacidade antes de publicar.')
+            }
+        }
+
+        draftsStore.initDraft(albumData, rawTracks, defaults)
         error.value = null
+    }
+
+    const setTrackScore = ({ trackId, score }) => {
+        const track = activeDraft.value?.tracks.find(t => t.id === trackId)
+        if (!track) return
+        track.userScore = score
+        track.isRated = true
+        draftsStore.touchDraft(currentId.value)
     }
 
     const toggleIgnoreTrack = (trackId) => {
@@ -128,6 +146,7 @@ export function useReviewDraft(albumIdParam) {
         currentAverage,
         hasValidScores,
         initializeDraft,
+        setTrackScore,
         toggleIgnoreTrack,
         submitReview
     }

@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ReviewModeToggle from '@/components/review/ReviewModeToggle.vue'
+import ReviewPrivacyToggle from '@/components/review/ReviewPrivacyToggle.vue'
 import TrackListSkeleton from '@/components/review/TrackListSkeleton.vue'
 import TierBadge from '@/components/review/TierBadge.vue'
 import DiscHeading from '@/components/review/DiscHeading.vue'
@@ -28,8 +29,8 @@ const {
 } = useAlbumDetails()
 
 const { 
-    tracks, reviewText, isLegacyMode, isSubmitting, error: submitError, currentAverage, hasValidScores,
-    initializeDraft, toggleIgnoreTrack, submitReview 
+    tracks, reviewText, isLegacyMode, isPrivate, isSubmitting, error: submitError, currentAverage, hasValidScores,
+    initializeDraft, setTrackScore, toggleIgnoreTrack, submitReview 
 } = useReviewDraft(() => props.album?.id)
 
 const router = useRouter()
@@ -49,11 +50,8 @@ watch(() => props.isOpen, async (isOpen) => {
         await loadAlbum(props.album.id)
         
         if (fullAlbum.value?.tracks) {
-            initializeDraft(fullAlbum.value, fullAlbum.value.tracks)
+            await initializeDraft(fullAlbum.value, fullAlbum.value.tracks)
         }
-    } else {
-        // Limpa o estado visual quando fecha
-        isLegacyMode.value = false
     }
 })
 
@@ -116,7 +114,7 @@ const handleSubmit = async () => {
                         <DiscHeading v-if="disc.label" :label="disc.label" />
                         <TrackRatingRow v-for="track in disc.tracks" :key="track.id" :track="track"
                             :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
-                            @update:score="(payload) => track.userScore = payload.score"
+                            @update:score="setTrackScore"
                             @toggle-ignore="toggleIgnoreTrack" />
                     </template>
 
@@ -125,6 +123,7 @@ const handleSubmit = async () => {
                             class="w-full p-4 rounded-xl outline-none resize-none transition-all border
                                    bg-backgroundLight border-gray-200 text-gray-900 focus:border-primary focus:ring-1 focus:ring-primary placeholder-gray-400
                                    dark:bg-backgroundDark dark:border-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-primary"></textarea>
+                        <ReviewPrivacyToggle v-model="isPrivate" class="mt-4" />
                     </div>
                 </div>
 
