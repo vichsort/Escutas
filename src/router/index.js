@@ -9,6 +9,7 @@ const LibraryView = () => import('@/views/LibraryView.vue')
 const DraftsView = () => import('@/views/DraftsView.vue')
 const ReviewDetailsView = () => import('@/views/review/DetailsView.vue')
 const CreateReviewView = () => import('@/views/review/CreateView.vue')
+const AlbumView = () => import('@/views/albums/AlbumView.vue')
 const ArtistView = () => import('@/views/ArtistsView.vue')
 const BlogHomeView = () => import('@/views/blog/Index.vue')
 const BlogWriteView = () => import('@/views/blog/WriteView.vue')
@@ -33,6 +34,7 @@ const router = createRouter({
         { path: '/library', name: 'library', component: LibraryView, meta: { requiresAuth: true } },
         { path: '/library/drafts', name: 'drafts', component: DraftsView, meta: { requiresAuth: true } },
         { path: '/reviews/:id', name: 'review-details', component: ReviewDetailsView },
+        { path: '/albums/:id', name: 'album', component: AlbumView, props: true },
         { path: '/albums/:id/review', name: 'create-review', component: CreateReviewView, meta: { requiresAuth: true, layout: 'review' } },
         { path: '/artists/:id', name: 'artist', component: ArtistView, meta: { requiresAuth: true } },
         { path: '/blog', name: 'blog-home', component: BlogHomeView },

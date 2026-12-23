@@ -84,7 +84,12 @@ const modeOptions = [
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <h1
                 class="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 dark:text-white tracking-tighter leading-none">
-                {{ album?.name }}
+                <!-- Só na leitura: ao criar ou editar, um clique sem querer tiraria a pessoa da tela -->
+                <RouterLink v-if="showToolbar && album?.id" :to="{ name: 'album', params: { id: album.id } }"
+                    class="hover:underline">
+                    {{ album.name }}
+                </RouterLink>
+                <template v-else>{{ album?.name }}</template>
             </h1>
 
             <div v-if="isLegacyMode !== null" class="md:pb-1 flex-shrink-0">

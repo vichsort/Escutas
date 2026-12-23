@@ -41,6 +41,7 @@ watch(() => route.params.id, fetchReviewData)
 
             <ReviewHeader
                 :album="{
+                    id: review.spotify_album_id,
                     name: review.album_name,
                     artist: review.artist_name,
                     spotify_artist_id: review.spotify_artist_id,

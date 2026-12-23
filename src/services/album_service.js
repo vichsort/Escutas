@@ -12,6 +12,11 @@ class AlbumService {
         return response.data.data
     }
 
+    async getAlbumReviews(spotifyId, page = 1, perPage = 10) {
+        const response = await api.get(`/albums/${spotifyId}/reviews`, { params: { page, per_page: perPage } })
+        return response.data // Com o meta: paginação, resumo do álbum e média da comunidade
+    }
+
     async curateAlbum(spotifyId, isCanonical) {
         const response = await api.post(`/albums/${spotifyId}/curate`, { is_canonical: isCanonical })
         return response.data

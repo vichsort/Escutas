@@ -1,18 +1,15 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useArtistStore } from '@/stores/artists_store'
 import ArtistHeader from '@/components/artists/ArtistHeader.vue'
 import DiscographyGrid from '@/components/artists/DiscographyGrid.vue'
-import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
 
 const route = useRoute()
+const router = useRouter()
 const artistStore = useArtistStore()
 
 const artistId = route.params.id
-
-const isModalOpen = ref(false)
-const selectedAlbum = ref(null)
 
 const artist = computed(() => artistStore.currentDiscography?.artist)
 const stats = computed(() => artistStore.currentDiscography?.stats)
@@ -26,23 +23,7 @@ const isLoading = computed(() => artistStore.isLoading.discography)
 const error = computed(() => artistStore.error)
 
 const handleAlbumClick = (album) => {
-    selectedAlbum.value = {
-        id: album.spotify_album_id,
-        name: album.clean_name,
-        artist: artist.value?.name,
-        cover_url: album.cover_url,
-    }
-    isModalOpen.value = true
-}
-
-const handleModalClose = () => {
-    isModalOpen.value = false
-    selectedAlbum.value = null
-}
-
-const handleReviewSuccess = () => {
-    handleModalClose()
-    artistStore.fetchDiscography(artistId)
+    router.push({ name: 'album', params: { id: album.spotify_album_id } })
 }
 </script>
 
@@ -64,7 +45,4 @@ const handleReviewSuccess = () => {
         </template>
 
     </div>
-
-    <CreateReviewModal :is-open="isModalOpen" :album="selectedAlbum" @close="handleModalClose"
-        @success="handleReviewSuccess" />
 </template>

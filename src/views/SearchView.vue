@@ -1,5 +1,4 @@
 <script setup>
-import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, Disc } from 'lucide-vue-next'
 import { useSearch } from '@/composables/useSearch'
@@ -10,7 +9,6 @@ import ArtistCard from '@/components/artists/ArtistCard.vue'
 import UserCard from '@/components/users/UserCard.vue'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
 
 const router = useRouter()
 
@@ -27,12 +25,8 @@ const searchFilters = [
     { id: 'user', label: 'Pessoas' }
 ]
 
-const isModalOpen = ref(false)
-const selectedAlbum = ref(null)
-
 const handleAlbumClick = (album) => {
-    selectedAlbum.value = album
-    isModalOpen.value = true
+    router.push({ name: 'album', params: { id: album.id } })
 }
 
 const handleArtistClick = (artist) => {
@@ -41,10 +35,6 @@ const handleArtistClick = (artist) => {
 
 const handleUserClick = (user) => {
     router.push({ name: 'user', params: { id: user.id } })
-}
-
-const onReviewSuccess = () => {
-    isModalOpen.value = false
 }
 </script>
 
@@ -124,11 +114,4 @@ const onReviewSuccess = () => {
         </section>
 
     </div>
-
-    <CreateReviewModal 
-        :is-open="isModalOpen" 
-        :album="selectedAlbum" 
-        @close="isModalOpen = false"
-        @success="onReviewSuccess" 
-    />
 </template>

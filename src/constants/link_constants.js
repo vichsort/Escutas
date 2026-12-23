@@ -30,6 +30,7 @@ export const SIDEBAR_LINKS = [
 export const MENTION_ROUTES = {
     REVIEW: (mention) => ({ name: 'review-details', params: { id: mention.target_id } }),
     ARTIST: (mention) => ({ name: 'artist', params: { id: mention.target_id } }),
-    ALBUM: (mention) => ({ name: 'create-review', params: { id: mention.target_id } }),
-    TRACK: (mention) => ({ name: 'create-review', params: { id: mention.spotify_album_id } })
+    ALBUM: (mention) => ({ name: 'album', params: { id: mention.target_id } }),
+    // Menção antiga pode não ter o álbum da faixa: aí não há para onde ir
+    TRACK: (mention) => mention.spotify_album_id ? { name: 'album', params: { id: mention.spotify_album_id } } : null
 }
