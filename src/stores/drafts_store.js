@@ -43,8 +43,10 @@ export const useDraftsStore = defineStore('drafts', () => {
                 numeric: defaults?.default_numeric_score ?? DEFAULT_NUMERIC_SCORE,
                 legacy: defaults?.default_legacy_score ?? DEFAULT_LEGACY_SCORE
             }
-            // Num disco todo ao vivo ou de remixes, ignorar tudo não deixaria nada para avaliar
-            const autoIgnore = (defaults?.auto_ignore_tracks ?? true) && tracksData.some(t => !t.suggested_ignore)
+            const canonicalMode = defaults?.canonical_tracks_mode ?? 'smart'
+            // Num disco todo ao vivo ou de remixes, o smart não desliga nada: não sobraria o que avaliar
+            const autoIgnore = canonicalMode === 'on'
+                || (canonicalMode === 'smart' && tracksData.some(t => !t.suggested_ignore))
 
             drafts.value[albumId] = {
                 album: {

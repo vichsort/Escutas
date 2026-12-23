@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
+import { useEventListener } from '@vueuse/core'
 import { Download, ExternalLink, Loader2, LogOut } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth_store'
 import { usePreferencesStore } from '@/stores/preferences_store'
@@ -11,6 +13,7 @@ import { MAX_SCORE, getScoreError } from '@/utils/review_scores'
 import { downloadJson } from '@/utils/download_json'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import BaseToggle from '@/components/ui/BaseToggle.vue'
 import ReviewModeToggle from '@/components/review/ReviewModeToggle.vue'
 import DeleteAccountModal from '@/components/auth/DeleteAccountModal.vue'
@@ -43,26 +46,52 @@ const load = async () => {
     }
 }
 
-const save = async (changes) => {
+// - - - Reviews: nada é gravado antes do Salvar - - -
+
+const canonicalOptions = [
+    { label: 'Desligado', value: 'off' },
+    { label: 'Inteligente', value: 'smart' },
+    { label: 'Ligado', value: 'on' }
+]
+
+const CANONICAL_DESCRIPTIONS = {
+    off: 'Todas as faixas começam ligadas, inclusive demos, remixes e versões ao vivo.',
+    smart: 'Começam desligadas as faixas com um dos termos abaixo entre parênteses, entre colchetes ou depois de ' +
+        'um traço. Se isso desligaria o disco inteiro, como num álbum ao vivo, todas ficam ligadas.',
+    on: 'Começam desligadas todas as faixas com um dos termos abaixo entre parênteses, entre colchetes ou depois ' +
+        'de um traço, mesmo que seja o disco inteiro.'
+}
+
+const form = ref(null)
+const numericScoreError = ref(null)
+
+watch(settings, (saved) => {
+    form.value = saved ? { ...saved } : null
+    numericScoreError.value = null
+}, { immediate: true })
+
+const isLegacy = computed(() => form.value?.default_rating_mode === 'legacy')
+
+// Só o que mudou. A nota do modo que não está na tela fica como estava
+const changes = computed(() => {
+    if (!form.value) return {}
+    const hiddenScore = isLegacy.value ? 'default_numeric_score' : 'default_legacy_score'
+    return Object.fromEntries(Object.entries(form.value)
+        .filter(([key, value]) => key !== hiddenScore && key !== 'ignored_track_terms' && value !== settings.value[key]))
+})
+const hasChanges = computed(() => Object.keys(changes.value).length > 0)
+
+const save = async () => {
+    if (!hasChanges.value || settingsStore.isSaving) return
+    numericScoreError.value = isLegacy.value ? null : getScoreError(form.value.default_numeric_score)
+    if (numericScoreError.value) return
     try {
-        await settingsStore.update(changes)
+        await settingsStore.update(changes.value)
+        toastSuccess('Preferências salvas.')
     } catch (e) {
         // O 429 já aparece no toast do api_service
         if (e.response?.status !== 429) toastError(e.response?.data?.message || 'Não foi possível salvar.')
     }
-}
-
-// Só grava ao sair do campo ou com Enter, e nunca uma nota inválida
-const numericScore = ref('')
-const numericScoreError = ref(null)
-
-watch(() => settings.value?.default_numeric_score, (score) => { numericScore.value = score ?? '' }, { immediate: true })
-
-const saveNumericScore = async () => {
-    numericScoreError.value = getScoreError(numericScore.value)
-    if (numericScoreError.value || numericScore.value === settings.value.default_numeric_score) return
-    await save({ default_numeric_score: numericScore.value })
-    numericScore.value = settings.value.default_numeric_score // se não gravou, volta ao que vale
 }
 
 const FIELD_CLASS = 'w-32 h-10 flex-shrink-0 text-base text-right font-bold rounded px-3 outline-none transition-colors border ' +
@@ -118,6 +147,32 @@ const exportData = async () => {
     }
 }
 
+// - - - Sair sem salvar - - -
+
+const isLeaveModalOpen = ref(false)
+let answerLeave = null
+
+const hasUnsavedChanges = () => hasChanges.value || (!!account.value && isNameChanged.value)
+
+const closeLeaveModal = (shouldLeave) => {
+    isLeaveModalOpen.value = false
+    answerLeave?.(shouldLeave)
+    answerLeave = null
+}
+
+onBeforeRouteLeave(() => {
+    if (!hasUnsavedChanges()) return
+    // Outra navegação com a pergunta aberta: a anterior fica cancelada
+    answerLeave?.(false)
+    isLeaveModalOpen.value = true
+    return new Promise((resolve) => { answerLeave = resolve })
+})
+
+// Fechar ou recarregar a aba. Sem token, a sessão acabou (logout, conta excluída ou 401) e não há o que salvar
+useEventListener(window, 'beforeunload', (event) => {
+    if (hasUnsavedChanges() && localStorage.getItem('escutas_token')) event.preventDefault()
+})
+
 onMounted(() => {
     load()
     loadAccount()
@@ -141,75 +196,85 @@ onMounted(() => {
                 <p class="text-sm text-red-500">{{ loadError }}</p>
                 <BaseButton variant="secondary" class="text-sm px-4 py-2" @click="load">Tentar de novo</BaseButton>
             </div>
-            <p v-else-if="!settings" class="text-sm text-gray-400">Carregando...</p>
+            <p v-else-if="!form" class="text-sm text-gray-400">Carregando...</p>
 
-            <!-- Desabilitado enquanto salva: um ajuste por vez -->
-            <fieldset v-else :disabled="settingsStore.isSaving" class="space-y-5 min-w-0">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">Modo de nota</span>
-                    <div class="w-full sm:w-64">
-                        <ReviewModeToggle :model-value="settings.default_rating_mode === 'legacy'"
-                            @update:model-value="save({ default_rating_mode: $event ? 'legacy' : 'numeric' })" />
+            <form v-else novalidate @submit.prevent="save">
+                <fieldset :disabled="settingsStore.isSaving" class="space-y-5 min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">Modo de nota</span>
+                        <div class="w-full sm:w-64">
+                            <ReviewModeToggle :model-value="isLegacy"
+                                @update:model-value="form.default_rating_mode = $event ? 'legacy' : 'numeric'" />
+                        </div>
                     </div>
-                </div>
 
-                <div class="flex items-center justify-between gap-6">
-                    <div>
-                        <label for="numeric-score" class="text-sm font-medium text-gray-900 dark:text-white">
-                            Nota inicial no numérico
-                        </label>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">De 0 a {{ MAX_SCORE }}.</p>
-                        <p v-if="numericScoreError" class="text-sm text-red-600 dark:text-red-400" role="alert">
-                            {{ numericScoreError }}
-                        </p>
-                    </div>
-                    <input id="numeric-score" v-model.number="numericScore" type="number" min="0" :max="MAX_SCORE" step="0.5"
-                        :aria-invalid="!!numericScoreError" :class="FIELD_CLASS" @change="saveNumericScore" />
-                </div>
-
-                <div class="flex items-center justify-between gap-6">
-                    <label for="legacy-score" class="text-sm font-medium text-gray-900 dark:text-white">
-                        Nota inicial no legado
-                    </label>
-                    <select id="legacy-score" :value="settings.default_legacy_score" :class="FIELD_CLASS"
-                        class="appearance-none cursor-pointer" style="text-align-last: right;"
-                        @change="save({ default_legacy_score: Number($event.target.value) })">
-                        <option v-for="opt in LEGACY_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-                    </select>
-                </div>
-
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between gap-6">
+                    <div v-if="!isLegacy" class="flex items-center justify-between gap-6">
                         <div>
-                            <p class="text-sm font-medium text-gray-900 dark:text-white">Só faixas canônicas</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">
-                                Já desliga as faixas que têm um destes termos entre parênteses, entre colchetes ou
-                                depois de um traço. Você pode religar cada uma na review.
+                            <label for="numeric-score" class="text-sm font-medium text-gray-900 dark:text-white">
+                                Nota inicial
+                            </label>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">De 0 a {{ MAX_SCORE }}.</p>
+                            <p v-if="numericScoreError" class="text-sm text-red-600 dark:text-red-400" role="alert">
+                                {{ numericScoreError }}
                             </p>
                         </div>
-                        <BaseToggle variant="switch" aria-label="Só faixas canônicas"
-                            :model-value="settings.auto_ignore_tracks"
-                            @update:model-value="save({ auto_ignore_tracks: $event })" />
+                        <input id="numeric-score" v-model.number="form.default_numeric_score" type="number" min="0" :max="MAX_SCORE" step="0.5"
+                            :aria-invalid="!!numericScoreError" :class="FIELD_CLASS" @input="numericScoreError = null" />
                     </div>
-                    <ul class="flex flex-wrap gap-1.5" :class="{ 'opacity-50': !settings.auto_ignore_tracks }"
-                        aria-label="Termos que desligam uma faixa">
-                        <li v-for="term in settings.ignored_track_terms" :key="term"
-                            class="px-2.5 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-700 dark:bg-white/10 dark:text-gray-300">
-                            {{ term }}
-                        </li>
-                    </ul>
-                </div>
 
-                <div class="flex items-center justify-between gap-6">
-                    <div>
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">Começar como privada</p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Só você vê uma review privada.</p>
+                    <div v-else class="flex items-center justify-between gap-6">
+                        <label for="legacy-score" class="text-sm font-medium text-gray-900 dark:text-white">
+                            Nota inicial
+                        </label>
+                        <select id="legacy-score" v-model="form.default_legacy_score" :class="FIELD_CLASS"
+                            class="appearance-none cursor-pointer" style="text-align-last: right;">
+                            <option v-for="opt in LEGACY_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                        </select>
                     </div>
-                    <BaseToggle variant="switch" aria-label="Começar como privada"
-                        :model-value="settings.default_review_private"
-                        @update:model-value="save({ default_review_private: $event })" />
-                </div>
-            </fieldset>
+
+                    <div class="space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p id="canonical-label" class="text-sm font-medium text-gray-900 dark:text-white">
+                                Só faixas canônicas
+                            </p>
+                            <div class="w-full sm:w-80" role="group" aria-labelledby="canonical-label">
+                                <BaseToggle v-model="form.canonical_tracks_mode" variant="text" :options="canonicalOptions" />
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400" aria-live="polite">
+                            {{ CANONICAL_DESCRIPTIONS[form.canonical_tracks_mode] }}
+                            Você pode mudar cada uma na review.
+                        </p>
+                        <ul v-if="form.canonical_tracks_mode !== 'off'" class="flex flex-wrap gap-1.5"
+                            aria-label="Termos que desligam uma faixa">
+                            <li v-for="term in form.ignored_track_terms" :key="term"
+                                class="px-2.5 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-700 dark:bg-white/10 dark:text-gray-300">
+                                {{ term }}
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-6">
+                        <div>
+                            <p class="text-sm font-medium text-gray-900 dark:text-white">Começar como privada</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Só você vê uma review privada.</p>
+                        </div>
+                        <BaseToggle variant="switch" aria-label="Começar como privada"
+                            v-model="form.default_review_private" />
+                    </div>
+
+                    <div class="flex items-center justify-end gap-4">
+                        <p v-if="hasChanges" class="text-sm text-gray-500 dark:text-gray-400" role="status">
+                            Alterações ainda não salvas.
+                        </p>
+                        <BaseButton type="submit" :disabled="settingsStore.isSaving || !hasChanges"
+                            class="text-sm !text-black disabled:opacity-50 disabled:pointer-events-none">
+                            <Loader2 v-if="settingsStore.isSaving" :size="16" class="animate-spin" />
+                            Salvar
+                        </BaseButton>
+                    </div>
+                </fieldset>
+            </form>
         </section>
 
         <section class="space-y-5 pt-8 border-t border-gray-200 dark:border-gray-800/50">
@@ -311,6 +376,10 @@ onMounted(() => {
 
         <DeleteAccountModal v-if="isDeleteModalOpen" :confirmation="account.delete_confirmation"
             @close="isDeleteModalOpen = false" />
+        <ConfirmModal :is-open="isLeaveModalOpen" title="Sair sem salvar?"
+            description="Há alterações nas configurações que ainda não foram salvas. Se você sair agora, elas serão perdidas."
+            confirm-label="Sair sem salvar" cancel-label="Continuar editando" variant="danger"
+            @close="closeLeaveModal(false)" @confirm="closeLeaveModal(true)" />
         <LogoutModal :is-open="isLogoutModalOpen" @close="isLogoutModalOpen = false" @confirm="authStore.logout()" />
     </div>
 </template>
