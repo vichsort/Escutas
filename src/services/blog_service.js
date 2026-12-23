@@ -8,6 +8,15 @@ class BlogService {
         return response.data.data
     }
 
+    // Só os que mencionam o álbum, a faixa ou um dos artistas
+    async listPostsMentioning({ albumId, trackId, artistIds }, page = 1, perPage = 10) {
+        const params = new URLSearchParams({ page, per_page: perPage, album_id: albumId })
+        if (trackId) params.append('track_id', trackId)
+        artistIds.forEach(id => params.append('artist_id', id))
+        const response = await api.get('/blog', { params })
+        return response.data.data
+    }
+
     async listMyPosts(page = 1, perPage = 10, status = null) {
         const params = { page, per_page: perPage }
         if (status) params.status = status

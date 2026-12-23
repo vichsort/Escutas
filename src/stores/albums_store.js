@@ -95,6 +95,11 @@ export const useAlbumStore = defineStore('albums', () => {
         }
     }
 
+    // Menu do "Ouvindo agora": quem chama guarda o resultado, para não mexer na página do álbum
+    function fetchReviewsPreview(spotifyId) {
+        return albumService.getAlbumReviews(spotifyId, 1, REVIEWS_PER_PAGE)
+    }
+
     function applyReviewsMeta(meta) {
         pageSummary.value = meta.album
         pageCommunity.value = meta.community
@@ -158,6 +163,6 @@ export const useAlbumStore = defineStore('albums', () => {
         searchResults, currentAlbum, isLoading, error, 
         pageAlbum, pageDetails, pageReviews, pageCommunity, pagePagination, pageLoading, pageError,
         search, fetchAlbumDetails, createCustomAlbum, submitCuration,
-        fetchPageDetails, fetchPageReviews, fetchMorePageReviews
+        fetchPageDetails, fetchPageReviews, fetchMorePageReviews, fetchReviewsPreview
     }
 })

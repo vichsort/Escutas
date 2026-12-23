@@ -45,6 +45,11 @@ class MeService {
         return response.data.data
     }
 
+    async getPlatinumSuggestions() {
+        const response = await api.get('/me/suggestions/platinums')
+        return response.data.data
+    }
+
     async setMonthlyTitle(payload) {
         // payload esperado: { month, year, title }
         const response = await api.post('/me/monthly-title', payload)

@@ -5,6 +5,7 @@ import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
 import { getUserName } from '@/utils/users'
 import PlatinumArtistCard from '@/components/me/PlatinumArtistCard.vue'
+import PlatinumSuggestions from '@/components/me/PlatinumSuggestions.vue'
 import { ChevronLeft, Trophy } from 'lucide-vue-next'
 
 const props = defineProps({
@@ -61,6 +62,8 @@ onMounted(() => {
         <p v-else class="text-sm text-gray-400 italic">
             Nenhuma platina ainda.
         </p>
+
+        <PlatinumSuggestions v-if="!id" class="pt-6 border-t border-gray-200 dark:border-gray-800/50" />
 
     </div>
 </template>

@@ -79,6 +79,11 @@ export const useBlogStore = defineStore('blog', () => {
         }
     }
 
+    // Menu do "Ouvindo agora": quem chama guarda a lista, para não mexer na da comunidade
+    function fetchPostsMentioning(target, page, perPage) {
+        return blogService.listPostsMentioning(target, page, perPage)
+    }
+
     let myPostsRequest = 0
 
     async function fetchMyPosts() {
@@ -239,6 +244,7 @@ export const useBlogStore = defineStore('blog', () => {
         error,
         fetchPosts,
         fetchMorePosts,
+        fetchPostsMentioning,
         fetchMyPosts,
         fetchMoreMyPosts,
         fetchUserPosts,

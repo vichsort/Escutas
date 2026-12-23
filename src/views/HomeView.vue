@@ -6,6 +6,8 @@ import { useMeStore } from '@/stores/me_store'
 import { useToast } from '@/composables/useToast'
 import AlbumCard from '@/components/albums/AlbumCard.vue'
 import NowPlayingCard from '@/components/media/NowPlayingCard.vue'
+import NowPlayingMenu from '@/components/media/NowPlayingMenu.vue'
+import PlatinumSuggestions from '@/components/me/PlatinumSuggestions.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
 
 const NOW_PLAYING_INTERVAL = 30000
@@ -17,6 +19,7 @@ const { toastSuccess } = useToast()
 const isPageLoading = ref(true)
 const isModalOpen = ref(false)
 const selectedAlbum = ref(null)
+const nowPlayingMenu = ref(null)
 
 const nowPlaying = computed(() => meStore.nowPlaying)
 const suggestions = computed(() => meStore.suggestions)
@@ -73,6 +76,7 @@ const handleRateNowPlaying = () => {
 const onReviewSuccess = () => {
   toastSuccess('Review publicada.')
   meStore.fetchSuggestions()
+  meStore.fetchPlatinumSuggestions()
 }
 </script>
 
@@ -88,7 +92,11 @@ const onReviewSuccess = () => {
       </p>
     </header>
 
-    <NowPlayingCard v-if="nowPlaying" :track="nowPlaying" @rate="handleRateNowPlaying" />
+    <NowPlayingCard v-if="nowPlaying" :track="nowPlaying" :is-menu-open="nowPlayingMenu?.isOpen"
+      @rate="handleRateNowPlaying" @open-menu="nowPlayingMenu.open($event, nowPlaying)"
+      @toggle-menu="nowPlayingMenu.toggle($event, nowPlaying)" />
+    <!-- Fora do cartão: se a música parar, o menu aberto continua -->
+    <NowPlayingMenu ref="nowPlayingMenu" @rate="handleAlbumClick" />
 
     <section>
       <div class="flex items-center justify-between mb-6">
@@ -115,6 +123,8 @@ const onReviewSuccess = () => {
         Nenhuma sugestão encontrada.
       </div>
     </section>
+
+    <PlatinumSuggestions v-if="authStore.isAuthenticated" />
 
     <CreateReviewModal :is-open="isModalOpen" :album="selectedAlbum" @close="isModalOpen = false"
       @success="onReviewSuccess" />
