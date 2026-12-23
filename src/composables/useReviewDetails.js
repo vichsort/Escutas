@@ -40,6 +40,7 @@ export function useReviewDetails(exportCardRef) {
         (review.value?.tracks ?? []).map(t => ({
             id: t.id,
             name: t.track_name,
+            disc_number: t.disc_number,
             track_number: t.track_number,
             userScore: t.score,
             isIgnored: t.is_ignored

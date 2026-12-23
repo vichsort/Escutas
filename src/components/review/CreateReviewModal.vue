@@ -7,9 +7,11 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import ReviewModeToggle from '@/components/review/ReviewModeToggle.vue'
 import TrackListSkeleton from '@/components/review/TrackListSkeleton.vue'
 import TierBadge from '@/components/review/TierBadge.vue'
+import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
+import { groupByDisc } from '@/utils/discs'
 
 const props = defineProps({
     isOpen: Boolean,
@@ -106,10 +108,13 @@ const handleSubmit = async () => {
                 <TrackListSkeleton v-if="isLoadingTracks" :count="album?.total_tracks || 8" />
 
                 <div v-else class="space-y-1">
-                    <TrackRatingRow v-for="track in tracks" :key="track.id" :track="track"
-                        :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
-                        @update:score="(payload) => track.userScore = payload.score"
-                        @toggle-ignore="toggleIgnoreTrack" />
+                    <template v-for="disc in groupByDisc(tracks)" :key="disc.label">
+                        <DiscHeading v-if="disc.label" :label="disc.label" />
+                        <TrackRatingRow v-for="track in disc.tracks" :key="track.id" :track="track"
+                            :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
+                            @update:score="(payload) => track.userScore = payload.score"
+                            @toggle-ignore="toggleIgnoreTrack" />
+                    </template>
 
                     <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
                         <textarea v-model="reviewText" rows="4" placeholder="O que você achou do álbum?"

@@ -6,11 +6,13 @@ import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import ReviewHeader from '@/components/review/ReviewHeader.vue'
 import AlbumDetailsSidebar from '@/components/albums/AlbumDetailsSidebar.vue'
 import ReviewActionFooter from '@/components/review/ReviewActionFooter.vue'
+import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import TrackListSkeleton from '@/components/review/TrackListSkeleton.vue'
 import BaseToggle from '@/components/ui/BaseToggle.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
+import { groupByDisc } from '@/utils/discs'
 
 const route = useRoute()
 const router = useRouter()
@@ -88,10 +90,13 @@ const handleSubmit = async () => {
                     <TrackListSkeleton v-if="isLoadingTracks" :count="10" />
 
                     <template v-else>
-                        <TrackRatingRow v-for="track in tracks" :key="track.id" :track="track"
-                            :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
-                            @update:score="(payload) => track.userScore = payload.score"
-                            @toggle-ignore="toggleIgnoreTrack" />
+                        <template v-for="disc in groupByDisc(tracks)" :key="disc.label">
+                            <DiscHeading v-if="disc.label" :label="disc.label" />
+                            <TrackRatingRow v-for="track in disc.tracks" :key="track.id" :track="track"
+                                :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
+                                @update:score="(payload) => track.userScore = payload.score"
+                                @toggle-ignore="toggleIgnoreTrack" />
+                        </template>
                     </template>
                 </div>
 

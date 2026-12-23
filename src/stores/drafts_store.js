@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { calculateAverage } from '@/utils/review_scores'
+import { applyAlbumDiscs } from '@/utils/discs'
 
 export const useDraftsStore = defineStore('drafts', () => {
 
@@ -33,6 +34,7 @@ export const useDraftsStore = defineStore('drafts', () => {
                 tracks: tracksData.map(t => ({
                     id: t.id,
                     name: t.name,
+                    disc_number: t.disc_number ?? null,
                     track_number: t.track_number,
                     duration_ms: t.duration_ms || 0,
                     userScore: 5.0,
@@ -43,6 +45,13 @@ export const useDraftsStore = defineStore('drafts', () => {
                 isPrivate: false,
                 updatedAt: new Date().toISOString()
             }
+            return
+        }
+
+        // Rascunho de antes de existir o número do disco
+        const draft = drafts.value[albumId]
+        if (draft.tracks.some(t => t.disc_number === undefined)) {
+            draft.tracks = applyAlbumDiscs(draft.tracks, tracksData)
         }
     }
 

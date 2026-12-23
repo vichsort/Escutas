@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { Music2 } from 'lucide-vue-next'
 import { formatScore } from '@/utils/review_scores'
+import { groupByDisc } from '@/utils/discs'
+import DiscHeading from '@/components/review/DiscHeading.vue'
 
 const props = defineProps({
     review: { type: Object, required: true },
@@ -61,26 +63,29 @@ const getScoreColor = (score) => {
                 </div>
 
                 <div class="flex flex-col gap-0 w-full">
-                    <div
-                        v-for="track in review.tracks"
-                        :key="track.id"
-                        class="py-3 px-2 rounded-lg border-b border-dashed border-gray-200 dark:border-gray-800 last:border-0 w-full grid gap-6 items-center"
-                        :class="isLegacy ? 'grid-cols-[32px_1fr_112px]' : 'grid-cols-[32px_1fr_48px]'"
-                    >
-                        <span class="text-sm font-mono text-gray-500 text-center shrink-0">
-                            {{ track.track_number }}
-                        </span>
+                    <template v-for="disc in groupByDisc(review.tracks)" :key="disc.label">
+                        <DiscHeading v-if="disc.label" :label="disc.label" />
+                        <div
+                            v-for="track in disc.tracks"
+                            :key="track.id"
+                            class="py-3 px-2 rounded-lg border-b border-dashed border-gray-200 dark:border-gray-800 last:border-0 w-full grid gap-6 items-center"
+                            :class="isLegacy ? 'grid-cols-[32px_1fr_112px]' : 'grid-cols-[32px_1fr_48px]'"
+                        >
+                            <span class="text-sm font-mono text-gray-500 text-center shrink-0">
+                                {{ track.track_number }}
+                            </span>
 
-                        <span class="text-lg font-medium text-gray-700 dark:text-gray-200 truncate min-w-0 block pb-1 leading-relaxed"
-                            :title="track.track_name">
-                            {{ track.track_name }}
-                        </span>
+                            <span class="text-lg font-medium text-gray-700 dark:text-gray-200 truncate min-w-0 block pb-1 leading-relaxed"
+                                :title="track.track_name">
+                                {{ track.track_name }}
+                            </span>
 
-                        <div class="text-lg font-bold font-mono text-right shrink-0"
-                            :class="track.is_ignored ? 'text-gray-400' : getScoreColor(track.score)">
-                            {{ track.is_ignored ? '—' : formatScore(track.score, isLegacy) }}
+                            <div class="text-lg font-bold font-mono text-right shrink-0"
+                                :class="track.is_ignored ? 'text-gray-400' : getScoreColor(track.score)">
+                                {{ track.is_ignored ? '—' : formatScore(track.score, isLegacy) }}
+                            </div>
                         </div>
-                    </div>
+                    </template>
                 </div>
             </div>
 

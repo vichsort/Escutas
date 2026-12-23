@@ -4,10 +4,12 @@ import { useRoute } from 'vue-router'
 import { Download } from 'lucide-vue-next'
 import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import { useReviewDetails } from '@/composables/useReviewDetails'
+import { groupByDisc } from '@/utils/discs'
 import ReviewHeader from '@/components/review/ReviewHeader.vue'
 import ReviewActionFooter from '@/components/review/ReviewActionFooter.vue'
 import ReviewGuide from '@/components/review/ReviewGuide.vue'
 import ReviewExportCard from '@/components/review/ReviewExportCard.vue'
+import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
@@ -70,16 +72,19 @@ watch(() => route.params.id, fetchReviewData)
             </div>
 
             <div class="space-y-1">
-                <TrackRatingRow
-                    v-for="track in isEditing ? editTracks : normalizedTracks"
-                    :key="track.id"
-                    :track="track"
-                    :is-legacy-mode="isEditing ? editIsLegacy : isLegacyMode"
-                    :legacy-options="LEGACY_OPTIONS"
-                    :readonly="!isEditing"
-                    @update:score="(payload) => track.userScore = payload.score"
-                    @toggle-ignore="toggleIgnoreTrack"
-                />
+                <template v-for="disc in groupByDisc(isEditing ? editTracks : normalizedTracks)" :key="disc.label">
+                    <DiscHeading v-if="disc.label" :label="disc.label" />
+                    <TrackRatingRow
+                        v-for="track in disc.tracks"
+                        :key="track.id"
+                        :track="track"
+                        :is-legacy-mode="isEditing ? editIsLegacy : isLegacyMode"
+                        :legacy-options="LEGACY_OPTIONS"
+                        :readonly="!isEditing"
+                        @update:score="(payload) => track.userScore = payload.score"
+                        @toggle-ignore="toggleIgnoreTrack"
+                    />
+                </template>
             </div>
 
             <template v-if="isEditing">
