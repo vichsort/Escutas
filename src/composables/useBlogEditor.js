@@ -1,8 +1,8 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useEventListener } from '@vueuse/core'
 import { useBlogStore } from '@/stores/blog_store'
 import { MENTION_ROUTES } from '@/constants/link_constants'
-import { useToast } from '@/composables/useToast'
 import { postErrorMessage } from '@/utils/post_errors'
 
 const AUTOSAVE_DELAY = 1500
@@ -10,7 +10,6 @@ const AUTOSAVE_DELAY = 1500
 export function useBlogEditor(postId = null) {
     const router = useRouter()
     const blogStore = useBlogStore()
-    const { toastError } = useToast()
 
     const title = ref('')
     const coverImageUrl = ref('')
@@ -128,19 +127,33 @@ export function useBlogEditor(postId = null) {
         }, AUTOSAVE_DELAY)
     }
 
-    // Segura a saída da tela até gravar o que falta, enquanto o editor ainda existe
+    // Post novo que voltou a ficar vazio não tem o que perder
+    const isBlankDraft = () => !savedPostId.value && !title.value && !coverImageUrl.value
+        && (editorInstance.value?.isEmpty ?? true)
+
+    const hasUnsavedChanges = () => isDirty && !isBlankDraft()
+
+    // Fechar ou recarregar a aba não espera o salvamento: o navegador pergunta antes
+    useEventListener(window, 'beforeunload', (event) => {
+        if (hasUnsavedChanges() || isSaving.value || isPublishing.value) event.preventDefault()
+    })
+
+    // Segura a saída da tela até gravar o que falta, enquanto o editor ainda existe.
+    // Devolve false se sobrou texto que o autosave não pode gravar (sem título, publicado ou erro da API)
     const saveBeforeLeave = async () => {
         isLeaving = true
         await saveQueue
-        // Repete porque dá para digitar durante o salvamento; se falhar, avisa e deixa sair
+        // Repete porque dá para digitar durante o salvamento
         while (isDirty && canAutosave()) {
-            if (!await save(false, true)) {
-                toastError(error.value)
-                break
-            }
+            if (!await save(false, true)) break
         }
+        if (hasUnsavedChanges()) return false
         clearTimeout(autosaveTimer)
+        return true
     }
+
+    // O usuário desistiu de sair: o editor volta ao normal
+    const cancelLeave = () => { isLeaving = false }
 
     const initWithPost = (post) => {
         title.value = post.title
@@ -170,6 +183,8 @@ export function useBlogEditor(postId = null) {
             type: 'mention',
             attrs: { id: targetId, targetType, targetId, label: targetName }
         })
+        // Quem inseriu foi a tela, não o usuário
+        isDirty = false
     }
 
     return {
@@ -186,6 +201,7 @@ export function useBlogEditor(postId = null) {
         markDirty,
         scheduleAutosave,
         saveBeforeLeave,
+        cancelLeave,
         loadPost,
         initWithMention,
         resolveMentionRoute,

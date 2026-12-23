@@ -5,6 +5,7 @@ import { useBlogEditor } from '@/composables/useBlogEditor'
 import PostEditor from '@/components/blog/PostEditor.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 
 const props = defineProps({
     postId: { type: String, default: null }
@@ -12,7 +13,7 @@ const props = defineProps({
 
 const route = useRoute()
 
-const { title, coverImageUrl, editorInstance, isSaving, isPublishing, error, isLoaded, isPublished, savedPostId, save, markDirty, scheduleAutosave, saveBeforeLeave, loadPost, initWithMention } = useBlogEditor(props.postId)
+const { title, coverImageUrl, editorInstance, isSaving, isPublishing, error, isLoaded, isPublished, savedPostId, save, markDirty, scheduleAutosave, saveBeforeLeave, cancelLeave, loadPost, initWithMention } = useBlogEditor(props.postId)
 
 const postEditorRef = ref(null)
 
@@ -38,10 +39,29 @@ const handleUpdate = () => {
     scheduleAutosave()
 }
 
+const isLeaveModalOpen = ref(false)
+let answerLeave = null
+
+const closeLeaveModal = (shouldLeave) => {
+    isLeaveModalOpen.value = false
+    answerLeave?.(shouldLeave)
+    answerLeave = null
+}
+
+const confirmLeave = () => {
+    // Outra navegação com a pergunta aberta: a anterior fica cancelada
+    answerLeave?.(false)
+    isLeaveModalOpen.value = true
+    return new Promise((resolve) => { answerLeave = resolve })
+}
+
 const handleLeave = async (to) => {
     // Troca de URL do primeiro salvamento: continua no mesmo post
     if (to.name === 'blog-edit' && to.params.id === savedPostId.value) return
-    await saveBeforeLeave()
+    if (await saveBeforeLeave()) return
+    if (await confirmLeave()) return
+    cancelLeave()
+    return false
 }
 
 onBeforeRouteLeave(handleLeave)
@@ -89,6 +109,11 @@ defineExpose({ savedPostId })
             <PostEditor ref="postEditorRef" :model-value="''" :on-update="handleUpdate" @vue:mounted="onEditorReady" />
 
         </div>
+
+        <ConfirmModal :is-open="isLeaveModalOpen" title="Sair sem salvar?"
+            description="Há alterações neste post que ainda não foram salvas. Se você sair agora, elas serão perdidas."
+            confirm-label="Sair sem salvar" cancel-label="Continuar editando" variant="danger"
+            @close="closeLeaveModal(false)" @confirm="closeLeaveModal(true)" />
 
     </div>
 </template>
