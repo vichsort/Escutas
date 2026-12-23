@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import reviewService from '@/services/review_service'
+import { useUserStore } from '@/stores/users_store'
 
 export const useReviewStore = defineStore('reviews', () => {
     const currentReview = ref(null)
@@ -13,6 +14,7 @@ export const useReviewStore = defineStore('reviews', () => {
         try {
             const data = await reviewService.createReview(payload)
             currentReview.value = data
+            useUserStore().fetchRecentReviews()
             return data
         } catch (err) {
             error.value = err.response?.data?.message || 'Erro ao criar review'
@@ -62,6 +64,7 @@ export const useReviewStore = defineStore('reviews', () => {
             if (currentReview.value && currentReview.value.id === reviewId) {
                 currentReview.value = null
             }
+            useUserStore().fetchRecentReviews()
             return true
         } catch (err) {
             error.value = err.response?.data?.message || 'Erro ao deletar review'

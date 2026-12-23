@@ -7,6 +7,8 @@ export const useUserStore = defineStore('users', () => {
     const searchResults = ref([])
     const currentProfile = ref(null)
     const currentReviews = ref(null)
+    // As "Recentes" da barra lateral: separadas de currentReviews, que segue os filtros da biblioteca
+    const recentReviews = ref(null)
     const currentCalendar = ref(null)
     const currentPlatinums = ref([])
     const currentStats = ref(null)
@@ -15,6 +17,7 @@ export const useUserStore = defineStore('users', () => {
     const isLoading = ref({
         profile: false,
         reviews: false,
+        recentReviews: false,
         calendar: false,
         platinums: false,
         stats: false,
@@ -55,6 +58,19 @@ export const useUserStore = defineStore('users', () => {
             console.error('Erro ao buscar reviews do usuário:', err)
         } finally {
             isLoading.value.reviews = false
+        }
+    }
+
+    async function fetchRecentReviews() {
+        // Ao atualizar, a lista atual continua na tela até a nova chegar
+        isLoading.value.recentReviews = !recentReviews.value
+        try {
+            const { data } = await userService.getUserReviews('me', { page: 1, per_page: 5 })
+            recentReviews.value = data
+        } catch (err) {
+            console.error('Erro ao buscar reviews recentes:', err)
+        } finally {
+            isLoading.value.recentReviews = false
         }
     }
 
@@ -117,6 +133,7 @@ export const useUserStore = defineStore('users', () => {
         searchResults, 
         currentProfile, 
         currentReviews, 
+        recentReviews,
         currentCalendar,
         currentPlatinums, 
         currentStats, 
@@ -126,6 +143,7 @@ export const useUserStore = defineStore('users', () => {
         search, 
         fetchProfile, 
         fetchUserReviews, 
+        fetchRecentReviews,
         fetchUserCalendar,
         fetchUserPlatinums, 
         fetchUserStats, 
