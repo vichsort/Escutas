@@ -1,11 +1,16 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
 import { getMonthYear } from '@/utils/formatters'
+import { getUserName } from '@/utils/users'
 import CalendarYear from '@/components/me/CalendarYear.vue'
 import { ChevronLeft } from 'lucide-vue-next'
+
+const props = defineProps({
+    id: { type: String, default: null } // sem valor, é o próprio usuário
+})
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
@@ -16,10 +21,18 @@ const month = ref(now.month)
 const year = ref(now.year)
 
 const fetch = () => {
-    userStore.fetchUserCalendar(authStore.user.id, month.value, year.value)
+    userStore.fetchUserCalendar(props.id || authStore.user.id, month.value, year.value)
 }
 
-onMounted(fetch)
+const title = computed(() => props.id && userStore.currentProfile
+    ? `Calendário de ${getUserName(userStore.currentProfile)}`
+    : 'Calendário'
+)
+
+onMounted(() => {
+    fetch()
+    if (props.id) userStore.fetchProfile(props.id)
+})
 watch([month, year], fetch)
 </script>
 
@@ -34,9 +47,11 @@ watch([month, year], fetch)
             Voltar
         </button>
 
-        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Calendário</h1>
+        <h1 class="text-xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
 
-        <div v-if="userStore.isLoading.calendar" class="flex items-center justify-center py-20">
+        <p v-if="id && userStore.error" class="text-sm text-gray-400 italic">{{ userStore.error }}</p>
+
+        <div v-else-if="userStore.isLoading.calendar" class="flex items-center justify-center py-20">
             <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
         </div>
 

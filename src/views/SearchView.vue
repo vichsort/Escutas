@@ -7,6 +7,7 @@ import BaseInput from '@/components/ui/BaseInput.vue'
 import FilterTags from '@/components/ui/FilterTags.vue'
 import AlbumCard from '@/components/albums/AlbumCard.vue'
 import ArtistCard from '@/components/artists/ArtistCard.vue'
+import UserCard from '@/components/users/UserCard.vue'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
@@ -22,7 +23,8 @@ const {
 
 const searchFilters = [
     { id: 'album', label: 'Álbuns' },
-    { id: 'artist', label: 'Artistas' }
+    { id: 'artist', label: 'Artistas' },
+    { id: 'user', label: 'Pessoas' }
 ]
 
 const isModalOpen = ref(false)
@@ -35,6 +37,10 @@ const handleAlbumClick = (album) => {
 
 const handleArtistClick = (artist) => {
     router.push({ name: 'artist', params: { id: artist.id } })
+}
+
+const handleUserClick = (user) => {
+    router.push({ name: 'user', params: { id: user.id } })
 }
 
 const onReviewSuccess = () => {
@@ -52,7 +58,7 @@ const onReviewSuccess = () => {
                     Explorar
                 </h1>
                 <p class="text-gray-500 dark:text-gray-400 mt-2">
-                    Encontre o álbum perfeito para sua próxima review ou descubra novos artistas.
+                    Encontre o álbum perfeito para sua próxima review, descubra novos artistas ou veja o perfil de outras pessoas.
                 </p>
             </div>
 
@@ -100,6 +106,12 @@ const onReviewSuccess = () => {
                         v-else-if="item.itemType === 'artist'" 
                         :artist="item"
                         @click="handleArtistClick(item)" 
+                    />
+
+                    <UserCard
+                        v-else-if="item.itemType === 'user'"
+                        :user="item"
+                        @click="handleUserClick(item)"
                     />
 
                 </template>

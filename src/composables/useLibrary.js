@@ -1,7 +1,8 @@
 import { ref, reactive, watch } from 'vue'
 import { useUserStore } from '@/stores/users_store'
 
-export function useLibrary() {
+// Sem argumento, a biblioteca do próprio usuário
+export function useLibrary(userParam = 'me', perPage = 20) {
     const userStore = useUserStore()
 
     // dados
@@ -12,7 +13,7 @@ export function useLibrary() {
     // paginação
     const pagination = reactive({
         page: 1,
-        per_page: 20,
+        per_page: perPage,
         total: 0,
         has_next: false
     })
@@ -48,7 +49,7 @@ export function useLibrary() {
                 ...cleanFilters
             }
 
-            await userStore.fetchUserReviews('me', params)
+            await userStore.fetchUserReviews(userParam, params)
 
             const response = userStore.currentReviews
             if (!response) return

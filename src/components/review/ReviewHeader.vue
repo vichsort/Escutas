@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { ChevronLeft, Pencil, Trash2, Download, Lock, Unlock } from 'lucide-vue-next'
 import { formatAlbumDuration, formatDuration, formatShortDate, getReleaseYear } from '@/utils/formatters'
+import { getUserAvatar, getUserName } from '@/utils/users'
+import AuthorLink from '@/components/users/AuthorLink.vue'
 import BaseToggle from '@/components/ui/BaseToggle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
@@ -33,11 +35,6 @@ const formattedDuration = computed(() => {
 const dateLabel = computed(() => props.listenedAt
     ? `Ouvido em ${formatShortDate(props.listenedAt)}`
     : getReleaseYear(props.album?.release_date)
-)
-
-const authorName = computed(() => props.author?.display_name || 'Usuário do Escutas')
-const authorAvatar = computed(() => props.author?.avatar_url
-    || `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName.value)}&background=1DB954&color=fff`
 )
 
 const modeOptions = [
@@ -119,8 +116,8 @@ const modeOptions = [
         </div>
 
         <div v-if="author" class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            <img :src="authorAvatar" :alt="authorName" class="w-6 h-6 rounded-full object-cover" />
-            <span>Review por <span class="font-bold text-gray-900 dark:text-white">{{ authorName }}</span></span>
+            <img :src="getUserAvatar(author)" :alt="getUserName(author)" class="w-6 h-6 rounded-full object-cover" />
+            <span>Review por <AuthorLink :author="author" class="font-bold text-gray-900 dark:text-white" /></span>
         </div>
 
     </div>

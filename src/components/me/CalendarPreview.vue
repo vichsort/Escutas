@@ -5,7 +5,8 @@ import { Calendar } from 'lucide-vue-next'
 import CalendarDay from '@/components/me/CalendarDay.vue'
 
 const props = defineProps({
-    calendar: { type: Object, default: () => ({}) } // { "3": [...], "17": [...] }
+    calendar: { type: Object, default: () => ({}) }, // { "3": [...], "17": [...] }
+    userId: { type: String, default: null } // sem valor, é o perfil do próprio usuário
 })
 
 const router = useRouter()
@@ -26,11 +27,11 @@ const lastDays = computed(() => {
             <div class="flex items-center gap-2">
                 <Calendar :size="16" class="text-gray-400" />
                 <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                    Seu Calendário
+                    {{ userId ? 'Calendário' : 'Seu Calendário' }}
                 </h3>
             </div>
             <button
-                @click="router.push({ name: 'me-calendar' })"
+                @click="router.push(userId ? { name: 'user-calendar', params: { id: userId } } : { name: 'me-calendar' })"
                 class="text-xs font-medium text-primary hover:underline transition-colors"
             >
                 Ver tudo

@@ -15,6 +15,7 @@ export const useUserStore = defineStore('users', () => {
     const currentMonthlyTitle = ref(null)
 
     const isLoading = ref({
+        search: false,
         profile: false,
         reviews: false,
         recentReviews: false,
@@ -25,28 +26,51 @@ export const useUserStore = defineStore('users', () => {
     })
     const error = ref(null)
 
+    // De quem são os dados de perfil acima. Ao trocar de pessoa, os da anterior saem da tela,
+    // e a resposta dela que ainda chegar é descartada.
+    let profileOwner = null
+
+    function switchProfile(userParam) {
+        if (userParam === profileOwner) return
+        profileOwner = userParam
+        currentProfile.value = null
+        currentCalendar.value = null
+        currentPlatinums.value = []
+        currentStats.value = null
+        currentMonthlyTitle.value = null
+        error.value = null
+        Object.assign(isLoading.value, {
+            profile: false, calendar: false, platinums: false, stats: false, monthlyTitle: false
+        })
+    }
+
     async function search(query) {
         if (!query || query.length < 2) {
             searchResults.value = []
             return
         }
+        isLoading.value.search = true
         try {
             searchResults.value = await userService.searchUsers(query)
         } catch (err) {
             console.error('Erro na busca de usuários:', err)
             searchResults.value = []
+        } finally {
+            isLoading.value.search = false
         }
     }
 
     async function fetchProfile(userParam) {
+        switchProfile(userParam)
         isLoading.value.profile = true
         error.value = null
         try {
-            currentProfile.value = await userService.getProfile(userParam)
+            const data = await userService.getProfile(userParam)
+            if (userParam === profileOwner) currentProfile.value = data
         } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao carregar perfil'
+            if (userParam === profileOwner) error.value = err.response?.data?.message || 'Erro ao carregar perfil'
         } finally {
-            isLoading.value.profile = false
+            if (userParam === profileOwner) isLoading.value.profile = false
         }
     }
 
@@ -56,6 +80,8 @@ export const useUserStore = defineStore('users', () => {
             currentReviews.value = await userService.getUserReviews(userParam, params)
         } catch (err) {
             console.error('Erro ao buscar reviews do usuário:', err)
+            // Sem isto, quem chamou leria a lista anterior, que pode ser de outra pessoa
+            currentReviews.value = null
         } finally {
             isLoading.value.reviews = false
         }
@@ -75,47 +101,55 @@ export const useUserStore = defineStore('users', () => {
     }
 
     async function fetchUserCalendar(userParam, month, year) {
+        switchProfile(userParam)
         isLoading.value.calendar = true
         try {
-            currentCalendar.value = await userService.getUserCalendar(userParam, month, year)
+            const data = await userService.getUserCalendar(userParam, month, year)
+            if (userParam === profileOwner) currentCalendar.value = data
         } catch (err) {
             console.error('Erro ao buscar calendário:', err)
         } finally {
-            isLoading.value.calendar = false
+            if (userParam === profileOwner) isLoading.value.calendar = false
         }
     }
 
     async function fetchUserPlatinums(userParam) {
+        switchProfile(userParam)
         isLoading.value.platinums = true
         try {
-            currentPlatinums.value = await userService.getUserPlatinums(userParam)
+            const data = await userService.getUserPlatinums(userParam)
+            if (userParam === profileOwner) currentPlatinums.value = data
         } catch (err) {
             console.error('Erro ao buscar platinas:', err)
         } finally {
-            isLoading.value.platinums = false
+            if (userParam === profileOwner) isLoading.value.platinums = false
         }
     }
 
     async function fetchUserStats(userParam) {
+        switchProfile(userParam)
         isLoading.value.stats = true
         try {
-            currentStats.value = await userService.getUserStats(userParam)
+            const data = await userService.getUserStats(userParam)
+            if (userParam === profileOwner) currentStats.value = data
         } catch (err) {
             console.error('Erro ao buscar estatísticas:', err)
         } finally {
-            isLoading.value.stats = false
+            if (userParam === profileOwner) isLoading.value.stats = false
         }
     }
 
     async function fetchMonthlyTitle(userParam, month, year) {
+        switchProfile(userParam)
         isLoading.value.monthlyTitle = true
         try {
-            currentMonthlyTitle.value = await userService.getMonthlyTitle(userParam, month, year)
+            const data = await userService.getMonthlyTitle(userParam, month, year)
+            if (userParam === profileOwner) currentMonthlyTitle.value = data
         } catch (err) {
             console.error('Erro ao buscar título mensal:', err)
-            currentMonthlyTitle.value = null
+            if (userParam === profileOwner) currentMonthlyTitle.value = null
         } finally {
-            isLoading.value.monthlyTitle = false
+            if (userParam === profileOwner) isLoading.value.monthlyTitle = false
         }
     }
 

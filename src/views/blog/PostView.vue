@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useBlogPost } from '@/composables/useBlogPost'
 import { formatShortDate } from '@/utils/formatters'
+import AuthorLink from '@/components/users/AuthorLink.vue'
 import BlogMentionChip from '@/components/blog/BlogMentionChip.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -48,7 +49,7 @@ const confirmDelete = async () => {
             <div class="mb-6">
                 <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ post.title }}</h1>
                 <p class="text-sm text-gray-400">
-                    {{ post.author?.display_name }} · {{ formatShortDate(post.created_at) }}
+                    <AuthorLink :author="post.author" /> · {{ formatShortDate(post.created_at) }}
                 </p>
             </div>
 

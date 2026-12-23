@@ -1,10 +1,12 @@
 import { ref, computed, watch } from 'vue'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useArtistStore } from '@/stores/artists_store'
+import { useUserStore } from '@/stores/users_store'
 
 export function useSearch() {
     const albumStore = useAlbumStore()
     const artistStore = useArtistStore()
+    const userStore = useUserStore()
 
     // busca
     const query = ref('')
@@ -13,7 +15,7 @@ export function useSearch() {
     // loading
     // É true se qualquer uma das stores estiver buscando no momento
     const isSearching = computed(() => {
-        return albumStore.isLoading || artistStore.isLoading?.search
+        return albumStore.isLoading || artistStore.isLoading?.search || userStore.isLoading.search
     })
 
     // Resultados Unificados
@@ -37,6 +39,11 @@ export function useSearch() {
             }))
             results.push(...mappedArtists)
         }
+
+        // Se a tag 'user' estiver ativa, processa e injeta as pessoas
+        if (activeFilters.value.includes('user')) {
+            results.push(...userStore.searchResults.map(user => ({ ...user, itemType: 'user' })))
+        }
         
         return results
     })
@@ -51,6 +58,7 @@ export function useSearch() {
         if (!newQuery || newQuery.length < 2) {
             albumStore.searchResults = []
             artistStore.searchResults = []
+            userStore.searchResults = []
             return
         }
 
@@ -69,6 +77,13 @@ export function useSearch() {
                 artistStore.search(newQuery)
             } else {
                 artistStore.searchResults = [] // Limpa se desmarcou
+            }
+
+            // busca de Pessoas
+            if (newFilters.includes('user')) {
+                userStore.search(newQuery)
+            } else {
+                userStore.searchResults = [] // Limpa se desmarcou
             }
             
         }, 500)

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import blogService from '@/services/blog_service'
+import userService from '@/services/user_service'
 
 export const useBlogStore = defineStore('blog', () => {
     const postsPagination = ref({
@@ -19,10 +20,15 @@ export const useBlogStore = defineStore('blog', () => {
         has_next: false
     })
 
+    // Posts publicados de um usuário, na tela de perfil
+    const userPostsPagination = ref({ user_id: null, items: [], page: 1, total: 0, has_next: false })
+    const userPostsError = ref(null)
+
     const currentPost = ref(null)
 
     const isLoading = ref({
         list: false,
+        userPosts: false,
         post: false,
         action: false
     })
@@ -81,6 +87,34 @@ export const useBlogStore = defineStore('blog', () => {
             error.value = 'Falha ao carregar seus posts.'
         } finally {
             isLoading.value.list = false
+        }
+    }
+
+    async function fetchUserPosts(userId, page = 1, perPage = 10) {
+        if (page === 1) {
+            userPostsPagination.value = { user_id: userId, items: [], page: 1, total: 0, has_next: false }
+        }
+        // A resposta de um perfil que já foi trocado por outro é descartada
+        const isStale = () => userPostsPagination.value.user_id !== userId
+
+        isLoading.value.userPosts = true
+        userPostsError.value = null
+        try {
+            const data = await userService.getUserPosts(userId, page, perPage)
+            if (isStale()) return
+
+            userPostsPagination.value = {
+                user_id: userId,
+                items: page === 1 ? data.items : [...userPostsPagination.value.items, ...data.items],
+                page,
+                total: data.total,
+                has_next: page < data.pages
+            }
+        } catch (err) {
+            console.error('Erro ao listar posts do usuário:', err)
+            if (!isStale()) userPostsError.value = 'Falha ao carregar os posts.'
+        } finally {
+            if (!isStale()) isLoading.value.userPosts = false
         }
     }
 
@@ -164,11 +198,14 @@ export const useBlogStore = defineStore('blog', () => {
     return {
         postsPagination,
         myPostsPagination,
+        userPostsPagination,
+        userPostsError,
         currentPost,
         isLoading,
         error,
         fetchPosts,
         fetchMyPosts,
+        fetchUserPosts,
         fetchPostBySlug,
         fetchMyPost,
         createPost,
