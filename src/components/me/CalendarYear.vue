@@ -52,6 +52,9 @@ const next = () => {
             </button>
         </div>
 
+        <!-- Título do mês -->
+        <slot name="title" />
+
         <!-- Grid do mês -->
         <CalendarMonth :month="month" :year="year" :calendar="calendar" />
     </div>

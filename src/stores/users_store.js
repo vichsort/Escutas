@@ -11,7 +11,8 @@ export const useUserStore = defineStore('users', () => {
     const currentCalendar = ref(null)
     const currentPlatinums = ref([])
     const currentStats = ref(null)
-    const currentMonthlyTitle = ref(null)
+    const currentMonthlyTitle = ref(null) // { month, year, title }, com title nulo se não houver
+    const monthlyTitleFailed = ref(false)
 
     const isLoading = ref({
         search: false,
@@ -29,6 +30,9 @@ export const useUserStore = defineStore('users', () => {
     let profileOwner = null
     // Última busca do calendário: ao trocar de mês depressa, a resposta atrasada é descartada
     let calendarRequest = 0
+    // O mesmo para o título do mês, com o mês que a tela pediu por último
+    let titleRequest = 0
+    let titleMonth = null
 
     function switchProfile(userParam) {
         if (userParam === profileOwner) return
@@ -38,6 +42,8 @@ export const useUserStore = defineStore('users', () => {
         currentPlatinums.value = []
         currentStats.value = null
         currentMonthlyTitle.value = null
+        monthlyTitleFailed.value = false
+        titleMonth = null
         error.value = null
         Object.assign(isLoading.value, {
             profile: false, calendar: false, platinums: false, stats: false, monthlyTitle: false
@@ -135,18 +141,38 @@ export const useUserStore = defineStore('users', () => {
         }
     }
 
+    const isTitleMonth = (month, year) => titleMonth?.month === month && titleMonth?.year === year
+
     async function fetchMonthlyTitle(userParam, month, year) {
         switchProfile(userParam)
+        // O título de outro mês sai da tela já, sem esperar a resposta
+        if (!isTitleMonth(month, year)) currentMonthlyTitle.value = null
+        titleMonth = { month, year }
+        const request = ++titleRequest
+        const isCurrent = () => userParam === profileOwner && request === titleRequest
         isLoading.value.monthlyTitle = true
+        monthlyTitleFailed.value = false
         try {
             const data = await userService.getMonthlyTitle(userParam, month, year)
-            if (userParam === profileOwner) currentMonthlyTitle.value = data
+            if (isCurrent()) currentMonthlyTitle.value = data
         } catch (err) {
             console.error('Erro ao buscar título mensal:', err)
-            if (userParam === profileOwner) currentMonthlyTitle.value = null
+            if (isCurrent()) {
+                currentMonthlyTitle.value = null
+                monthlyTitleFailed.value = true
+            }
         } finally {
-            if (userParam === profileOwner) isLoading.value.monthlyTitle = false
+            if (isCurrent()) isLoading.value.monthlyTitle = false
         }
+    }
+
+    // Título recém-gravado: só entra se a tela ainda estiver nessa pessoa e nesse mês
+    function applyMonthlyTitle(userParam, data) {
+        if (userParam !== profileOwner || !isTitleMonth(data.month, data.year)) return
+        titleRequest++ // uma busca feita antes da gravação traria o título antigo
+        currentMonthlyTitle.value = data
+        monthlyTitleFailed.value = false
+        isLoading.value.monthlyTitle = false
     }
 
     async function fetchFullDashboard(userParam, month, year) {
@@ -167,6 +193,7 @@ export const useUserStore = defineStore('users', () => {
         currentPlatinums, 
         currentStats, 
         currentMonthlyTitle, 
+        monthlyTitleFailed,
         isLoading, 
         error,
         search, 
@@ -177,6 +204,7 @@ export const useUserStore = defineStore('users', () => {
         fetchUserPlatinums, 
         fetchUserStats, 
         fetchMonthlyTitle, 
+        applyMonthlyTitle,
         fetchFullDashboard
     }
 })

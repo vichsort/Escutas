@@ -23,7 +23,7 @@ class MeService {
     }
 
     async generateMonthlyTitle(payload) {
-        // payload esperado: { month, year }
+        // payload esperado: { month, year, previous }. Devolve uma sugestão, sem gravar
         const response = await api.post('/me/monthly-title/generate', payload)
         return response.data.data
     }

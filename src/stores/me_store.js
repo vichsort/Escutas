@@ -1,13 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import meService from '@/services/me_service'
+import { useAuthStore } from '@/stores/auth_store'
+import { useUserStore } from '@/stores/users_store'
 
 export const useMeStore = defineStore('me', () => {
     const profile = ref(null)
     const nowPlaying = ref(null)
     const suggestions = ref([])
     const isLoading = ref(false)
-    const isGeneratingTitle = ref(false)
     const error = ref(null)
 
     async function fetchProfile() {
@@ -51,43 +52,29 @@ export const useMeStore = defineStore('me', () => {
         }
     }
 
+    // As falhas sobem para a tela, que mostra a mensagem no mês em que aconteceram
     async function updateMonthlyTitle(month, year, title) {
-        try {
-            const data = await meService.setMonthlyTitle({ month, year, title })
-            await fetchProfile()
-            return data
-        } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao atualizar título.'
-            throw err
-        }
+        const data = await meService.setMonthlyTitle({ month, year, title })
+        useUserStore().applyMonthlyTitle(useAuthStore().user?.id, data)
+        return data
     }
 
-    async function generateTitle(month, year) {
-        isGeneratingTitle.value = true
-        error.value = null
-        try {
-            const data = await meService.generateMonthlyTitle({ month, year })
-            await fetchProfile() // Sincroniza o perfil com o novo título gerado
-            return data
-        } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao gerar título.'
-            throw err
-        } finally {
-            isGeneratingTitle.value = false
-        }
+    // Só uma sugestão: nada é gravado. previous é o título a não repetir
+    async function suggestTitle(month, year, previous) {
+        const data = await meService.generateMonthlyTitle({ month, year, previous })
+        return data.title
     }
 
     return { 
         profile, 
         nowPlaying, 
-        suggestions, 
+        suggestions,
         isLoading, 
-        isGeneratingTitle,
         error,
         fetchProfile, 
         fetchNowPlaying, 
         fetchSuggestions,
         updateMonthlyTitle,
-        generateTitle
+        suggestTitle
     }
 })

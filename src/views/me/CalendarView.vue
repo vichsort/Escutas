@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth_store'
 import { getMonthYear } from '@/utils/formatters'
 import { getUserName } from '@/utils/users'
 import CalendarYear from '@/components/me/CalendarYear.vue'
+import CalendarMonthTitle from '@/components/me/CalendarMonthTitle.vue'
 import CalendarActions from '@/components/me/CalendarActions.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 
@@ -21,8 +22,11 @@ const now = getMonthYear()
 const month = ref(now.month)
 const year = ref(now.year)
 
+const userId = computed(() => props.id || authStore.user.id)
+const fetchTitle = () => userStore.fetchMonthlyTitle(userId.value, month.value, year.value)
 const fetch = () => {
-    userStore.fetchUserCalendar(props.id || authStore.user.id, month.value, year.value)
+    userStore.fetchUserCalendar(userId.value, month.value, year.value)
+    fetchTitle()
 }
 
 const title = computed(() => props.id && userStore.currentProfile
@@ -63,7 +67,13 @@ watch([month, year], fetch)
                 :calendar="userStore.currentCalendar || {}"
                 @update:month="month = $event"
                 @update:year="year = $event"
-            />
+            >
+                <template #title>
+                    <!-- A key descarta a edição aberta ao trocar de mês -->
+                    <CalendarMonthTitle :key="`${year}-${month}`" :month="month" :year="year" :editable="!id"
+                        @retry="fetchTitle" />
+                </template>
+            </CalendarYear>
 
             <CalendarActions v-if="!id" :month="month" :year="year" :calendar="userStore.currentCalendar || {}" />
         </template>
