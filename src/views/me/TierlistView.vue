@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth_store'
 import { getMonthYear } from '@/utils/formatters'
 import TierlistExport from '@/components/me/TierlistExport.vue'
 import { ChevronLeft, Download } from 'lucide-vue-next'
-import html2canvas from 'html2canvas'
+import { downloadAsImage } from '@/utils/export_image'
 
 const route = useRoute()
 const router = useRouter()
@@ -46,11 +46,7 @@ const handleExport = async () => {
     if (!exportRef.value) return
     isExporting.value = true
     try {
-        const canvas = await html2canvas(exportRef.value, { backgroundColor: '#111111' })
-        const link = document.createElement('a')
-        link.download = `tierlist-${month}-${year}.png`
-        link.href = canvas.toDataURL('image/png')
-        link.click()
+        await downloadAsImage(exportRef.value, `tierlist-${month}-${year}.png`)
     } finally {
         isExporting.value = false
     }
