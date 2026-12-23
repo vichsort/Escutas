@@ -33,7 +33,7 @@ export function useBlogPost() {
         try {
             await blogStore.deletePost(post.value.id)
             toastSuccess('Post deletado.')
-            router.push('/blog')
+            router.push({ name: 'blog-my-posts' })
         } catch (e) {
             toastError(e.response?.data?.message || 'Erro ao deletar post.')
         }

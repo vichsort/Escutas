@@ -13,6 +13,7 @@ const CreateReviewView = () => import('@/views/review/CreateView.vue')
 const AlbumView = () => import('@/views/albums/AlbumView.vue')
 const ArtistView = () => import('@/views/ArtistsView.vue')
 const BlogHomeView = () => import('@/views/blog/Index.vue')
+const BlogMyPostsView = () => import('@/views/blog/MyPostsView.vue')
 const BlogWriteView = () => import('@/views/blog/WriteView.vue')
 const BlogPostView = () => import('@/views/blog/PostView.vue')
 const MeIndex = () => import('@/views/me/Index.vue')
@@ -39,10 +40,18 @@ const router = createRouter({
         { path: '/albums/:id', name: 'album', component: AlbumView, props: true },
         { path: '/albums/:id/review', name: 'create-review', component: CreateReviewView, meta: { requiresAuth: true, layout: 'review' } },
         { path: '/artists/:id', name: 'artist', component: ArtistView, meta: { requiresAuth: true } },
-        { path: '/blog', name: 'blog-home', component: BlogHomeView },
-        { path: '/blog/write', name: 'blog-write', component: BlogWriteView, meta: { requiresAuth: true } },
-        { path: '/blog/write/:id', name: 'blog-edit', component: BlogWriteView, meta: { requiresAuth: true } },
-        { path: '/blog/:slug', name: 'blog-post', component: BlogPostView },
+        {
+            // Rota-pai: mantém "Blog" destacado na barra lateral em todas as telas do blog
+            path: '/blog',
+            children: [
+                { path: '', name: 'blog-home', component: BlogHomeView },
+                // Rota fixa em /blog/<algo> vem antes de /blog/:slug e entra em RESERVED_SLUGS (blog_service.py, na API)
+                { path: '/blog/my-posts', name: 'blog-my-posts', component: BlogMyPostsView, meta: { requiresAuth: true } },
+                { path: '/blog/write', name: 'blog-write', component: BlogWriteView, meta: { requiresAuth: true } },
+                { path: '/blog/write/:id', name: 'blog-edit', component: BlogWriteView, meta: { requiresAuth: true } },
+                { path: '/blog/:slug', name: 'blog-post', component: BlogPostView },
+            ]
+        },
         { path: '/me', name: 'me', component: MeIndex, meta: { requiresAuth: true } },
         { path: '/me/calendar', name: 'me-calendar', component: MeCalendar, meta: { requiresAuth: true } },
         { path: '/me/platinums', name: 'me-platinums', component: MePlatinums, meta: { requiresAuth: true } },

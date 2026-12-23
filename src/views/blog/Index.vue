@@ -1,79 +1,46 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { BookOpen } from 'lucide-vue-next'
 import { useBlogStore } from '@/stores/blog_store'
-import { PenLine, BookOpen } from 'lucide-vue-next'
+import { usePreferencesStore } from '@/stores/preferences_store'
+import BlogHeader from '@/components/blog/BlogHeader.vue'
 import BlogPostList from '@/components/blog/BlogPostList.vue'
-import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
+import ExploreSection from '@/components/explore/ExploreSection.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 
-const router = useRouter()
 const blogStore = useBlogStore()
+const preferences = usePreferencesStore()
 
-const viewMode = ref('grid')
+const pagination = computed(() => blogStore.postsPagination)
+const isLoadingMore = computed(() => blogStore.isLoading.morePosts)
 
-const drafts = computed(() => blogStore.myPostsPagination.items.filter(p => !p.published_at))
-const published = computed(() => blogStore.myPostsPagination.items.filter(p => !!p.published_at))
-
-const isLoading = computed(() => blogStore.isLoading.list)
-
-onMounted(async () => {
-    await blogStore.fetchMyPosts(1, 50, null, true)
-})
+onMounted(blogStore.fetchPosts)
 </script>
 
 <template>
     <div class="max-w-[1400px] mx-auto p-6 md:p-8 lg:p-12 space-y-10">
+        <BlogHeader title="Comunidade" />
 
-        <div class="flex flex-col gap-4 pb-8 border-b border-gray-200 dark:border-gray-800/50">
-            <span class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                Blog
-            </span>
+        <ExploreSection title="Posts recentes" description="O que a comunidade anda escrevendo sobre música."
+            :icon="BookOpen" :items="pagination.items" :is-loading="blogStore.isLoading.posts"
+            :error="blogStore.listError.posts" empty-text="Ninguém publicou um post ainda."
+            @retry="blogStore.fetchPosts">
+            <BlogPostList :posts="pagination.items" :view-mode="preferences.viewMode" show-author />
 
-            <div class="flex items-end justify-between gap-4">
-                <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tighter leading-none">
-                    Seus Posts
-                </h1>
+            <template #skeleton>
+                <SkeletonGrid :count="10" />
+            </template>
+        </ExploreSection>
 
-                <div class="flex items-center gap-3 pb-1">
-                    <ViewModeToggle v-model="viewMode" />
-                    <button
-                        @click="router.push({ name: 'blog-write' })"
-                        class="flex items-center gap-2 bg-primary text-black px-5 py-2.5 rounded-full font-bold text-sm hover:brightness-110 transition-all shadow-lg shadow-primary/20"
-                    >
-                        <PenLine :size="16" />
-                        Novo post
-                    </button>
-                </div>
-            </div>
+        <div v-if="pagination.has_next" class="flex flex-col items-center gap-3">
+            <p v-if="blogStore.listError.morePosts" class="text-sm text-red-600 dark:text-red-400" role="alert">
+                {{ blogStore.listError.morePosts }}
+            </p>
+            <BaseButton variant="secondary" :disabled="isLoadingMore || blogStore.isLoading.posts"
+                @click="blogStore.fetchMorePosts">
+                {{ isLoadingMore ? 'Carregando...' : blogStore.listError.morePosts ? 'Tentar de novo' : 'Carregar Mais' }}
+            </BaseButton>
         </div>
-
-        <section v-if="drafts.length || isLoading" class="space-y-4">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                Rascunhos
-            </h2>
-            <BlogPostList
-                :posts="drafts"
-                :view-mode="viewMode"
-                :is-loading="isLoading"
-                empty-message="Nenhum rascunho."
-            />
-        </section>
-
-        <section class="space-y-4">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                Publicados
-            </h2>
-            <BlogPostList
-                :posts="published"
-                :view-mode="viewMode"
-                :is-loading="isLoading"
-                empty-message="Você ainda não publicou nenhum post."
-            >
-                <template #empty-icon>
-                    <BookOpen :size="40" class="text-gray-300 dark:text-gray-700" />
-                </template>
-            </BlogPostList>
-        </section>
-
     </div>
 </template>
