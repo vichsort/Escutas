@@ -33,14 +33,14 @@ const localScore = computed({
 })
 
 // Mesma caixa nos dois modos, para nada mudar de lugar ao alternar
-const FIELD_CLASS = 'w-32 h-10 text-base text-right font-bold rounded px-3 outline-none transition-colors border ' +
-    'bg-surfaceLight text-gray-900 focus:ring-1 dark:bg-surfaceDark dark:text-white'
+const FIELD_CLASS = 'w-32 h-10 text-base text-right font-bold rounded-tag px-3 outline-none transition-colors border ' +
+    'bg-surface text-ink focus:ring-1'
 
 const scoreError = computed(() => props.track.isIgnored ? null : getScoreError(props.track.userScore))
 
 const fieldStateClass = computed(() => scoreError.value
-    ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-    : 'border-gray-200 dark:border-gray-800 focus:border-primary dark:focus:border-primary focus:ring-primary'
+    ? 'border-danger focus:border-danger focus:ring-danger'
+    : 'border-line focus:border-primary focus:ring-primary'
 )
 
 // Com 10 no campo, o que for digitado depois é descartado; os demais valores acima do limite ficam em vermelho
@@ -59,14 +59,14 @@ const handleToggleIgnore = () => {
 </script>
 
 <template>
-    <div class="flex items-center gap-4 py-2 px-2 rounded transition-colors" :class="[
-        { 'opacity-60 bg-gray-50/50 dark:bg-white/5': track.isIgnored },
-        readonly ? '' : 'group hover:bg-gray-50 dark:hover:bg-white/5'
+    <div class="flex items-center gap-4 py-2 px-2 rounded-tag transition-colors" :class="[
+        { 'opacity-60 bg-soft': track.isIgnored },
+        readonly ? '' : 'group hover:bg-soft'
     ]">
 
         <div class="w-8 relative flex items-center justify-center">
 
-            <span class="text-sm font-mono text-gray-400" :class="{ 'opacity-0': track.isIgnored && !readonly }">
+            <span class="text-sm font-mono text-ink-subtle" :class="{ 'opacity-0': track.isIgnored && !readonly }">
                 {{ track.track_number }}
             </span>
 
@@ -75,14 +75,14 @@ const handleToggleIgnore = () => {
                 :class="{ 'opacity-100': track.isIgnored }"
                 :title="track.isIgnored ? 'Restaurar faixa' : 'Ignorar faixa'">
                 <RotateCcw v-if="track.isIgnored" :size="16" class="text-primary hover:text-primary/80" />
-                <X v-else :size="18" class="text-red-500 hover:text-red-600" />
+                <X v-else :size="18" class="text-danger hover:text-danger" />
             </button>
 
         </div>
 
         <div class="flex-1 min-w-0">
             <p class="text-base font-medium truncate transition-all duration-300"
-                :class="track.isIgnored ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-gray-100'"
+                :class="track.isIgnored ? 'line-through text-ink-subtle' : 'text-ink'"
                 :title="track.name">
                 {{ track.name }}
             </p>
@@ -92,7 +92,7 @@ const handleToggleIgnore = () => {
             :class="{ 'opacity-50 grayscale': track.isIgnored }">
 
             <template v-if="readonly">
-                <span class="text-base font-bold text-gray-900 dark:text-white">
+                <span class="text-base font-bold text-ink">
                     {{ track.isIgnored ? '—' : formatScore(track.userScore, isLegacyMode) }}
                 </span>
             </template>
@@ -109,7 +109,7 @@ const handleToggleIgnore = () => {
                     <input v-else type="number" v-model.number="localScore" @input="handleScoreInput" min="0"
                         :max="MAX_SCORE" step="0.5" :aria-invalid="!!scoreError" :class="[FIELD_CLASS, fieldStateClass]" />
 
-                    <span v-if="scoreError" class="text-xs text-red-500 mt-1">{{ scoreError }}</span>
+                    <span v-if="scoreError" class="text-xs text-danger mt-1">{{ scoreError }}</span>
                 </div>
             </template>
 

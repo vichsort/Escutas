@@ -89,15 +89,14 @@ const exportAs = async (format) => {
 <template>
     <section class="space-y-4" aria-label="Wrapped e exportação do mês">
         <div class="flex flex-wrap items-center gap-3">
-            <BaseButton class="!px-5 !py-2.5 text-sm !text-black disabled:opacity-50 disabled:pointer-events-none"
+            <BaseButton size="md"
                 :disabled="isFuture || isBusy" @click="generate">
                 <Loader2 v-if="isBusy" :size="16" class="animate-spin" />
                 <Sparkles v-else :size="16" />
                 {{ generateLabel }}
             </BaseButton>
 
-            <BaseButton variant="secondary" :disabled="!canExport || !!exportFormat" :aria-expanded="isChoosing"
-                class="!px-5 !py-2.5 text-sm disabled:opacity-50 disabled:pointer-events-none" @click="isChoosing = !isChoosing">
+            <BaseButton variant="secondary" :disabled="!canExport || !!exportFormat" :aria-expanded="isChoosing" size="md" @click="isChoosing = !isChoosing">
                 <Download :size="16" />
                 {{ exportFormat ? 'Exportando...' : 'Exportar' }}
                 <ChevronDown :size="16" class="transition-transform" :class="{ 'rotate-180': isChoosing }" />
@@ -106,30 +105,30 @@ const exportAs = async (format) => {
 
         <div v-if="isChoosing && canExport" class="grid gap-2 sm:grid-cols-2" role="group" aria-label="Formato da imagem">
             <button v-for="format in FORMATS" :key="format.id" type="button"
-                class="text-left px-4 py-3 rounded-xl bg-white dark:bg-surfaceDark border border-gray-200 dark:border-gray-800 hover:border-primary dark:hover:border-primary transition-colors"
+                class="text-left px-4 py-3 rounded-card bg-surface border border-line hover:border-primary transition-colors"
                 @click="exportAs(format.id)">
-                <span class="block text-sm font-medium text-gray-900 dark:text-white">{{ format.label }}</span>
-                <span class="block text-xs text-gray-500 dark:text-gray-400">{{ format.hint }}</span>
+                <span class="block text-sm font-medium text-ink">{{ format.label }}</span>
+                <span class="block text-xs text-ink-muted">{{ format.hint }}</span>
             </button>
         </div>
 
-        <p v-if="entry.generateError" class="text-sm text-red-600 dark:text-red-400" role="alert">
+        <p v-if="entry.generateError" class="text-sm text-danger" role="alert">
             {{ entry.generateError }}
         </p>
-        <p v-else-if="entry.loadError" class="text-sm text-red-600 dark:text-red-400" role="alert">
+        <p v-else-if="entry.loadError" class="text-sm text-danger" role="alert">
             {{ entry.loadError }}
             <button type="button" class="underline" @click="fetchWrapped">Tentar de novo</button>
         </p>
 
         <div v-if="wrapped?.playlist_status && !isBusy" class="text-sm space-y-1" role="status">
             <a v-if="wrapped.playlist_url" :href="wrapped.playlist_url" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 font-medium text-green-700 dark:text-primary hover:underline">
+                class="inline-flex items-center gap-1.5 font-medium text-primary-ink hover:underline">
                 Abrir playlist no Spotify
                 <ExternalLink :size="14" />
             </a>
-            <p class="text-gray-500 dark:text-gray-400">{{ PLAYLIST_MESSAGES[wrapped.playlist_status] }}</p>
+            <p class="text-ink-muted">{{ PLAYLIST_MESSAGES[wrapped.playlist_status] }}</p>
         </div>
-        <p v-else-if="!wrapped?.playlist_status && !isFuture" class="text-sm text-gray-500 dark:text-gray-400">
+        <p v-else-if="!wrapped?.playlist_status && !isFuture" class="text-sm text-ink-muted">
             O wrapped cria uma playlist pública no seu Spotify com a melhor faixa de cada álbum do mês.
             Reviews privadas ficam fora da playlist e da imagem.
         </p>

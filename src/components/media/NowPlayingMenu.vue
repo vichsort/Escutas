@@ -57,9 +57,9 @@ defineExpose({ open, toggle, isOpen: computed(() => menu.value?.isOpen ?? false)
 
 <template>
     <ContextMenu ref="menu" :label="`Opções de ${track?.track_name}`" :reserved-height="480">
-        <div class="px-3 pt-2 pb-2.5 mb-1 border-b border-gray-100 dark:border-gray-800">
+        <div class="px-3 pt-2 pb-2.5 mb-1 border-b border-line">
             <p class="truncate text-sm font-bold">{{ track.track_name }}</p>
-            <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ album.name }}</p>
+            <p class="truncate text-xs text-ink-muted">{{ album.name }}</p>
         </div>
 
         <ContextMenuItem :icon="PenTool" @click="emit('rate', album)">{{ rateLabel }}</ContextMenuItem>
@@ -73,23 +73,23 @@ defineExpose({ open, toggle, isOpen: computed(() => menu.value?.isOpen ?? false)
         </ContextMenuItem>
 
         <!-- O que depende da API fica embaixo: ao chegar, não empurra os itens de cima -->
-        <div v-if="isLoading" role="status" class="mt-1 border-t border-gray-100 dark:border-gray-800 px-3 py-3 space-y-3">
+        <div v-if="isLoading" role="status" class="mt-1 border-t border-line px-3 py-3 space-y-3">
             <span class="sr-only">Carregando suas reviews e posts do blog</span>
-            <div v-for="i in 2" :key="i" class="h-4 rounded bg-gray-200 dark:bg-gray-800 animate-pulse"
+            <div v-for="i in 2" :key="i" class="h-4 rounded-tag bg-fill animate-pulse"
                 :class="{ 'w-2/3': i === 2 }" />
         </div>
 
         <template v-else>
             <div v-if="ownReviews.length" role="group" aria-label="Suas reviews"
-                class="mt-1 pt-1 border-t border-gray-100 dark:border-gray-800">
-                <p aria-hidden="true" class="px-3 py-1.5 text-xs font-bold text-gray-500 dark:text-gray-400">Suas reviews</p>
+                class="mt-1 pt-1 border-t border-line">
+                <p aria-hidden="true" class="px-3 py-1.5 text-xs font-bold text-ink-muted">Suas reviews</p>
                 <ContextMenuItem v-for="review in ownReviews.slice(0, MAX_REVIEWS)" :key="review.id"
                     :to="{ name: 'review-details', params: { id: review.id } }">
                     {{ formatDate(review.created_at) }}
                     <template #end>
-                        <Lock v-if="review.is_private" :size="12" class="flex-shrink-0 text-gray-400" aria-label="Privada" />
+                        <Lock v-if="review.is_private" :size="12" class="flex-shrink-0 text-ink-subtle" aria-label="Privada" />
                         <span class="text-sm font-bold tabular-nums">{{ review.average_score.toFixed(1) }}</span>
-                        <TierBadge :average="review.average_score" class="!w-6 !h-6 !text-xs" />
+                        <TierBadge :average="review.average_score" size="sm" />
                     </template>
                 </ContextMenuItem>
                 <ContextMenuItem v-if="ownReviews.length > MAX_REVIEWS" :icon="ChevronDown" :to="albumRoute">
@@ -98,8 +98,8 @@ defineExpose({ open, toggle, isOpen: computed(() => menu.value?.isOpen ?? false)
             </div>
 
             <div v-if="posts.length" role="group" aria-label="No blog"
-                class="mt-1 pt-1 border-t border-gray-100 dark:border-gray-800">
-                <p aria-hidden="true" class="px-3 py-1.5 text-xs font-bold text-gray-500 dark:text-gray-400">No blog</p>
+                class="mt-1 pt-1 border-t border-line">
+                <p aria-hidden="true" class="px-3 py-1.5 text-xs font-bold text-ink-muted">No blog</p>
                 <ContextMenuItem v-for="post in posts" :key="post.id" :icon="BookOpen"
                     :to="{ name: 'blog-post', params: { slug: post.slug } }">
                     {{ post.title }}
@@ -111,8 +111,8 @@ defineExpose({ open, toggle, isOpen: computed(() => menu.value?.isOpen ?? false)
                 </ContextMenuItem>
             </div>
 
-            <div v-if="error" class="mt-1 pt-1 border-t border-gray-100 dark:border-gray-800">
-                <p role="alert" class="px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400">{{ error }}</p>
+            <div v-if="error" class="mt-1 pt-1 border-t border-line">
+                <p role="alert" class="px-3 py-1.5 text-xs text-ink-muted">{{ error }}</p>
                 <ContextMenuItem :icon="RotateCw" keep-open @click="load(track)">Tentar de novo</ContextMenuItem>
             </div>
         </template>

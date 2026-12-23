@@ -38,13 +38,13 @@ const handleSubmit = async () => {
     <form class="space-y-3" @submit.prevent="handleSubmit">
         <textarea v-model="text" rows="3" :maxlength="MAX_LENGTH" :readonly="isSending" aria-label="Seu comentário"
             placeholder="Escreva um comentário"
-            class="w-full p-4 text-base rounded-xl outline-none resize-y transition-all border bg-surfaceLight border-gray-200 text-gray-900 focus:border-primary focus:ring-1 focus:ring-primary placeholder-gray-400 dark:bg-surfaceDark dark:border-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-primary" />
+            class="w-full p-4 text-base rounded-card outline-none resize-y transition-all border bg-surface border-line text-ink focus:border-primary focus:ring-1 focus:ring-primary placeholder-ink-subtle" />
 
-        <p v-if="error" class="text-sm text-red-600 dark:text-red-400" role="alert">{{ error }}</p>
+        <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
 
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <span class="text-xs text-gray-500 dark:text-gray-400">{{ text.length }}/{{ MAX_LENGTH }}</span>
-            <BaseButton type="submit" class="!px-5 !py-2 text-sm disabled:opacity-50"
+            <span class="text-xs text-ink-muted">{{ text.length }}/{{ MAX_LENGTH }}</span>
+            <BaseButton type="submit" size="sm"
                 :disabled="!text.trim() || isSending">
                 {{ isSending ? 'Enviando...' : 'Comentar' }}
             </BaseButton>

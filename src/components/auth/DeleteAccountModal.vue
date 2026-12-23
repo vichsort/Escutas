@@ -54,7 +54,7 @@ const confirm = async () => {
 
 <template>
     <BaseModal is-open title="Excluir conta" @close="close">
-        <form id="delete-account" ref="formRef" class="space-y-4 text-sm text-gray-600 dark:text-gray-300"
+        <form id="delete-account" ref="formRef" class="space-y-4 text-sm text-ink-soft"
             @submit.prevent="confirm">
             <p>Isto apaga para sempre:</p>
             <ul class="list-disc pl-5 space-y-1">
@@ -68,18 +68,17 @@ const confirm = async () => {
 
             <div class="space-y-2">
                 <p>
-                    Para confirmar, digite <strong class="break-words select-all text-gray-900 dark:text-white">{{
+                    Para confirmar, digite <strong class="break-words select-all text-ink">{{
                         confirmation }}</strong>
                 </p>
                 <BaseInput v-model="typed" aria-label="Digite o seu nome para confirmar" />
-                <p v-if="error" class="text-red-600 dark:text-red-400" role="alert">{{ error }}</p>
+                <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
             </div>
         </form>
 
         <template #footer>
-            <BaseButton variant="ghost" class="text-sm" :disabled="isDeleting" @click="close">Cancelar</BaseButton>
-            <BaseButton type="submit" form="delete-account" variant="danger" :disabled="!matches || isDeleting"
-                class="text-sm disabled:opacity-50 disabled:pointer-events-none">
+            <BaseButton variant="ghost" size="md" :disabled="isDeleting" @click="close">Cancelar</BaseButton>
+            <BaseButton type="submit" form="delete-account" variant="danger" :disabled="!matches || isDeleting" size="md">
                 <Loader2 v-if="isDeleting" :size="16" class="animate-spin" />
                 {{ isDeleting ? 'Excluindo...' : 'Excluir minha conta' }}
             </BaseButton>

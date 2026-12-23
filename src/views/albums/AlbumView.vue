@@ -1,20 +1,27 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { Disc } from 'lucide-vue-next'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useAuthStore } from '@/stores/auth_store'
 import { useToast } from '@/composables/useToast'
+import { calendarRoute } from '@/utils/review_day'
 import AlbumCuration from '@/components/albums/AlbumCuration.vue'
 import AlbumHeader from '@/components/albums/AlbumHeader.vue'
+import AlbumPosts from '@/components/albums/AlbumPosts.vue'
 import AlbumReviews from '@/components/albums/AlbumReviews.vue'
 import AlbumTrackList from '@/components/albums/AlbumTrackList.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
+import PageLoader from '@/components/ui/PageLoader.vue'
 
 const props = defineProps({
     id: { type: String, required: true }
 })
 
+const router = useRouter()
 const albumStore = useAlbumStore()
 const authStore = useAuthStore()
 const { toastSuccess } = useToast()
@@ -38,30 +45,35 @@ watch(() => props.id, (id) => {
     if (authStore.isAuthenticated) albumStore.fetchPageDetails(id)
 }, { immediate: true })
 
-const handleReviewSuccess = () => {
+const handleReviewSuccess = (day) => {
     toastSuccess('Review publicada.')
+    // Veio do calendário: volta para ver o álbum no dia
+    if (day) return router.push(calendarRoute(day))
     albumStore.fetchPageReviews(props.id)
 }
 </script>
 
 <template>
-    <div class="max-w-6xl mx-auto p-6 md:p-8 lg:p-12">
+    <BasePage size="medium">
 
         <template v-if="album">
             <AlbumHeader :album="album" :community="albumStore.pageCommunity" @rate="isModalOpen = true" />
 
             <div class="mt-8 grid gap-10 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <AlbumReviews />
+                <div class="space-y-10 min-w-0">
+                    <AlbumReviews />
+                    <AlbumPosts :album-id="id" />
+                </div>
 
                 <div class="space-y-8">
                     <AlbumCuration v-if="details?.curation" :album="details" />
 
                     <section class="space-y-4">
-                        <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                        <SectionTitle>
                             Faixas
-                        </h2>
+                        </SectionTitle>
                         <AlbumTrackList v-if="details?.tracks.length" :tracks="details.tracks" />
-                        <p v-else class="text-sm text-gray-500 dark:text-gray-400 italic">
+                        <p v-else class="text-sm text-ink-muted italic">
                             <template v-if="!authStore.isAuthenticated">Entre para ver as faixas e avaliar este álbum.</template>
                             <template v-else-if="albumStore.pageLoading.details">Carregando...</template>
                             <template v-else-if="details">Este álbum não tem faixas cadastradas.</template>
@@ -72,18 +84,16 @@ const handleReviewSuccess = () => {
             </div>
         </template>
 
-        <div v-else-if="isLoading" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
-        </div>
+        <PageLoader v-else-if="isLoading" />
 
         <EmptyState v-else>
             <template #icon>
-                <Disc :size="64" class="text-gray-300 dark:text-gray-700" />
+                <Disc :size="64" class="text-ink-faint" />
             </template>
             {{ notFoundMessage }}
         </EmptyState>
 
-    </div>
+    </BasePage>
 
     <CreateReviewModal :is-open="isModalOpen" :album="album" @close="isModalOpen = false"
         @success="handleReviewSuccess" />

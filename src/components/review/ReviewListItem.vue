@@ -43,11 +43,11 @@ const handleClick = (event) => {
 <template>
   <div
     @click="handleClick"
-    class="group relative cursor-pointer transition-all duration-300 bg-surfaceLight dark:bg-surfaceDark hover:bg-gray-50 dark:hover:bg-gray-800"
+    class="group relative cursor-pointer transition-all duration-300 bg-surface hover:bg-surface-hover"
     :class="[
       viewMode === 'grid'
-        ? 'flex flex-col p-4 rounded-xl border border-transparent hover:border-white/10 shadow-sm hover:shadow-md'
-        : 'flex flex-row items-center p-3 rounded-lg border border-transparent hover:border-white/10 gap-4'
+        ? 'flex flex-col p-4 rounded-card border border-transparent hover:border-line shadow-card hover:shadow-raised'
+        : 'flex flex-row items-center p-3 rounded-control border border-transparent hover:border-line gap-4'
     ]"
   >
     <img
@@ -60,9 +60,9 @@ const handleClick = (event) => {
     <!-- Capa -->
     <div
       v-else
-      class="relative overflow-hidden bg-gray-200 dark:bg-gray-700 flex-shrink-0"
+      class="relative overflow-hidden bg-fill flex-shrink-0"
       :class="[
-        viewMode === 'grid' ? 'w-full aspect-square rounded-lg mb-3' : 'w-14 h-14 rounded-md'
+        viewMode === 'grid' ? 'w-full aspect-square rounded-control mb-3' : 'w-14 h-14 rounded-control'
       ]"
     >
       <img
@@ -72,13 +72,13 @@ const handleClick = (event) => {
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
       />
       <div v-else class="w-full h-full flex items-center justify-center">
-        <Disc class="text-gray-400 dark:text-gray-600" :size="32" />
+        <Disc class="text-ink-faint" :size="32" />
       </div>
 
       <!-- Tier badge sobre a capa (grid) -->
       <div
         v-if="tierStyle && viewMode === 'grid'"
-        class="absolute bottom-2 right-2 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-lg"
+        class="absolute bottom-2 right-2 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shadow-raised"
         :style="{ backgroundColor: tierStyle.bg, color: tierStyle.text }"
       >
         {{ review.tier }}
@@ -88,18 +88,18 @@ const handleClick = (event) => {
     <!-- Info: quem escreveu -->
     <div v-if="showAuthor" class="flex flex-col flex-1 min-w-0">
       <div class="flex flex-wrap items-center gap-x-2 text-sm min-w-0">
-        <AuthorLink :author="review.author" class="font-bold text-gray-900 dark:text-white truncate" />
-        <span class="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">{{ formatShortDate(review.created_at) }}</span>
+        <AuthorLink :author="review.author" class="font-bold text-ink truncate" />
+        <span class="text-xs text-ink-muted flex-shrink-0">{{ formatShortDate(review.created_at) }}</span>
         <span
           v-if="review.is_private"
-          class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 flex-shrink-0"
+          class="flex items-center gap-1 text-xs text-ink-muted flex-shrink-0"
           title="Só você vê esta review, e ela não entra na média da comunidade"
         >
           <Lock :size="12" />
           Privada
         </span>
       </div>
-      <p v-if="review.review_text" class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 break-words">
+      <p v-if="review.review_text" class="text-sm text-ink-muted line-clamp-2 break-words">
         {{ review.review_text }}
       </p>
     </div>
@@ -107,7 +107,7 @@ const handleClick = (event) => {
     <!-- Info: o álbum -->
     <div v-else class="flex flex-col min-w-0" :class="{ 'flex-1 justify-center': viewMode === 'list' }">
       <h3
-        class="font-bold text-gray-900 dark:text-white truncate"
+        class="font-bold text-ink truncate"
         :class="[viewMode === 'grid' ? 'text-base mb-0.5' : 'text-sm mb-0.5']"
       >
         <RouterLink v-if="showAlbumAndAuthor" :to="{ name: 'album', params: { id: review.spotify_album_id } }"
@@ -115,16 +115,16 @@ const handleClick = (event) => {
         <template v-else>{{ review.album_name }}</template>
       </h3>
 
-      <span class="text-sm text-gray-500 dark:text-gray-400 truncate">
+      <span class="text-sm text-ink-muted truncate">
         {{ review.artist_name }}
       </span>
 
       <template v-if="showAlbumAndAuthor">
-        <span class="text-xs text-gray-500 dark:text-gray-400 truncate">
-          por <AuthorLink :author="review.author" class="font-bold text-gray-900 dark:text-white" />
+        <span class="text-xs text-ink-muted truncate">
+          por <AuthorLink :author="review.author" class="font-bold text-ink" />
           · {{ formatShortDate(review.created_at) }}
         </span>
-        <p v-if="review.review_text" class="mt-1 text-sm text-gray-600 dark:text-gray-300 line-clamp-2 break-words">
+        <p v-if="review.review_text" class="mt-1 text-sm text-ink-soft line-clamp-2 break-words">
           {{ review.review_text }}
         </p>
       </template>

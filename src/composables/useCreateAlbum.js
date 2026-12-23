@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAlbumStore } from '@/stores/albums_store'
+import { reviewDayQuery } from '@/utils/review_day'
 import { normalizeUrl } from '@/utils/links'
 import { parseTrackDuration, parseTrackList } from '@/utils/track_list'
 
@@ -8,6 +9,7 @@ import { parseTrackDuration, parseTrackList } from '@/utils/track_list'
 export const ALBUM_LIMITS = { name: 255, artist: 200, coverUrl: 500, trackName: 255, tracks: 500 }
 
 export function useCreateAlbum(initialName = '') {
+    const route = useRoute()
     const router = useRouter()
     const albumStore = useAlbumStore()
 
@@ -15,7 +17,8 @@ export function useCreateAlbum(initialName = '') {
     const newTrack = (name = '', duration = '') => ({ key: nextKey++, name, duration })
     const isBlank = (track) => !track.name.trim() && !track.duration.trim()
 
-    const name = ref(initialName.slice(0, ALBUM_LIMITS.name))
+    const startName = initialName.slice(0, ALBUM_LIMITS.name)
+    const name = ref(startName)
     const artist = ref('')
     const coverUrl = ref('')
     const tracks = ref([newTrack()])
@@ -24,6 +27,13 @@ export function useCreateAlbum(initialName = '') {
     const submitError = ref(null)
     // Os erros dos campos só aparecem depois da primeira tentativa
     const wasSubmitted = ref(false)
+    const isCreated = ref(false)
+
+    // O nome que veio da busca não conta: a pessoa não escreveu nada aqui
+    const hasUnsavedChanges = () => !isCreated.value && (
+        name.value !== startName || !!artist.value.trim() || !!coverUrl.value.trim()
+        || tracks.value.some(track => !isBlank(track))
+    )
 
     const addTrack = () => {
         const track = newTrack()
@@ -97,8 +107,13 @@ export function useCreateAlbum(initialName = '') {
                     duration_ms: parseTrackDuration(track.duration)
                 }))
             })
+            isCreated.value = true
             // replace: voltar da avaliação não reabre o formulário, que criaria o álbum de novo
-            await router.replace({ name: 'create-review', params: { id: album.spotify_album_id } })
+            await router.replace({
+                name: 'create-review',
+                params: { id: album.spotify_album_id },
+                query: reviewDayQuery(route.query)
+            })
         } catch (err) {
             // O 429 já aparece no toast do api_service
             if (err.response?.status !== 429) {
@@ -111,7 +126,7 @@ export function useCreateAlbum(initialName = '') {
 
     return {
         name, artist, coverUrl, tracks,
-        errors, hasErrors, isSubmitting, submitError,
+        errors, hasErrors, isSubmitting, submitError, isCreated, hasUnsavedChanges,
         addTrack, removeTrack, moveTrack, addTrackList, submit
     }
 }

@@ -18,11 +18,11 @@ const displayScore = computed(() => {
 const badgeConfig = computed(() => {
     const score = parseFloat(displayScore.value)
 
-    if (score >= 9.5) return { color: 'bg-yellow-400 text-black', icon: Crown }
-    if (score >= 8.0) return { color: 'bg-green-500 text-white', icon: null }
-    if (score >= 6.0) return { color: 'bg-blue-500 text-white', icon: null }
-    if (score >= 3.0) return { color: 'bg-orange-500 text-white', icon: null }
-    return { color: 'bg-red-600 text-white', icon: Skull }
+    if (score >= 9.5) return { color: 'bg-score-top text-on-primary', icon: Crown }
+    if (score >= 8.0) return { color: 'bg-score-high text-on-scrim', icon: null }
+    if (score >= 6.0) return { color: 'bg-score-mid text-on-scrim', icon: null }
+    if (score >= 3.0) return { color: 'bg-score-low text-on-scrim', icon: null }
+    return { color: 'bg-score-bad text-on-scrim', icon: Skull }
 })
 </script>
 
@@ -30,14 +30,14 @@ const badgeConfig = computed(() => {
     <div class="group relative flex flex-col gap-3 w-full cursor-pointer">
 
         <div
-            class="relative aspect-square overflow-hidden rounded-xl shadow-sm group-hover:shadow-xl transition-all duration-300">
+            class="relative aspect-square overflow-hidden rounded-card shadow-card group-hover:shadow-overlay transition-all duration-300">
             <img :src="review.cover_url || 'https://placehold.co/400x400?text=Sem+Capa'" :alt="review.album_name"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy" />
 
-            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+            <div class="absolute inset-0 bg-scrim/0 group-hover:bg-scrim/20 transition-colors duration-300"></div>
 
-            <div class="absolute top-2 right-2 px-2 py-1 rounded-lg font-bold text-xs shadow-lg flex items-center gap-1"
+            <div class="absolute top-2 right-2 px-2 py-1 rounded-control font-bold text-xs shadow-raised flex items-center gap-1"
                 :class="badgeConfig.color">
                 <component :is="badgeConfig.icon" v-if="badgeConfig.icon" :size="12" fill="currentColor" />
                 {{ displayScore }}
@@ -45,10 +45,10 @@ const badgeConfig = computed(() => {
         </div>
 
         <div class="flex flex-col">
-            <h3 class="font-bold text-gray-900 dark:text-white truncate" :title="review.album_name">
+            <h3 class="font-bold text-ink truncate" :title="review.album_name">
                 {{ review.album_name }}
             </h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400 truncate">
+            <p class="text-sm text-ink-muted truncate">
                 {{ review.artist_name }}
             </p>
         </div>

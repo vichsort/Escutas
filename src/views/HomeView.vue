@@ -9,6 +9,9 @@ import NowPlayingCard from '@/components/media/NowPlayingCard.vue'
 import NowPlayingMenu from '@/components/media/NowPlayingMenu.vue'
 import PlatinumSuggestions from '@/components/me/PlatinumSuggestions.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
 
 const NOW_PLAYING_INTERVAL = 30000
 
@@ -81,13 +84,13 @@ const onReviewSuccess = () => {
 </script>
 
 <template>
-  <div class="p-8 space-y-10 pb-24">
+  <BasePage class="space-y-10">
 
     <header>
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+      <PageTitle class="mb-1">
         Olá, {{ authStore.user?.display_name?.split(' ')[0] || 'Visitante' }}
-      </h1>
-      <p class="text-gray-500 dark:text-gray-400">
+      </PageTitle>
+      <p class="text-ink-muted">
         Que tal registrar o que você está sentindo hoje?
       </p>
     </header>
@@ -100,16 +103,16 @@ const onReviewSuccess = () => {
 
     <section>
       <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+        <SectionTitle variant="heading">
           Baseado no que você ouviu
-        </h2>
+        </SectionTitle>
       </div>
 
       <div v-if="isPageLoading && (!meStore.suggestions || meStore.suggestions.length === 0)"
         class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
         <div v-for="i in 5" :key="i" class="space-y-3">
-          <div class="aspect-square bg-gray-200 dark:bg-gray-800 rounded-2xl animate-pulse"></div>
-          <div class="h-4 w-3/4 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"></div>
+          <div class="aspect-square bg-fill rounded-card animate-pulse"></div>
+          <div class="h-4 w-3/4 bg-fill rounded-tag animate-pulse"></div>
         </div>
       </div>
 
@@ -119,7 +122,7 @@ const onReviewSuccess = () => {
       </div>
 
       <div v-if="!isPageLoading && (!meStore.suggestions || meStore.suggestions.length === 0)"
-        class="text-center py-12 text-gray-500">
+        class="text-center py-12 text-ink-muted">
         Nenhuma sugestão encontrada.
       </div>
     </section>
@@ -129,5 +132,5 @@ const onReviewSuccess = () => {
     <CreateReviewModal :is-open="isModalOpen" :album="selectedAlbum" @close="isModalOpen = false"
       @success="onReviewSuccess" />
 
-  </div>
+  </BasePage>
 </template>

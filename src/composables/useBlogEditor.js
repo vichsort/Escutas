@@ -32,7 +32,7 @@ export function useBlogEditor(postId = null) {
     // Alteração do usuário que ainda não foi gravada na API
     const isDirty = ref(false)
     const wasSaved = ref(false)
-    let lastSaveWasPublish = false
+    let lastStatus = null
     // Mudança feita pela própria tela, que não conta como edição
     let isSystemChange = false
 
@@ -81,18 +81,19 @@ export function useBlogEditor(postId = null) {
         }
     }
 
-    const persist = async (publish, isAutosave) => {
+    const persist = async (status, isAutosave) => {
         // Conferido aqui, na vez da fila: o post pode ter sido publicado depois do agendamento
         if (isAutosave && isPublished.value) return
 
         const payload = buildPayload()
         if (!payload) return
 
-        if (publish) payload.status = 'PUBLISHED'
+        const publish = status === 'PUBLISHED'
+        if (status) payload.status = status
 
         const wasDirty = isDirty.value
         isDirty.value = false
-        lastSaveWasPublish = publish
+        lastStatus = status
 
         try {
             publish ? isPublishing.value = true : isSaving.value = true
@@ -129,12 +130,13 @@ export function useBlogEditor(postId = null) {
     }
 
     // Um salvamento por vez, para o autosave não criar o mesmo post duas vezes
-    const save = (publish = false, isAutosave = false) => {
-        saveQueue = saveQueue.then(() => persist(publish, isAutosave))
+    // status: 'PUBLISHED', 'DRAFT' ou, para manter o atual, null
+    const save = (status = null, isAutosave = false) => {
+        saveQueue = saveQueue.then(() => persist(status, isAutosave))
         return saveQueue
     }
 
-    const retrySave = () => save(lastSaveWasPublish)
+    const retrySave = () => save(lastStatus)
 
     const needsTitle = computed(() => !savedPostId.value && title.value.trim().length < TITLE_MIN)
 
@@ -167,7 +169,7 @@ export function useBlogEditor(postId = null) {
         updateLocalCopy()
         clearTimeout(autosaveTimer)
         autosaveTimer = setTimeout(() => {
-            if (canAutosave()) save(false, true)
+            if (canAutosave()) save(null, true)
         }, AUTOSAVE_DELAY)
     }
 
@@ -189,11 +191,32 @@ export function useBlogEditor(postId = null) {
         await saveQueue
         // Repete porque dá para digitar durante o salvamento
         while (isDirty.value && canAutosave()) {
-            if (!await save(false, true)) break
+            if (!await save(null, true)) break
         }
         if (hasUnsavedChanges()) return false
         clearTimeout(autosaveTimer)
         return true
+    }
+
+    // Apaga o rascunho e as cópias dele neste navegador. Sem alteração pendente, sair da tela não grava de novo
+    const deleteDraft = () => {
+        clearTimeout(autosaveTimer)
+        const remove = saveQueue.then(async () => {
+            const id = savedPostId.value
+            try {
+                await blogStore.deletePost(id)
+            } catch (e) {
+                // O salvamento automático que estava agendado volta a valer
+                if (isDirty.value) handleChange()
+                throw e
+            }
+            isDirty.value = false
+            deleteCopy(userId, copyId)
+            listCopies(userId, id).forEach(copy => deleteCopy(userId, copy.id))
+        })
+        // A falha é de quem chamou: a fila segue para os próximos salvamentos
+        saveQueue = remove.catch(() => {})
+        return remove
     }
 
     // O usuário desistiu de sair: o editor volta ao normal
@@ -247,21 +270,25 @@ export function useBlogEditor(postId = null) {
         pendingCopies.value = pendingCopies.value.slice(1)
     }
 
-    const initWithMention = (targetType, targetId, targetName) => {
-        // Pré-popula menção vinda do ReviewGuide
+    // Pré-popula a menção e a capa vindas de "Escrever sobre este disco"
+    const initWithMention = (targetType, targetId, targetName, coverUrl = null) => {
         const editor = editorInstance.value
         if (!editor) return
-        // O texto restaurado pode já ter a menção
-        if (extractMentions(editor.getJSON()).some(m => m.target_type === targetType && m.target_id === targetId)) return
 
-        // Quem inseriu foi a tela, não o usuário
-        isSystemChange = true
-        editor.chain().setTextSelection(editor.state.doc.content.size).insertContent({
-            type: 'mention',
-            attrs: { id: targetId, targetType, targetId, label: targetName }
-        }).run()
-        isSystemChange = false
-        // Com um texto restaurado, a cópia precisa levar a menção
+        // O texto restaurado pode já ter uma capa e a menção
+        if (coverUrl && !coverImageUrl.value) coverImageUrl.value = coverUrl
+        const hasMention = extractMentions(editor.getJSON())
+            .some(m => m.target_type === targetType && m.target_id === targetId)
+        if (!hasMention) {
+            // Quem inseriu foi a tela, não o usuário
+            isSystemChange = true
+            editor.chain().setTextSelection(editor.state.doc.content.size).insertContent({
+                type: 'mention',
+                attrs: { id: targetId, targetType, targetId, label: targetName }
+            }).run()
+            isSystemChange = false
+        }
+        // Com um texto restaurado, a cópia precisa levar os dois
         if (isDirty.value) handleChange()
     }
 
@@ -293,6 +320,7 @@ export function useBlogEditor(postId = null) {
         isPublished,
         save,
         retrySave,
+        deleteDraft,
         handleChange,
         restoreCopy,
         discardCopy,

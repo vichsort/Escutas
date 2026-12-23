@@ -1,5 +1,6 @@
 import { ref, computed, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { reviewDayQuery } from '@/utils/review_day'
 import { useAuthStore } from '@/stores/auth_store'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useArtistStore } from '@/stores/artists_store'
@@ -79,6 +80,7 @@ export function useSearch() {
         const filters = activeFilters.value.join(',')
         router.replace({
             query: {
+                ...reviewDayQuery(route.query),
                 ...(query.value && { q: query.value }),
                 ...(filters !== DEFAULT_FILTERS.join(',') && { in: filters })
             }

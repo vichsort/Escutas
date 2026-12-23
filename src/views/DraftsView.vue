@@ -5,6 +5,11 @@ import { usePreferencesStore } from '@/stores/preferences_store'
 import { ChevronLeft, FileText } from 'lucide-vue-next'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import DraftListItem from '@/components/review/DraftListItem.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
+import IconButton from '@/components/ui/IconButton.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const router = useRouter()
 const draftsStore = useDraftsStore()
@@ -12,21 +17,18 @@ const preferences = usePreferencesStore()
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto p-6 md:p-10 space-y-8">
+  <BasePage class="space-y-8">
 
     <header class="flex items-center gap-4">
-      <button
-        @click="router.back()"
-        class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 transition-colors text-gray-600 dark:text-gray-400"
-      >
+      <IconButton @click="router.back()">
         <ChevronLeft :size="28" />
-      </button>
+      </IconButton>
 
       <div class="flex-1">
-        <h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+        <PageTitle>
           Rascunhos
-        </h1>
-        <p class="text-gray-500 dark:text-gray-400 text-sm">
+        </PageTitle>
+        <p class="text-ink-muted text-sm">
           {{ draftsStore.allDrafts.length }} reviews em progresso
         </p>
       </div>
@@ -42,21 +44,18 @@ const preferences = usePreferencesStore()
       v-if="draftsStore.allDrafts.length === 0"
       class="flex flex-col items-center justify-center py-20 text-center space-y-4"
     >
-      <div class="w-20 h-20 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center text-gray-400">
+      <div class="w-20 h-20 rounded-full bg-soft flex items-center justify-center text-ink-subtle">
         <FileText :size="40" />
       </div>
       <div class="space-y-1">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Nenhum rascunho por aqui</h2>
-        <p class="text-gray-500 dark:text-gray-400 max-w-xs">
+        <SectionTitle variant="heading">Nenhum rascunho por aqui</SectionTitle>
+        <p class="text-ink-muted max-w-xs">
           As reviews que começar e não publicar aparecerão aqui automaticamente.
         </p>
       </div>
-      <button
-        @click="router.push({ name: 'explore' })"
-        class="mt-4 px-6 py-2 bg-primary text-black font-bold rounded-full hover:scale-105 transition-transform"
-      >
+      <BaseButton size="md" class="mt-4" @click="router.push({ name: 'explore' })">
         Explorar Álbuns
-      </button>
+      </BaseButton>
     </div>
 
     <!-- Grid / List -->
@@ -76,7 +75,7 @@ const preferences = usePreferencesStore()
       />
     </div>
 
-  </div>
+  </BasePage>
 </template>
 
 <style scoped>

@@ -7,25 +7,25 @@ const toastStore = useToastStore()
 
 <template>
     <Teleport to="body">
-        <div class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
+        <div class="fixed top-4 right-4 z-toast flex flex-col gap-2 pointer-events-none">
             <TransitionGroup name="toast">
                 <div
                     v-for="toast in toastStore.toasts"
                     :key="toast.id"
-                    class="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg w-80 border text-sm"
+                    class="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-card shadow-raised w-80 border text-sm"
                     :class="{
-                        'bg-white dark:bg-surfaceDark border-red-200 dark:border-red-500/20 text-gray-900 dark:text-white': toast.type === 'error',
-                        'bg-white dark:bg-surfaceDark border-green-200 dark:border-green-500/20 text-gray-900 dark:text-white': toast.type === 'success',
+                        'bg-surface border-danger-line text-ink': toast.type === 'error',
+                        'bg-surface border-success-line text-ink': toast.type === 'success',
                     }"
                 >
-                    <XCircle v-if="toast.type === 'error'" class="shrink-0 mt-0.5 text-red-500" :size="16" />
+                    <XCircle v-if="toast.type === 'error'" class="shrink-0 mt-0.5 text-danger" :size="16" />
                     <CheckCircle v-else class="shrink-0 mt-0.5 text-primary" :size="16" />
 
                     <span class="flex-1 leading-snug">{{ toast.message }}</span>
 
                     <button
                         @click="toastStore.remove(toast.id)"
-                        class="shrink-0 mt-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                        class="shrink-0 mt-0.5 text-ink-subtle hover:text-ink-soft transition-colors"
                     >
                         <X :size="14" />
                     </button>

@@ -20,7 +20,7 @@ const label = computed(() => {
 <template>
     <component :is="isExport ? 'div' : RouterLink"
         v-bind="isExport ? {} : { to: { name: 'review-details', params: { id: review.id } }, title: label, 'aria-label': label }"
-        class="group relative block overflow-hidden rounded bg-gray-200 dark:bg-gray-700"
+        class="group relative block overflow-hidden rounded-tag bg-fill"
         :class="isExport ? 'w-20 h-20' : 'w-14 h-14 md:w-20 md:h-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'">
         <img v-if="review.cover_url && !hasFailed" :src="review.cover_url" alt=""
             :crossorigin="isExport ? 'anonymous' : null" :loading="isExport ? 'eager' : 'lazy'"
@@ -29,12 +29,12 @@ const label = computed(() => {
 
         <!-- Sem capa: o nome do álbum no lugar -->
         <span v-else
-            class="block h-full p-1 overflow-hidden text-[10px] leading-[14px] font-medium break-words text-gray-700 dark:text-gray-200">
+            class="block h-full p-1 overflow-hidden text-micro leading-[14px] font-medium break-words text-ink-soft">
             {{ review.album_name }}
         </span>
 
         <span v-if="review.is_private && !isExport"
-            class="absolute bottom-0.5 right-0.5 p-0.5 rounded bg-black/70 text-white">
+            class="absolute bottom-0.5 right-0.5 p-0.5 rounded-tag bg-scrim/70 text-on-scrim">
             <Lock :size="10" />
         </span>
     </component>

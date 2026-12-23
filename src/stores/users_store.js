@@ -30,6 +30,7 @@ export const useUserStore = defineStore('users', () => {
     let profileOwner = null
     // Última busca do calendário: ao trocar de mês depressa, a resposta atrasada é descartada
     let calendarRequest = 0
+    let calendarMonth = null
     // O mesmo para o título do mês, com o mês que a tela pediu por último
     let titleRequest = 0
     let titleMonth = null
@@ -44,6 +45,7 @@ export const useUserStore = defineStore('users', () => {
         currentMonthlyTitle.value = null
         monthlyTitleFailed.value = false
         titleMonth = null
+        calendarMonth = null
         error.value = null
         Object.assign(isLoading.value, {
             profile: false, calendar: false, platinums: false, stats: false, monthlyTitle: false
@@ -102,14 +104,15 @@ export const useUserStore = defineStore('users', () => {
         switchProfile(userParam)
         const request = ++calendarRequest
         const isCurrent = () => userParam === profileOwner && request === calendarRequest
-        isLoading.value.calendar = true
+        // As reviews de outro mês saem da tela já; as do mesmo ficam até as novas chegarem
+        if (calendarMonth?.month !== month || calendarMonth?.year !== year) currentCalendar.value = null
+        calendarMonth = { month, year }
+        isLoading.value.calendar = !currentCalendar.value
         try {
             const data = await userService.getUserCalendar(userParam, month, year)
             if (isCurrent()) currentCalendar.value = data
         } catch (err) {
             console.error('Erro ao buscar calendário:', err)
-            // Sem isto, ficaria na tela o mês anterior
-            if (isCurrent()) currentCalendar.value = null
         } finally {
             if (isCurrent()) isLoading.value.calendar = false
         }

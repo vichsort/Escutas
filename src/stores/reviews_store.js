@@ -47,6 +47,8 @@ export const useReviewStore = defineStore('reviews', () => {
             if (currentReview.value && currentReview.value.id === reviewId) {
                 currentReview.value = data
             }
+            // As "Recentes" são ordenadas pela data
+            if ('listened_date' in payload) useUserStore().fetchRecentReviews()
             return data
         } catch (err) {
             error.value = err.response?.data?.message || 'Erro ao atualizar review'

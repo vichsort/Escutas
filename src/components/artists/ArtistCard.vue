@@ -13,13 +13,13 @@ defineEmits(['click'])
 <template>
     <BaseEntityCard :title="artist.name" :image-url="artist.image_url" :is-round="true" @click="$emit('click', artist)">
         <template #fallback>
-            <Mic2 class="text-gray-400 dark:text-gray-600" :size="32" />
+            <Mic2 class="text-ink-faint" :size="32" />
         </template>
 
         <template v-if="isPlatinum" #overlay>
             <div
-                class="absolute bottom-2 right-2 w-6 h-6 rounded-full bg-primary flex items-center justify-center shadow-md">
-                <Check :size="14" class="text-black" stroke-width="3" />
+                class="absolute bottom-2 right-2 w-6 h-6 rounded-full bg-primary flex items-center justify-center shadow-raised">
+                <Check :size="14" class="text-on-primary" stroke-width="3" />
             </div>
         </template>
     </BaseEntityCard>

@@ -21,8 +21,8 @@ const options = computed(() => [
 
 <template>
     <div v-if="error" class="flex flex-wrap items-center gap-2 text-sm" role="alert">
-        <span class="text-red-600 dark:text-red-400">{{ error }}</span>
-        <button class="font-medium text-gray-700 dark:text-gray-300 underline" @click="$emit('retry')">
+        <span class="text-danger">{{ error }}</span>
+        <button class="font-medium text-ink-soft underline" @click="$emit('retry')">
             Tentar de novo
         </button>
     </div>
@@ -36,8 +36,8 @@ const options = computed(() => [
             :class="[
                 compact ? 'gap-1.5 px-3 py-1 text-xs' : 'gap-2 px-4 py-2 text-sm',
                 votes?.user_vote === option.value
-                    ? 'bg-primary/10 border-primary text-green-700 dark:bg-primary/20 dark:text-primary'
-                    : 'bg-white border-gray-200 text-gray-600 dark:bg-surfaceDark dark:border-gray-700 dark:text-gray-300',
+                    ? 'bg-primary-soft border-primary text-primary-ink'
+                    : 'bg-surface border-line text-ink-soft',
                 canVote ? 'hover:border-primary disabled:cursor-default' : ''
             ]" @click="canVote && $emit('vote', option.value)">
             <component :is="option.icon" :size="compact ? 14 : 16" aria-hidden="true" />

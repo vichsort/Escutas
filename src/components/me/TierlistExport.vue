@@ -6,6 +6,7 @@ import { useToast } from '@/composables/useToast'
 import { downloadAsImage, findLoadableImages } from '@/utils/export_image'
 import { latestPerAlbum } from '@/utils/tierlist'
 import { getUserName } from '@/utils/users'
+import { APP_DOMAIN } from '@/constants/brand_constants'
 import TierlistBoard from '@/components/me/TierlistBoard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
@@ -63,17 +64,16 @@ const handleExport = async () => {
 
 <template>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <BaseButton variant="secondary" type="button" :disabled="!publicReviews.length || isExporting"
-            class="!px-5 !py-2.5 text-sm disabled:opacity-50 disabled:pointer-events-none" @click="handleExport">
+        <BaseButton variant="secondary" type="button" :disabled="!publicReviews.length || isExporting" size="md" @click="handleExport">
             <Loader2 v-if="isExporting" :size="16" class="animate-spin" />
             <Download v-else :size="16" />
             {{ isExporting ? 'Exportando...' : 'Exportar imagem' }}
         </BaseButton>
 
-        <p v-if="hasPrivate" class="text-sm text-gray-500 dark:text-gray-400">
+        <p v-if="hasPrivate" class="text-sm text-ink-muted">
             Reviews privadas ficam fora da imagem.
         </p>
-        <p v-if="missingCovers" class="text-sm text-gray-500 dark:text-gray-400" role="status">
+        <p v-if="missingCovers" class="text-sm text-ink-muted" role="status">
             {{ missingCovers === 1 ? '1 capa não carregou e saiu' : `${missingCovers} capas não carregaram e saíram` }}
             só com o nome do álbum.
         </p>
@@ -81,15 +81,15 @@ const handleExport = async () => {
         <!-- Fora da tela, só enquanto a imagem é gerada -->
         <div v-if="exportedReviews" class="fixed top-0 -left-[9999px]" aria-hidden="true">
             <div ref="cardRef"
-                class="w-[1020px] p-8 box-border space-y-5 bg-backgroundLight dark:bg-backgroundDark text-gray-900 dark:text-white">
+                class="w-[1020px] p-8 box-border space-y-5 bg-canvas text-ink">
                 <div>
                     <h2 class="text-3xl font-bold leading-normal">{{ title }}</h2>
-                    <p class="text-base leading-normal text-gray-500 dark:text-gray-400">{{ subtitle }}</p>
+                    <p class="text-base leading-normal text-ink-muted">{{ subtitle }}</p>
                 </div>
                 <TierlistBoard :reviews="exportedReviews" :tier="tier" is-export />
                 <div class="flex justify-between items-center gap-6 text-base leading-normal">
-                    <span class="font-bold shrink-0 pb-1">Escutas.app</span>
-                    <span class="truncate min-w-0 pb-1 text-gray-500 dark:text-gray-400">{{ getUserName(authStore.user) }}</span>
+                    <span class="font-bold shrink-0 pb-1">{{ APP_DOMAIN }}</span>
+                    <span class="truncate min-w-0 pb-1 text-ink-muted">{{ getUserName(authStore.user) }}</span>
                 </div>
             </div>
         </div>

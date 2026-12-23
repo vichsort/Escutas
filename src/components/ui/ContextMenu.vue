@@ -13,16 +13,22 @@ const props = defineProps({
     label: { type: String, required: true },
     // Altura que o menu pode vir a ter quando o conteúdo carrega depois de aberto: ele já abre
     // onde ela cabe, para os itens não saírem do lugar debaixo do dedo
-    reservedHeight: { type: Number, default: 0 }
+    reservedHeight: { type: Number, default: 0 },
+    // Aberto por um clique, vira um balão centralizado em quem o abriu, com a ponta virada para ele
+    balloon: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['close'])
 
 const MARGIN = 8
+const BALLOON_GAP = 10 // entre o balão e quem o abriu: é onde fica a ponta
+const TIP_SIZE = 12 // o w-3 h-3 da ponta
 
 const isOpen = ref(false)
 const menuRef = ref(null)
 const position = ref({})
+const tip = ref(null) // ponta do balão: { isAbove, style }, ou null no menu comum
+const isBalloon = ref(false)
 const id = useId()
 
 let trigger = null // botão que abriu: o clique nele alterna, em vez de fechar e abrir de novo
@@ -42,6 +48,8 @@ const open = async (event) => {
     const anchor = (trigger ?? focused)?.getBoundingClientRect()
     const { clientX, clientY } = event
 
+    isBalloon.value = props.balloon && !!anchor
+    tip.value = null
     position.value = { visibility: 'hidden', top: 0, left: 0 }
     isOpen.value = true
     addListeners()
@@ -53,7 +61,8 @@ const open = async (event) => {
     const height = Math.min(Math.max(offsetHeight, props.reservedHeight), maxHeight)
     const clamp = (value, max) => Math.max(MARGIN, Math.min(value, max - MARGIN))
     const top = clamp(anchor ? anchor.bottom + 4 : clientY, window.innerHeight - height)
-    position.value = {
+    if (isBalloon.value) placeBalloon(anchor, offsetWidth, height, clamp)
+    else position.value = {
         top: `${top}px`,
         left: `${clamp(anchor ? anchor.right - offsetWidth : clientX, window.innerWidth - offsetWidth)}px`,
         maxHeight: `${window.innerHeight - top - MARGIN}px`
@@ -61,8 +70,33 @@ const open = async (event) => {
 
     await nextTick()
     // Com o mouse, nenhum item começa marcado
-    const first = isPointer ? null : items()[0]
+    const isMouseClick = isBalloon.value && event.detail > 0 // pelo teclado, detail é 0
+    const first = isPointer || isMouseClick ? null : items()[0]
     ;(first ?? menuRef.value)?.focus({ preventScroll: true })
+}
+
+// Embaixo de quem abriu; sem espaço ali, em cima
+const placeBalloon = (anchor, width, height, clamp) => {
+    const isAbove = anchor.bottom + BALLOON_GAP + height > window.innerHeight - MARGIN
+        && anchor.top - BALLOON_GAP - height >= MARGIN
+    const top = isAbove
+        ? anchor.top - BALLOON_GAP - height
+        : clamp(anchor.bottom + BALLOON_GAP, window.innerHeight - height)
+    const center = anchor.left + anchor.width / 2
+
+    position.value = {
+        top: `${top}px`,
+        left: `${clamp(center - width / 2, window.innerWidth - width)}px`,
+        maxHeight: `${window.innerHeight - top - MARGIN}px`
+    }
+    // Metade da ponta fica por cima da borda do balão
+    tip.value = {
+        isAbove,
+        style: {
+            top: `${(isAbove ? top + height : top) - TIP_SIZE / 2 + (isAbove ? -1 : 1)}px`,
+            left: `${center - TIP_SIZE / 2}px`
+        }
+    }
 }
 
 const close = () => {
@@ -129,10 +163,14 @@ defineExpose({ open, close, toggle, isOpen, id })
 <template>
     <Teleport to="body">
         <div v-if="isOpen" :id="id" ref="menuRef" role="menu" :aria-label="label" tabindex="-1" :style="position"
-            class="fixed z-50 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-xl p-1.5 shadow-xl outline-none
-                   bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white"
+            class="fixed z-50 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-card p-1.5 shadow-overlay outline-none
+                   bg-surface border border-line text-ink"
+            :class="isBalloon ? 'w-max' : 'w-72'"
             @click="handleClick" @contextmenu.prevent>
             <slot />
         </div>
+        <div v-if="isOpen && tip" :style="tip.style" aria-hidden="true"
+            class="fixed z-50 w-3 h-3 rotate-45 pointer-events-none bg-surface border-line"
+            :class="tip.isAbove ? 'border-b border-r' : 'border-t border-l'"></div>
     </Teleport>
 </template>

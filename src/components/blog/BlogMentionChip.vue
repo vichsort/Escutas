@@ -12,10 +12,10 @@ const router = useRouter()
 const { getMentionRoute } = useMentionRoute()
 
 const TYPE_CONFIG = {
-    ARTIST: { icon: Mic2, label: 'Artista', color: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300' },
-    ALBUM: { icon: Disc, label: 'Álbum', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' },
-    TRACK: { icon: Music, label: 'Faixa', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
-    REVIEW: { icon: BookOpen, label: 'Review', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' }
+    ARTIST: { icon: Mic2, label: 'Artista', color: 'bg-accent-soft text-accent' },
+    ALBUM: { icon: Disc, label: 'Álbum', color: 'bg-info-soft text-info' },
+    TRACK: { icon: Music, label: 'Faixa', color: 'bg-success-soft text-success' },
+    REVIEW: { icon: BookOpen, label: 'Review', color: 'bg-warning-soft text-warning' }
 }
 
 const config = computed(() => TYPE_CONFIG[props.mention.target_type] ?? TYPE_CONFIG.REVIEW)
@@ -29,7 +29,7 @@ const handleClick = () => {
 
 <template>
     <span @click="handleClick"
-        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-sm font-medium"
+        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-control text-sm font-medium"
         :class="[config.color, { 'cursor-pointer transition-opacity hover:opacity-80': route }]" :title="`${config.label}: ${mention.target_name}`">
         <component :is="config.icon" :size="12" aria-hidden="true" />
         {{ mention.target_name }}

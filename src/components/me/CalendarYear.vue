@@ -1,61 +1,55 @@
 <script setup>
 import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
-import CalendarMonth from '@/components/me/CalendarMonth.vue'
 import { MONTH_NAMES } from '@/constants/month_constants'
+import { getMonthYear } from '@/utils/formatters'
+import IconButton from '@/components/ui/IconButton.vue'
 
 const props = defineProps({
     month: { type: Number, required: true },
-    year: { type: Number, required: true },
-    calendar: { type: Object, default: () => ({}) }
+    year: { type: Number, required: true }
 })
 
-const emit = defineEmits(['update:month', 'update:year'])
+const emit = defineEmits(['change']) // { month, year }
 
 const label = computed(() => `${MONTH_NAMES[props.month - 1]} ${props.year}`)
 
-const prev = () => {
-    if (props.month === 1) {
-        emit('update:month', 12)
-        emit('update:year', props.year - 1)
-    } else {
-        emit('update:month', props.month - 1)
-    }
-}
+// O calendário vai até o mês atual
+const isLastMonth = computed(() => {
+    const now = getMonthYear()
+    return props.year > now.year || (props.year === now.year && props.month >= now.month)
+})
 
-const next = () => {
-    if (props.month === 12) {
-        emit('update:month', 1)
-        emit('update:year', props.year + 1)
-    } else {
-        emit('update:month', props.month + 1)
-    }
-}
+const prev = () => emit('change', props.month === 1
+    ? { month: 12, year: props.year - 1 }
+    : { month: props.month - 1, year: props.year })
+
+const next = () => emit('change', props.month === 12
+    ? { month: 1, year: props.year + 1 }
+    : { month: props.month + 1, year: props.year })
 </script>
 
 <template>
     <div class="space-y-6">
         <!-- Navegação -->
         <div class="flex items-center justify-between">
-            <button @click="prev"
-                class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+            <IconButton aria-label="Mês anterior" @click="prev">
                 <ChevronLeft :size="18" />
-            </button>
+            </IconButton>
 
-            <span class="text-sm font-bold text-gray-900 dark:text-white tracking-wide">
+            <span class="text-sm font-bold text-ink tracking-wide">
                 {{ label }}
             </span>
 
-            <button @click="next"
-                class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+            <IconButton aria-label="Próximo mês" :disabled="isLastMonth" @click="next">
                 <ChevronRight :size="18" />
-            </button>
+            </IconButton>
         </div>
 
         <!-- Título do mês -->
         <slot name="title" />
 
         <!-- Grid do mês -->
-        <CalendarMonth :month="month" :year="year" :calendar="calendar" />
+        <slot />
     </div>
 </template>

@@ -8,11 +8,11 @@ const loadingStore = useLoadingStore()
   <Transition name="fade">
     <div 
       v-if="loadingStore.isLoading" 
-      class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-backgroundLight/80 dark:bg-backgroundDark/80 backdrop-blur-md transition-colors duration-300"
+      class="fixed inset-0 z-loader flex flex-col items-center justify-center bg-canvas/80 backdrop-blur-md transition-colors duration-300"
     >
       
       <div class="relative w-16 h-16 mb-6">
-        <div class="absolute inset-0 rounded-full border-4 border-gray-300 dark:border-gray-700 opacity-30"></div>
+        <div class="absolute inset-0 rounded-full border-4 border-line-strong opacity-30"></div>
         <div class="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-organic-spin"></div>
       </div>
 
@@ -20,7 +20,7 @@ const loadingStore = useLoadingStore()
         <Transition name="slip-up" mode="out-in">
           <p 
             :key="loadingStore.message" 
-            class="text-lg font-medium text-gray-800 dark:text-gray-200"
+            class="text-lg font-medium text-ink"
           >
             {{ loadingStore.message }}
           </p>

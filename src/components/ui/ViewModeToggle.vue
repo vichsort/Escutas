@@ -27,17 +27,17 @@ const options = computed(() => props.modes.map(mode => ({ mode, ...MODES[mode] }
 </script>
 
 <template>
-  <div class="flex items-center gap-1 p-1 rounded-lg bg-gray-100 dark:bg-white/5" role="group" aria-label="Modo de exibição">
+  <div class="flex items-center gap-1 p-1 rounded-control bg-soft" role="group" aria-label="Modo de exibição">
     <button
       v-for="{ mode, label, Icon } in options"
       :key="mode"
       type="button"
       @click="emit('update:modelValue', mode)"
       :class="[
-        'p-1.5 rounded-md transition-all duration-200',
+        'p-1.5 rounded-control transition-all duration-200',
         modelValue === mode
-          ? 'bg-white dark:bg-white/10 text-gray-900 dark:text-white shadow-sm'
-          : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
+          ? 'bg-active text-ink shadow-card'
+          : 'text-ink-subtle hover:text-ink-soft'
       ]"
       :title="label"
       :aria-label="label"

@@ -33,6 +33,17 @@ export const SIDEBAR_LINKS = [
     }
 ]
 
+/** Editor do blog com a capa e a menção já preenchidas. mention: { type, id, name } */
+export const writeAboutRoute = (mention, coverUrl) => ({
+    name: 'blog-write',
+    query: {
+        mentionType: mention.type,
+        mentionId: mention.id,
+        mentionName: mention.name,
+        ...(coverUrl && { cover: coverUrl })
+    }
+})
+
 export const MENTION_ROUTES = {
     REVIEW: (mention) => ({ name: 'review-details', params: { id: mention.target_id } }),
     ARTIST: (mention) => ({ name: 'artist', params: { id: mention.target_id } }),

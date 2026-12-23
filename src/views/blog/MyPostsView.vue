@@ -8,6 +8,7 @@ import BlogPostList from '@/components/blog/BlogPostList.vue'
 import ExploreSection from '@/components/explore/ExploreSection.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
+import BasePage from '@/components/ui/BasePage.vue'
 
 const blogStore = useBlogStore()
 const preferences = usePreferencesStore()
@@ -26,7 +27,7 @@ onMounted(blogStore.fetchMyPosts)
 </script>
 
 <template>
-    <div class="max-w-[1400px] mx-auto p-6 md:p-8 lg:p-12 space-y-10">
+    <BasePage class="space-y-10">
         <BlogHeader title="Seus posts" />
 
         <ExploreSection v-if="drafts.length" title="Rascunhos" description="Só você vê." :icon="FilePen"
@@ -46,7 +47,7 @@ onMounted(blogStore.fetchMyPosts)
         </ExploreSection>
 
         <div v-if="blogStore.myPostsPage.has_next" class="flex flex-col items-center gap-3">
-            <p v-if="blogStore.listError.moreMyPosts" class="text-sm text-red-600 dark:text-red-400" role="alert">
+            <p v-if="blogStore.listError.moreMyPosts" class="text-sm text-danger" role="alert">
                 {{ blogStore.listError.moreMyPosts }}
             </p>
             <BaseButton variant="secondary" :disabled="isLoadingMore || blogStore.isLoading.myPosts"
@@ -54,5 +55,5 @@ onMounted(blogStore.fetchMyPosts)
                 {{ isLoadingMore ? 'Carregando...' : blogStore.listError.moreMyPosts ? 'Tentar de novo' : 'Carregar Mais' }}
             </BaseButton>
         </div>
-    </div>
+    </BasePage>
 </template>

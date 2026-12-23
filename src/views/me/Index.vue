@@ -7,6 +7,8 @@ import UserHeader from '@/components/me/UserHeader.vue'
 import UserStats from '@/components/me/UserStats.vue'
 import PlatinumPreview from '@/components/me/PlatinumPreview.vue'
 import CalendarPreview from '@/components/me/CalendarPreview.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageLoader from '@/components/ui/PageLoader.vue'
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
@@ -19,11 +21,9 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto px-4 py-10 space-y-10">
+    <BasePage size="narrow" class="space-y-10">
 
-        <div v-if="userStore.isLoading.profile" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
-        </div>
+        <PageLoader v-if="userStore.isLoading.profile" />
 
         <template v-else-if="userStore.currentProfile">
 
@@ -45,5 +45,5 @@ onMounted(() => {
 
         </template>
 
-    </div>
+    </BasePage>
 </template>

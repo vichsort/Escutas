@@ -8,6 +8,7 @@ import { MONTH_NAMES } from '@/constants/month_constants'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import IconButton from '@/components/ui/IconButton.vue'
 
 const MAX_LENGTH = 30 // MONTH_TITLE_MAX_LENGTH na API
 
@@ -163,7 +164,7 @@ function errorMessage(err, fallback) {
 
 <template>
     <!-- Quem vê de fora -->
-    <h2 v-if="!editable && title" class="text-center text-lg font-bold break-words text-gray-900 dark:text-white">
+    <h2 v-if="!editable && title" class="text-center text-lg font-bold break-words text-ink">
         {{ title }}
     </h2>
 
@@ -178,27 +179,25 @@ function errorMessage(err, fallback) {
                     <!-- Sem disabled enquanto sorteia: o foco do teclado sairia do botão -->
                     <button ref="diceRef" type="button" aria-label="Sortear um título" title="Sortear um título"
                         @click="askDraw"
-                        class="shrink-0 p-3 rounded-2xl text-gray-500 bg-gray-50 hover:bg-gray-200 hover:text-gray-900 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all active:scale-90 disabled:opacity-50">
+                        class="shrink-0 p-3 rounded-field text-ink-muted bg-field hover:bg-fill-strong hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all active:scale-90 disabled:opacity-50">
                         <Dices :size="22" :class="{ 'animate-spin': isDrawing }" />
                     </button>
                 </div>
 
                 <div class="flex items-start justify-between gap-3 px-2 text-xs">
-                    <p v-if="error" class="text-red-600 dark:text-red-400" role="alert">{{ error }}</p>
-                    <span class="ml-auto shrink-0 text-gray-500 dark:text-gray-400">
+                    <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
+                    <span class="ml-auto shrink-0 text-ink-muted">
                         {{ draft.length }}/{{ MAX_LENGTH }}
                     </span>
                 </div>
                 <p class="sr-only" role="status">{{ lastDrawn && `Título sorteado: ${lastDrawn}` }}</p>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <BaseButton type="submit" :disabled="isSaving || !trimmedDraft"
-                        class="!px-5 !py-2 text-sm !text-black disabled:opacity-50 disabled:pointer-events-none">
+                    <BaseButton type="submit" :disabled="isSaving || !trimmedDraft" size="sm">
                         <Loader2 v-if="isSaving" :size="16" class="animate-spin" />
                         {{ isSaving ? 'Salvando...' : 'Salvar' }}
                     </BaseButton>
-                    <BaseButton type="button" variant="ghost" @click="close"
-                        class="!px-4 !py-2 text-sm disabled:opacity-50 disabled:pointer-events-none">
+                    <BaseButton type="button" variant="ghost" @click="close" size="sm">
                         Cancelar
                     </BaseButton>
                 </div>
@@ -206,21 +205,20 @@ function errorMessage(err, fallback) {
         </form>
 
         <div v-else-if="title" class="flex items-center justify-center gap-1 max-w-full">
-            <h2 class="min-w-0 text-center text-lg font-bold break-words text-gray-900 dark:text-white">{{ title }}</h2>
-            <button ref="openButtonRef" type="button" aria-label="Editar título do mês" title="Editar título" @click="open"
-                class="shrink-0 p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white transition-colors">
+            <h2 class="min-w-0 text-center text-lg font-bold break-words text-ink">{{ title }}</h2>
+            <IconButton ref="openButtonRef" aria-label="Editar título do mês" title="Editar título" @click="open">
                 <Pencil :size="14" />
-            </button>
+            </IconButton>
         </div>
 
         <!-- Sem saber se há título, não convida a criar um -->
-        <p v-else-if="userStore.monthlyTitleFailed" class="text-sm text-gray-500 dark:text-gray-400" role="alert">
+        <p v-else-if="userStore.monthlyTitleFailed" class="text-sm text-ink-muted" role="alert">
             Não foi possível carregar o título do mês.
             <button type="button" class="underline" @click="$emit('retry')">Tentar de novo</button>
         </p>
 
         <button v-else-if="current" ref="openButtonRef" type="button" @click="open"
-            class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white transition-colors">
+            class="flex items-center gap-1.5 px-3 py-2 rounded-control text-sm text-ink-muted hover:bg-hover hover:text-ink transition-colors">
             <Pencil :size="14" />
             Dar um título a este mês
         </button>

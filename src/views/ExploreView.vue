@@ -8,6 +8,8 @@ import AlbumSection from '@/components/explore/AlbumSection.vue'
 import ExploreSection from '@/components/explore/ExploreSection.vue'
 import ReviewListItem from '@/components/review/ReviewListItem.vue'
 import UserCard from '@/components/users/UserCard.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -29,14 +31,13 @@ const openProfile = (user) => router.push({ name: 'user', params: { id: user.id 
 </script>
 
 <template>
-    <div class="p-8 pb-24 max-w-7xl mx-auto space-y-12">
+    <BasePage class="space-y-12">
 
         <header>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-                <Compass class="text-primary" />
-                Explorar
-            </h1>
-            <p class="text-gray-500 dark:text-gray-400 mt-2">
+            <PageTitle :icon="Compass">
+                    Explorar
+            </PageTitle>
+            <p class="text-ink-muted mt-2">
                 O que a comunidade está ouvindo e avaliando.
             </p>
         </header>
@@ -80,5 +81,5 @@ const openProfile = (user) => router.push({ name: 'user', params: { id: user.id 
             </ExploreSection>
         </div>
 
-    </div>
+    </BasePage>
 </template>

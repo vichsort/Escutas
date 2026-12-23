@@ -1,8 +1,10 @@
+import { APP_NAME } from '@/constants/brand_constants'
+
 /**
  * Nome para exibir: o Spotify pode devolver a conta sem nome
  */
 export function getUserName(user) {
-    return user?.display_name || 'Usuário do Escutas'
+    return user?.display_name || `Usuário do ${APP_NAME}`
 }
 
 /**

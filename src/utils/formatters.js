@@ -110,3 +110,30 @@ export function getMonthYear(date = new Date()) {
 export function getPostDate(post) {
     return (post.status === 'PUBLISHED' && post.published_at) || post.created_at
 }
+
+
+// - - - Dia escolhido, em texto 'aaaa-mm-dd' (o formato das URLs e do rascunho) - - -
+
+/** Hoje, em Brasília */
+export function getToday() {
+    return new Date().toLocaleDateString('en-CA', { timeZone: TIME_ZONE })
+}
+
+/** Junta ano, mês (1-12) e dia em 'aaaa-mm-dd' */
+export function toDay(year, month, day) {
+    return [String(year).padStart(4, '0'), String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-')
+}
+
+/** { year, month, day } de um dia que existe, a partir de 1900 e até hoje; senão, null */
+export function parseDay(text) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? '')
+    if (!match || text > getToday()) return null
+    const [year, month, day] = match.slice(1).map(Number)
+    const exists = month >= 1 && month <= 12 && day >= 1 && day <= new Date(year, month, 0).getDate()
+    return exists && year >= 1900 ? { year, month, day } : null
+}
+
+/** 'aaaa-mm-dd' como dd/mm/aaaa, que é também como a API recebe a data da review */
+export function formatDay(day) {
+    return day.split('-').reverse().join('/')
+}
