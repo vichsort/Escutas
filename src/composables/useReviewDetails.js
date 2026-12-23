@@ -2,7 +2,8 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth_store'
 import { useReviewStore } from '@/stores/reviews_store'
-import html2canvas from 'html2canvas'
+import { downloadAsImage } from '@/utils/export_image'
+import { calculateAverage, getRatingError } from '@/utils/review_scores'
 import { useToast } from '@/composables/useToast'
 
 
@@ -15,9 +16,14 @@ export function useReviewDetails(exportCardRef) {
     const isDeleting = ref(false)
     const isExporting = ref(false)
     const isSaving = ref(false)
-    const isLegacyMode = ref(false)
     const isDeleteModalOpen = ref(false)
+
+    // Cópia editável da review: só vai para a API no salvar
+    const isEditing = ref(false)
     const editText = ref('')
+    const editTracks = ref([])
+    const editIsLegacy = ref(false)
+    const editError = ref(null)
 
     const review = computed(() => reviewStore.currentReview)
     const isLoading = computed(() => reviewStore.isLoading)
@@ -25,6 +31,10 @@ export function useReviewDetails(exportCardRef) {
     const isOwner = computed(() =>
         authStore.user && review.value && authStore.user.id === review.value.user_id
     )
+
+    const isLegacyMode = computed(() => review.value?.rating_mode === 'legacy')
+    const editAverage = computed(() => calculateAverage(editTracks.value))
+    const hasValidScores = computed(() => !getRatingError(editTracks.value, editIsLegacy.value))
 
     const normalizedTracks = computed(() =>
         (review.value?.tracks ?? []).map(t => ({
@@ -38,16 +48,29 @@ export function useReviewDetails(exportCardRef) {
 
     const fetchReviewData = async (id) => {
         if (!id) return
+        isEditing.value = false
         try {
-            const data = await reviewStore.fetchReview(id)
-            editText.value = data.review_text || ''
+            await reviewStore.fetchReview(id)
         } catch {
             router.push('/')
         }
     }
 
     const handleEdit = () => {
-        router.push({ name: 'create-review', params: { id: review.value.spotify_album_id } })
+        editText.value = review.value.review_text || ''
+        editTracks.value = normalizedTracks.value.map(t => ({ ...t }))
+        editIsLegacy.value = isLegacyMode.value
+        editError.value = null
+        isEditing.value = true
+    }
+
+    const handleCancelEdit = () => {
+        isEditing.value = false
+    }
+
+    const toggleIgnoreTrack = (trackId) => {
+        const track = editTracks.value.find(t => t.id === trackId)
+        if (track) track.isIgnored = !track.isIgnored
     }
 
     const handleDelete = async () => {
@@ -63,12 +86,25 @@ export function useReviewDetails(exportCardRef) {
         }
     }
 
-    const handleSaveText = async () => {
+    const handleSaveEdit = async () => {
+        editError.value = getRatingError(editTracks.value, editIsLegacy.value)
+        if (editError.value) return
+
         try {
             isSaving.value = true
-            await reviewStore.updateReview(review.value.id, { review_text: editText.value })
+            await reviewStore.updateReview(review.value.id, {
+                review_text: editText.value,
+                rating_mode: editIsLegacy.value ? 'legacy' : 'numeric',
+                tracks: editTracks.value.map(t => ({
+                    id: t.id,
+                    userScore: t.isIgnored ? null : t.userScore,
+                    is_ignored: t.isIgnored
+                }))
+            })
+            isEditing.value = false
+            toastSuccess('Review atualizada.')
         } catch (e) {
-            toastError(e.response?.data?.message || 'Erro ao salvar review.')
+            editError.value = e.response?.data?.message || 'Erro ao salvar review.'
         } finally {
             isSaving.value = false
         }
@@ -87,19 +123,10 @@ export function useReviewDetails(exportCardRef) {
         if (!el) return
         try {
             isExporting.value = true
-            await new Promise(r => setTimeout(r, 100))
-            const canvas = await html2canvas(el, {
-                backgroundColor: '#121212',
-                scale: 2,
-                useCORS: true,
-                logging: false
-            })
-            const link = document.createElement('a')
-            link.download = `review-${review.value.album_name.substring(0, 30)}.png`
-            link.href = canvas.toDataURL()
-            link.click()
+            await downloadAsImage(el, `review-${review.value.album_name.substring(0, 30)}.png`)
         } catch (err) {
             console.error('Erro ao exportar:', err)
+            toastError('Não foi possível gerar a imagem.')
         } finally {
             isExporting.value = false
         }
@@ -121,16 +148,24 @@ export function useReviewDetails(exportCardRef) {
         isLoading,
         isOwner,
         normalizedTracks,
-        isLegacyMode,
         isDeleting,
         isExporting,
         isSaving,
         isDeleteModalOpen,
+        isLegacyMode,
+        isEditing,
         editText,
+        editTracks,
+        editIsLegacy,
+        editError,
+        editAverage,
+        hasValidScores,
         fetchReviewData,
         handleEdit,
         handleDelete,
-        handleSaveText,
+        handleSaveEdit,
+        handleCancelEdit,
+        toggleIgnoreTrack,
         handleTogglePrivacy,
         handleExport,
         handleBlogPost,

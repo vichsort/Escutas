@@ -1,6 +1,7 @@
 <script setup>
 import { X, RotateCcw } from 'lucide-vue-next'
 import { computed } from 'vue'
+import { MAX_SCORE, formatScore, getScoreError } from '@/utils/review_scores'
 
 const props = defineProps({
     track: {
@@ -9,11 +10,11 @@ const props = defineProps({
     },
     isLegacyMode: {
         type: Boolean,
-        required: true
+        default: false
     },
     legacyOptions: {
         type: Array,
-        required: true
+        default: () => []
     },
     readonly: {
         type: Boolean,
@@ -30,6 +31,26 @@ const localScore = computed({
         emit('update:score', { trackId: props.track.id, score: value })
     }
 })
+
+// Mesma caixa nos dois modos, para nada mudar de lugar ao alternar
+const FIELD_CLASS = 'w-32 h-10 text-base text-right font-bold rounded px-3 outline-none transition-colors border ' +
+    'bg-surfaceLight text-gray-900 focus:ring-1 dark:bg-surfaceDark dark:text-white'
+
+const scoreError = computed(() => props.track.isIgnored ? null : getScoreError(props.track.userScore))
+
+const fieldStateClass = computed(() => scoreError.value
+    ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+    : 'border-gray-200 dark:border-gray-800 focus:border-primary dark:focus:border-primary focus:ring-primary'
+)
+
+// Com 10 no campo, o que for digitado depois é descartado; os demais valores acima do limite ficam em vermelho
+const handleScoreInput = (event) => {
+    const { value } = event.target
+    if (Number(value) > MAX_SCORE && value.startsWith(String(MAX_SCORE))) {
+        event.target.value = MAX_SCORE
+        localScore.value = MAX_SCORE
+    }
+}
 
 const handleToggleIgnore = () => {
     if (props.readonly) return
@@ -72,23 +93,24 @@ const handleToggleIgnore = () => {
 
             <template v-if="readonly">
                 <span class="text-base font-bold text-gray-900 dark:text-white">
-                    {{ track.isIgnored ? '—' : (track.userScore ?? '—') }}
+                    {{ track.isIgnored ? '—' : formatScore(track.userScore, isLegacyMode) }}
                 </span>
             </template>
 
             <template v-else>
-                <select v-if="isLegacyMode" v-model.number="localScore" class="w-full text-sm rounded py-2 px-3 outline-none appearance-none cursor-pointer text-right font-medium transition-colors border
-                           bg-surfaceLight border-gray-200 text-gray-900 focus:border-primary focus:ring-1 focus:ring-primary
-                           dark:bg-surfaceDark dark:border-gray-800 dark:text-white dark:focus:border-primary"
-                    style="text-align-last: right;">
-                    <option v-for="opt in legacyOptions" :key="opt.value" :value="opt.value">
-                        {{ opt.label }}
-                    </option>
-                </select>
+                <div class="flex flex-col items-end">
+                    <select v-if="isLegacyMode" v-model.number="localScore" :class="[FIELD_CLASS, fieldStateClass]"
+                        class="appearance-none cursor-pointer" style="text-align-last: right;">
+                        <option v-for="opt in legacyOptions" :key="opt.value" :value="opt.value">
+                            {{ opt.label }}
+                        </option>
+                    </select>
 
-                <input v-else type="number" v-model.number="localScore" min="0" max="10" step="0.5" class="w-20 text-right font-bold rounded py-2 px-3 outline-none transition-colors border
-                           bg-surfaceLight border-gray-200 text-gray-900 focus:border-primary focus:ring-1 focus:ring-primary
-                           dark:bg-surfaceDark dark:border-gray-800 dark:text-white dark:focus:border-primary" />
+                    <input v-else type="number" v-model.number="localScore" @input="handleScoreInput" min="0"
+                        :max="MAX_SCORE" step="0.5" :aria-invalid="!!scoreError" :class="[FIELD_CLASS, fieldStateClass]" />
+
+                    <span v-if="scoreError" class="text-xs text-red-500 mt-1">{{ scoreError }}</span>
+                </div>
             </template>
 
         </div>

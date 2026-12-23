@@ -6,6 +6,7 @@ import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ReviewModeToggle from '@/components/review/ReviewModeToggle.vue'
 import TrackListSkeleton from '@/components/review/TrackListSkeleton.vue'
+import TierBadge from '@/components/review/TierBadge.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
@@ -25,7 +26,7 @@ const {
 } = useAlbumDetails()
 
 const { 
-    tracks, reviewText, isLegacyMode, isSubmitting, error: submitError, currentAverage, 
+    tracks, reviewText, isLegacyMode, isSubmitting, error: submitError, currentAverage, hasValidScores,
     initializeDraft, toggleIgnoreTrack, submitReview 
 } = useReviewDraft(() => props.album?.id)
 
@@ -129,6 +130,7 @@ const handleSubmit = async () => {
             <div class="mr-auto flex items-center gap-2">
                 <span class="text-sm uppercase font-bold text-gray-400">Média:</span>
                 <span class="text-2xl font-black text-gray-900 dark:text-white">{{ currentAverage }}</span>
+                <TierBadge v-if="!isLoadingTracks && hasValidScores" :average="currentAverage" />
             </div>
 
             <button @click="handleClose"

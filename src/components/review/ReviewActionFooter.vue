@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { Loader2 } from 'lucide-vue-next'
+import TierBadge from '@/components/review/TierBadge.vue'
 
 const props = defineProps({
     modelValue: {
@@ -14,6 +15,19 @@ const props = defineProps({
     isSubmitting: {
         type: Boolean,
         default: false
+    },
+    // Só há classe prevista quando todas as notas são válidas
+    showTier: {
+        type: Boolean,
+        default: false
+    },
+    submitLabel: {
+        type: String,
+        default: 'Publicar Review'
+    },
+    submittingLabel: {
+        type: String,
+        default: 'Publicando...'
     },
     isReady: {
         type: Boolean,
@@ -47,11 +61,12 @@ const localText = computed({
         <div
             class="flex flex-col sm:flex-row justify-between items-center gap-6 bg-backgroundLight dark:bg-backgroundDark/80 p-4 rounded-xl border border-gray-200 dark:border-gray-800">
 
-            <div class="flex items-baseline gap-3">
+            <div class="flex items-center gap-3">
                 <span class="text-sm uppercase font-bold text-gray-500 dark:text-gray-400 tracking-wider">Sua
                     Média</span>
                 <span class="text-4xl font-black text-gray-900 dark:text-white tracking-tighter">{{ currentAverage
                     }}</span>
+                <TierBadge v-if="showTier" :average="currentAverage" />
             </div>
 
             <div class="flex items-center gap-4 w-full sm:w-auto">
@@ -63,7 +78,7 @@ const localText = computed({
                 <button @click="$emit('submit')" :disabled="isSubmitting || !isReady"
                     class="flex-1 sm:flex-none bg-primary text-black px-8 py-3 rounded-full font-bold text-sm hover:scale-105 hover:brightness-110 transition-all disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center shadow-lg shadow-primary/20">
                     <Loader2 v-if="isSubmitting" class="animate-spin mr-2" :size="18" />
-                    {{ isSubmitting ? 'Publicando...' : 'Publicar Review' }}
+                    {{ isSubmitting ? submittingLabel : submitLabel }}
                 </button>
             </div>
         </div>

@@ -1,6 +1,7 @@
 import { ref, computed, toValue } from 'vue'
 import { useReviewStore } from '@/stores/reviews_store'
 import { useDraftsStore } from '@/stores/drafts_store'
+import { getRatingError } from '@/utils/review_scores'
 
 export function useReviewDraft(albumIdParam) {
     const reviewStore = useReviewStore()
@@ -56,6 +57,9 @@ export function useReviewDraft(albumIdParam) {
 
     const currentAverage = computed(() => draftsStore.getDraftAverage(currentId.value))
 
+    const ratingError = computed(() => getRatingError(tracks.value, isLegacyMode.value))
+    const hasValidScores = computed(() => !ratingError.value)
+
     const initializeDraft = (albumData, rawTracks) => {
         if (!albumData || !rawTracks) return
         draftsStore.initDraft(albumData, rawTracks)
@@ -74,6 +78,11 @@ export function useReviewDraft(albumIdParam) {
     const submitReview = async () => {
         if (!activeDraft.value) return false
 
+        if (ratingError.value) {
+            error.value = ratingError.value
+            return false
+        }
+
         try {
             isSubmitting.value = true
             error.value = null
@@ -90,7 +99,8 @@ export function useReviewDraft(albumIdParam) {
                     is_ignored: t.isIgnored
                 })),
                 review_text: draft.reviewText,
-                is_private: draft.isPrivate
+                is_private: draft.isPrivate,
+                rating_mode: draft.isLegacyMode ? 'legacy' : 'numeric'
             }
 
             await reviewStore.createReview(payload)
@@ -116,6 +126,7 @@ export function useReviewDraft(albumIdParam) {
         error,
         isPrivate,
         currentAverage,
+        hasValidScores,
         initializeDraft,
         toggleIgnoreTrack,
         submitReview

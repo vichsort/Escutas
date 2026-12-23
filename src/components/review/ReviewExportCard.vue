@@ -1,10 +1,14 @@
 <script setup>
+import { computed } from 'vue'
 import { Music2 } from 'lucide-vue-next'
+import { formatScore } from '@/utils/review_scores'
 
-defineProps({
+const props = defineProps({
     review: { type: Object, required: true },
     userName: { type: String, default: '' }
 })
+
+const isLegacy = computed(() => props.review.rating_mode === 'legacy')
 
 const getScoreColor = (score) => {
     if (score >= 9.5) return 'text-yellow-400'
@@ -60,7 +64,8 @@ const getScoreColor = (score) => {
                     <div
                         v-for="track in review.tracks"
                         :key="track.id"
-                        class="py-3 px-2 rounded-lg border-b border-dashed border-gray-200 dark:border-gray-800 last:border-0 w-full grid grid-cols-[32px_1fr_48px] gap-6 items-center"
+                        class="py-3 px-2 rounded-lg border-b border-dashed border-gray-200 dark:border-gray-800 last:border-0 w-full grid gap-6 items-center"
+                        :class="isLegacy ? 'grid-cols-[32px_1fr_112px]' : 'grid-cols-[32px_1fr_48px]'"
                     >
                         <span class="text-sm font-mono text-gray-500 text-center shrink-0">
                             {{ track.track_number }}
@@ -73,7 +78,7 @@ const getScoreColor = (score) => {
 
                         <div class="text-lg font-bold font-mono text-right shrink-0"
                             :class="track.is_ignored ? 'text-gray-400' : getScoreColor(track.score)">
-                            {{ track.is_ignored ? '—' : track.score }}
+                            {{ track.is_ignored ? '—' : formatScore(track.score, isLegacy) }}
                         </div>
                     </div>
                 </div>

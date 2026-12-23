@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
-import { ChevronLeft, Trash2, Download, Lock, Unlock } from 'lucide-vue-next'
-import { formatAlbumDuration, formatShortDate, getReleaseYear } from '@/utils/formatters'
+import { ChevronLeft, Pencil, Trash2, Download, Lock, Unlock } from 'lucide-vue-next'
+import { formatAlbumDuration, formatDuration, formatShortDate, getReleaseYear } from '@/utils/formatters'
 import BaseToggle from '@/components/ui/BaseToggle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
@@ -11,7 +11,8 @@ const props = defineProps({
     // Na tela de leitura: data em que o álbum foi ouvido, no lugar do ano de lançamento
     listenedAt: { type: String, default: null },
     tracks: { type: Array, default: () => [] },
-    isLegacyMode: { type: Boolean, required: true },
+    // Sem valor (tela de leitura), o seletor de modo não aparece
+    isLegacyMode: { type: Boolean, default: null },
     showToolbar: { type: Boolean, default: false },
     isOwner: { type: Boolean, default: false },
     isExporting: { type: Boolean, default: false },
@@ -22,7 +23,11 @@ const emit = defineEmits(['update:isLegacyMode', 'edit', 'delete', 'export', 'to
 
 const router = useRouter()
 
-const formattedDuration = computed(() => formatAlbumDuration(props.tracks))
+// Vazio quando a duração não é conhecida
+const formattedDuration = computed(() => {
+    if (props.album?.total_duration_ms) return formatDuration(props.album.total_duration_ms)
+    return props.tracks.some(t => t.duration_ms) ? formatAlbumDuration(props.tracks) : ''
+})
 const dateLabel = computed(() => props.listenedAt
     ? `Ouvido em ${formatShortDate(props.listenedAt)}`
     : getReleaseYear(props.album?.release_date)
@@ -44,7 +49,12 @@ const modeOptions = [
                 Voltar
             </button>
 
-            <div v-if="showToolbar && isOwner" class="flex items-center gap-2">
+            <div v-if="showToolbar && isOwner" class="flex flex-wrap justify-end items-center gap-2">
+                <BaseButton variant="secondary" @click="$emit('edit')" class="text-sm px-4 py-2">
+                    <Pencil :size="16" />
+                    Editar
+                </BaseButton>
+
                 <BaseButton variant="ghost" @click="$emit('export')" :disabled="isExporting" class="text-sm px-4 py-2">
                     <Download :size="16" />
                     {{ isExporting ? 'Exportando...' : 'Exportar' }}
@@ -73,7 +83,7 @@ const modeOptions = [
                 {{ album?.name }}
             </h1>
 
-            <div class="md:pb-1 flex-shrink-0">
+            <div v-if="isLegacyMode !== null" class="md:pb-1 flex-shrink-0">
                 <BaseToggle variant="text" :options="modeOptions" :model-value="isLegacyMode"
                     @update:model-value="emit('update:isLegacyMode', $event)" />
             </div>
@@ -97,8 +107,8 @@ const modeOptions = [
             <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
             <span>{{ dateLabel }}</span>
             <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
-            <span>{{ album?.total_tracks || tracks.length }} músicas,</span>
-            <span class="text-gray-500 dark:text-gray-400 font-normal ml-0.5">{{ formattedDuration }}</span>
+            <span>{{ album?.total_tracks || tracks.length }} músicas{{ formattedDuration ? ',' : '' }}</span>
+            <span v-if="formattedDuration" class="text-gray-500 dark:text-gray-400 font-normal ml-0.5">{{ formattedDuration }}</span>
         </div>
 
     </div>

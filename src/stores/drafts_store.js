@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
+import { calculateAverage } from '@/utils/review_scores'
 
 export const useDraftsStore = defineStore('drafts', () => {
 
@@ -14,16 +15,7 @@ export const useDraftsStore = defineStore('drafts', () => {
         })
     })
 
-    const getDraftAverage = (albumId) => {
-        const draft = drafts.value[albumId]
-        if (!draft || !draft.tracks) return "0.0"
-        
-        const validTracks = draft.tracks.filter(t => !t.isIgnored)
-        if (validTracks.length === 0) return "0.0"
-
-        const total = validTracks.reduce((acc, t) => acc + (Number(t.userScore) || 0), 0)
-        return (total / validTracks.length).toFixed(1)
-    }
+    const getDraftAverage = (albumId) => calculateAverage(drafts.value[albumId]?.tracks)
 
     const initDraft = (albumData, tracksData) => {
         const albumId = albumData.id

@@ -24,7 +24,7 @@ const {
 } = useAlbumDetails()
 
 const {
-    tracks, reviewText, isLegacyMode, isPrivate, isSubmitting, error: submitError, currentAverage,
+    tracks, reviewText, isLegacyMode, isPrivate, isSubmitting, error: submitError, currentAverage, hasValidScores,
     initializeDraft, toggleIgnoreTrack, submitReview
 } = useReviewDraft(route.params.id)
 
@@ -95,7 +95,8 @@ const handleSubmit = async () => {
                     </template>
                 </div>
 
-                <ReviewActionFooter v-model="reviewText" :current-average="currentAverage" :is-submitting="isSubmitting"
+                <ReviewActionFooter v-model="reviewText" :current-average="currentAverage"
+                    :show-tier="!isLoadingTracks && hasValidScores" :is-submitting="isSubmitting"
                     :is-ready="!isLoadingTracks" @cancel="router.back()" @submit="handleSubmit" />
 
                 <div v-if="submitError"

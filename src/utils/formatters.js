@@ -7,7 +7,13 @@ const TIME_ZONE = 'America/Sao_Paulo'
 export function formatAlbumDuration(tracks = []) {
     if (!tracks || tracks.length === 0) return '0 s'
 
-    const totalMs = tracks.reduce((acc, track) => acc + (Number(track.duration_ms) || 0), 0)
+    return formatDuration(tracks.reduce((acc, track) => acc + (Number(track.duration_ms) || 0), 0))
+}
+
+/**
+ * Formata uma duração em milissegundos (ex: "37min 54s" ou "1h 15min")
+ */
+export function formatDuration(totalMs) {
     const totalSeconds = Math.floor(totalMs / 1000)
     
     const hours = Math.floor(totalSeconds / 3600)
