@@ -1,56 +1,36 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
 import { MONTH_NAMES } from '@/constants/month_constants'
 import { getMonthYear } from '@/utils/formatters'
+import { latestPerAlbum } from '@/utils/tierlist'
+import TierlistBoard from '@/components/me/TierlistBoard.vue'
 import TierlistExport from '@/components/me/TierlistExport.vue'
-import { ChevronLeft, Download } from 'lucide-vue-next'
-import { downloadAsImage } from '@/utils/export_image'
+import { ChevronLeft } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const authStore = useAuthStore()
 
-const exportRef = ref(null)
-const isExporting = ref(false)
-
 const now = getMonthYear()
 const month = Number(route.query.month) || now.month
 const year = Number(route.query.year) || now.year
 
-const TIERS = ['S', 'A', 'B', 'C', 'D', 'E']
+const title = `Tierlist de ${MONTH_NAMES[month - 1]} de ${year}`
+const filename = `tierlist-${year}-${String(month).padStart(2, '0')}.png`
 
-const label = computed(() => `${MONTH_NAMES[month - 1]} ${year}`)
-
-const grouped = computed(() => {
-    const calendar = userStore.currentCalendar || {}
-    const all = Object.values(calendar).flat()
-    return TIERS.reduce((acc, tier) => {
-        acc[tier] = all.filter(r => r.tier === tier)
-        return acc
-    }, {})
-})
+const reviews = computed(() => Object.values(userStore.currentCalendar || {}).flat())
 
 onMounted(() => {
     userStore.fetchUserCalendar(authStore.user.id, month, year)
 })
-
-const handleExport = async () => {
-    if (!exportRef.value) return
-    isExporting.value = true
-    try {
-        await downloadAsImage(exportRef.value, `tierlist-${month}-${year}.png`)
-    } finally {
-        isExporting.value = false
-    }
-}
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto px-4 py-10 space-y-6">
+    <div class="max-w-5xl mx-auto px-4 py-10 space-y-6">
 
         <button @click="router.back()"
             class="flex items-center gap-1 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors w-fit -ml-1">
@@ -58,24 +38,16 @@ const handleExport = async () => {
             Voltar
         </button>
 
-        <div class="flex items-center justify-between">
-            <h1 class="text-xl font-bold text-gray-900 dark:text-white">
-                Tierlist — {{ label }}
-            </h1>
-            <button @click="handleExport" :disabled="isExporting"
-                class="flex items-center gap-2 text-sm font-medium text-primary hover:underline transition-colors disabled:opacity-50">
-                <Download :size="16" />
-                {{ isExporting ? 'Exportando...' : 'Exportar' }}
-            </button>
-        </div>
+        <h1 class="text-xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
 
         <div v-if="userStore.isLoading.calendar" class="flex items-center justify-center py-20">
             <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
         </div>
 
-        <div ref="exportRef" v-else>
-            <TierlistExport :grouped="grouped" />
-        </div>
+        <template v-else>
+            <TierlistExport :reviews="reviews" :title="title" :filename="filename" />
+            <TierlistBoard :reviews="latestPerAlbum(reviews)" />
+        </template>
 
     </div>
 </template>

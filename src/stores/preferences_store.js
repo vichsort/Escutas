@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useDark, useToggle, useStorage } from '@vueuse/core'
 
@@ -13,9 +14,15 @@ export const usePreferencesStore = defineStore('preferences', () => {
   // View Mode
   const viewMode = useStorage('viewMode', 'grid')
 
-  function toggleViewMode() {
-    viewMode.value = viewMode.value === 'grid' ? 'list' : 'grid'
-  }
+  // A tierlist só existe na biblioteca: grade e lista continuam valendo também para o blog e os rascunhos
+  const isLibraryTierlist = useStorage('libraryTierlist', false)
+  const libraryViewMode = computed({
+    get: () => isLibraryTierlist.value ? 'tierlist' : viewMode.value,
+    set: (mode) => {
+      isLibraryTierlist.value = mode === 'tierlist'
+      if (mode !== 'tierlist') viewMode.value = mode
+    }
+  })
 
   // Sidebar State
   const isSidebarOpen = useStorage('sidebarOpen', true)
@@ -25,7 +32,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
     isDark, 
     toggleTheme,
     viewMode, 
-    toggleViewMode,
+    libraryViewMode,
     isSidebarOpen,
     toggleSidebar
   }

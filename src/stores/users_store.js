@@ -6,8 +6,7 @@ import userService from '@/services/user_service'
 export const useUserStore = defineStore('users', () => {
     const searchResults = ref([])
     const currentProfile = ref(null)
-    const currentReviews = ref(null)
-    // As "Recentes" da barra lateral: separadas de currentReviews, que segue os filtros da biblioteca
+    // As "Recentes" da barra lateral
     const recentReviews = ref(null)
     const currentCalendar = ref(null)
     const currentPlatinums = ref([])
@@ -17,7 +16,6 @@ export const useUserStore = defineStore('users', () => {
     const isLoading = ref({
         search: false,
         profile: false,
-        reviews: false,
         recentReviews: false,
         calendar: false,
         platinums: false,
@@ -76,17 +74,9 @@ export const useUserStore = defineStore('users', () => {
         }
     }
 
-    async function fetchUserReviews(userParam, params = { page: 1, per_page: 10 }) {
-        isLoading.value.reviews = true
-        try {
-            currentReviews.value = await userService.getUserReviews(userParam, params)
-        } catch (err) {
-            console.error('Erro ao buscar reviews do usuário:', err)
-            // Sem isto, quem chamou leria a lista anterior, que pode ser de outra pessoa
-            currentReviews.value = null
-        } finally {
-            isLoading.value.reviews = false
-        }
+    // Devolve a página a quem pediu, sem guardar aqui: duas buscas ao mesmo tempo trocariam as respostas
+    function fetchUserReviews(userParam, params = { page: 1, per_page: 10 }) {
+        return userService.getUserReviews(userParam, params)
     }
 
     async function fetchRecentReviews() {
@@ -172,7 +162,6 @@ export const useUserStore = defineStore('users', () => {
     return {
         searchResults, 
         currentProfile, 
-        currentReviews, 
         recentReviews,
         currentCalendar,
         currentPlatinums, 

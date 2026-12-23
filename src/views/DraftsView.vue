@@ -34,7 +34,6 @@ const preferences = usePreferencesStore()
       <ViewModeToggle
         v-if="draftsStore.allDrafts.length > 0"
         v-model="preferences.viewMode"
-        @update:modelValue="preferences.setViewMode"
       />
     </header>
 

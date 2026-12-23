@@ -9,7 +9,7 @@ const props = defineProps({
     userId: { type: String, required: true }
 })
 
-const { reviews, isLoading, isLoadingMore, pagination, fetchReviews, loadMore } = useLibrary(props.userId, 10)
+const { reviews, isLoading, isLoadingMore, error, pagination, fetchReviews, loadMore } = useLibrary(props.userId, 10)
 
 onMounted(() => fetchReviews(true))
 </script>
@@ -29,11 +29,11 @@ onMounted(() => fetchReviews(true))
         </div>
 
         <p v-else class="text-sm text-gray-400 italic">
-            {{ isLoading ? 'Carregando...' : 'Nenhuma review pública ainda.' }}
+            {{ isLoading ? 'Carregando...' : error || 'Nenhuma review pública ainda.' }}
         </p>
 
         <div v-if="pagination.has_next" class="flex justify-center">
-            <BaseButton variant="outline" @click="loadMore" :disabled="isLoadingMore">
+            <BaseButton variant="secondary" @click="loadMore" :disabled="isLoadingMore">
                 {{ isLoadingMore ? 'Carregando...' : 'Carregar Mais' }}
             </BaseButton>
         </div>

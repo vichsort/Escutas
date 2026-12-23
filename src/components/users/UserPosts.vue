@@ -40,7 +40,7 @@ const loadMore = () => blogStore.fetchUserPosts(props.userId, pagination.value.p
         </p>
 
         <div v-if="pagination.has_next" class="flex justify-center">
-            <BaseButton variant="outline" @click="loadMore" :disabled="isLoading">
+            <BaseButton variant="secondary" @click="loadMore" :disabled="isLoading">
                 {{ isLoading ? 'Carregando...' : 'Carregar Mais' }}
             </BaseButton>
         </div>
