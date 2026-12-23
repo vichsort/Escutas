@@ -6,6 +6,8 @@ const props = defineProps({
     votes: { type: Object, default: null },
     canVote: { type: Boolean, default: false },
     isVoting: { type: Boolean, default: false },
+    // Nos comentários: menor, para não competir com os votos da review ou do post
+    compact: { type: Boolean, default: false },
     error: { type: String, default: null }
 })
 
@@ -30,14 +32,15 @@ const options = computed(() => [
         <component :is="canVote ? 'button' : 'span'" v-for="option in options" :key="option.value"
             :type="canVote ? 'button' : null" :disabled="canVote ? !votes || isVoting : null"
             :aria-pressed="canVote ? votes?.user_vote === option.value : null" :title="option.label"
-            class="flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium transition-colors"
+            class="flex items-center rounded-full border font-medium transition-colors"
             :class="[
+                compact ? 'gap-1.5 px-3 py-1 text-xs' : 'gap-2 px-4 py-2 text-sm',
                 votes?.user_vote === option.value
                     ? 'bg-primary/10 border-primary text-green-700 dark:bg-primary/20 dark:text-primary'
                     : 'bg-white border-gray-200 text-gray-600 dark:bg-surfaceDark dark:border-gray-700 dark:text-gray-300',
                 canVote ? 'hover:border-primary disabled:cursor-default' : ''
             ]" @click="canVote && $emit('vote', option.value)">
-            <component :is="option.icon" :size="16" aria-hidden="true" />
+            <component :is="option.icon" :size="compact ? 14 : 16" aria-hidden="true" />
             <span class="sr-only">{{ option.label }}:</span>
             {{ option.count ?? '–' }}
         </component>

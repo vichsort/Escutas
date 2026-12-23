@@ -18,6 +18,9 @@ export const useInteractionStore = defineStore('interactions', () => {
     // Texto ainda não enviado, por alvo: a tela recria o bloco ao recarregar a review
     const drafts = ref({})
 
+    // Ids dos comentários com voto em andamento: um não trava os outros
+    const votingComments = ref(new Set())
+
     // Cada ação tem o próprio estado, para uma não travar a outra nem mostrar o erro dela.
     // Falha ao enviar, votar ou excluir sobe para quem chamou.
     const isLoading = ref(noLoading())
@@ -35,6 +38,7 @@ export const useInteractionStore = defineStore('interactions', () => {
         votes.value = null
         isLoading.value = noLoading()
         error.value = noErrors()
+        votingComments.value = new Set()
         return Promise.all([fetchComments(), fetchVotes()])
     }
 
@@ -148,6 +152,21 @@ export const useInteractionStore = defineStore('interactions', () => {
         }
     }
 
+    async function toggleCommentVote(commentId, value) {
+        if (votingComments.value.has(commentId)) return
+        const current = session
+        votingComments.value.add(commentId)
+        try {
+            const { counts } = await interactionService.toggleVote({ target_type: 'COMMENT', target_id: commentId, value })
+            if (current !== session) return
+            // Procurado agora: a lista pode ter mudado durante a espera
+            const comment = comments.value.items.find(c => c.id === commentId)
+            if (comment) comment.votes = counts
+        } finally {
+            if (current === session) votingComments.value.delete(commentId)
+        }
+    }
+
     const getDraft = (type, id) => drafts.value[keyOf(type, id)] ?? ''
     const setDraft = (type, id, text) => { drafts.value[keyOf(type, id)] = text }
 
@@ -155,6 +174,7 @@ export const useInteractionStore = defineStore('interactions', () => {
         target,
         comments,
         votes,
+        votingComments,
         isLoading,
         error,
         open,
@@ -164,6 +184,7 @@ export const useInteractionStore = defineStore('interactions', () => {
         removeComment,
         fetchVotes,
         toggleVote,
+        toggleCommentVote,
         getDraft,
         setDraft
     }

@@ -1,15 +1,18 @@
 <script setup>
 import { Trash2 } from 'lucide-vue-next'
+import VoteButtons from '@/components/interactions/VoteButtons.vue'
 import AuthorLink from '@/components/users/AuthorLink.vue'
 import { formatDate } from '@/utils/formatters'
 import { getUserAvatar } from '@/utils/users'
 
 defineProps({
     comment: { type: Object, required: true },
-    isOwn: { type: Boolean, default: false }
+    isOwn: { type: Boolean, default: false },
+    canVote: { type: Boolean, default: false },
+    isVoting: { type: Boolean, default: false }
 })
 
-defineEmits(['delete'])
+defineEmits(['delete', 'vote'])
 </script>
 
 <template>
@@ -23,6 +26,8 @@ defineEmits(['delete'])
             </p>
             <!-- Texto puro de qualquer usuário: só com interpolação, nunca como HTML -->
             <p class="mt-1 text-gray-700 dark:text-gray-300 whitespace-pre-wrap [overflow-wrap:anywhere]">{{ comment.content }}</p>
+            <VoteButtons compact class="mt-2" :votes="comment.votes" :can-vote="canVote" :is-voting="isVoting"
+                @vote="$emit('vote', $event)" />
         </div>
 
         <button v-if="isOwn" type="button" title="Excluir comentário" aria-label="Excluir comentário"

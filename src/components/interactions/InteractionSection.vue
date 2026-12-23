@@ -51,6 +51,14 @@ const handleVote = async (value) => {
     }
 }
 
+const handleCommentVote = async (comment, value) => {
+    try {
+        await interactionStore.toggleCommentVote(comment.id, value)
+    } catch (err) {
+        notify(err, 'Erro ao registrar o voto.')
+    }
+}
+
 const handleDelete = async () => {
     if (isDeleting.value) return
     isDeleting.value = true
@@ -98,6 +106,8 @@ const handleDelete = async () => {
         <ul v-if="comments.items.length" class="space-y-5">
             <CommentItem v-for="comment in comments.items" :key="comment.id" :comment="comment"
                 :is-own="!!authStore.user && comment.author.id === authStore.user.id"
+                :can-vote="authStore.isAuthenticated" :is-voting="interactionStore.votingComments.has(comment.id)"
+                @vote="handleCommentVote(comment, $event)"
                 @delete="commentToDelete = comment" />
         </ul>
         <p v-else-if="isLoading.comments || isLoading.more" class="text-sm text-gray-500 dark:text-gray-400 italic">
