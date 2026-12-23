@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useBlogPost } from '@/composables/useBlogPost'
-import { formatShortDate } from '@/utils/formatters'
+import { formatShortDate, getPostDate } from '@/utils/formatters'
 import AuthorLink from '@/components/users/AuthorLink.vue'
 import InteractionSection from '@/components/interactions/InteractionSection.vue'
 import BlogMentionChip from '@/components/blog/BlogMentionChip.vue'
@@ -50,7 +50,7 @@ const confirmDelete = async () => {
             <div class="mb-6">
                 <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ post.title }}</h1>
                 <p class="text-sm text-gray-400">
-                    <AuthorLink :author="post.author" /> · {{ formatShortDate(post.created_at) }}
+                    <AuthorLink :author="post.author" /> · {{ formatShortDate(getPostDate(post)) }}
                 </p>
             </div>
 

@@ -4,9 +4,12 @@ import { useRouter, RouterLink } from 'vue-router'
 import { ChevronLeft, Pencil, Trash2, Download, Lock, Unlock } from 'lucide-vue-next'
 import { formatAlbumDuration, formatDuration, formatShortDate, getReleaseYear } from '@/utils/formatters'
 import { getUserAvatar, getUserName } from '@/utils/users'
+import { useAuthStore } from '@/stores/auth_store'
 import AuthorLink from '@/components/users/AuthorLink.vue'
 import BaseToggle from '@/components/ui/BaseToggle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+
+const authStore = useAuthStore()
 
 const props = defineProps({
     album: { type: Object, required: true },
@@ -102,8 +105,9 @@ const modeOptions = [
             <img v-if="album?.cover_url" :src="album.cover_url" class="w-6 h-6 rounded-full object-cover shadow-sm mr-1"
                 alt="Artist" />
 
+            <!-- A página do artista exige login: para o visitante, o nome é só texto -->
             <RouterLink
-                v-if="album?.spotify_artist_id"
+                v-if="album?.spotify_artist_id && authStore.isAuthenticated"
                 :to="{ name: 'artist', params: { id: album.spotify_artist_id } }"
                 class="font-bold text-gray-900 dark:text-white hover:underline transition-colors"
             >

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { BookOpen } from 'lucide-vue-next'
-import { formatDate } from '@/utils/formatters'
+import { formatDate, getPostDate } from '@/utils/formatters'
 import AuthorLink from '@/components/users/AuthorLink.vue'
 
 const props = defineProps({
@@ -25,12 +25,9 @@ const excerpt = computed(() => {
     return ''
 })
 
-// Pelo status: um post que saiu do ar continua com o published_at de quando foi publicado
 const isDraft = computed(() => props.post.status !== 'PUBLISHED')
 
-const formattedDate = computed(() =>
-    formatDate((!isDraft.value && props.post.published_at) || props.post.created_at)
-)
+const formattedDate = computed(() => formatDate(getPostDate(props.post)))
 </script>
 
 <template>

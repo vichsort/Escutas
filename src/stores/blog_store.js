@@ -11,8 +11,9 @@ export const useBlogStore = defineStore('blog', () => {
     const postsPagination = ref({ items: [], page: 0, total: 0, has_next: false })
     // Posts do usuário logado, em qualquer status
     const myPosts = ref([])
+    const myPostsPage = ref({ page: 0, has_next: false })
     // Cada lista tem a própria falha, para uma não aparecer na outra nem passar por lista vazia
-    const listError = ref({ posts: null, morePosts: null, myPosts: null })
+    const listError = ref({ posts: null, morePosts: null, myPosts: null, moreMyPosts: null })
 
     // Posts publicados de um usuário, na tela de perfil
     const userPostsPagination = ref({ user_id: null, items: [], page: 1, total: 0, has_next: false })
@@ -24,6 +25,7 @@ export const useBlogStore = defineStore('blog', () => {
         posts: false,
         morePosts: false,
         myPosts: false,
+        moreMyPosts: false,
         userPosts: false,
         post: false,
         action: false
@@ -82,15 +84,40 @@ export const useBlogStore = defineStore('blog', () => {
     async function fetchMyPosts() {
         const request = ++myPostsRequest
         isLoading.value.myPosts = true
+        isLoading.value.moreMyPosts = false
         listError.value.myPosts = null
+        listError.value.moreMyPosts = null
         try {
             const data = await blogService.listMyPosts(1, MY_POSTS_PER_PAGE)
-            if (request === myPostsRequest) myPosts.value = data.items
+            if (request !== myPostsRequest) return
+            myPosts.value = data.items
+            myPostsPage.value = { page: 1, has_next: 1 < data.pages }
         } catch (err) {
             console.error('Erro ao listar meus posts:', err)
             if (request === myPostsRequest) listError.value.myPosts = 'Falha ao carregar seus posts.'
         } finally {
             if (request === myPostsRequest) isLoading.value.myPosts = false
+        }
+    }
+
+    async function fetchMoreMyPosts() {
+        if (!myPostsPage.value.has_next || isLoading.value.myPosts || isLoading.value.moreMyPosts) return
+        const request = myPostsRequest
+        const page = myPostsPage.value.page + 1
+        isLoading.value.moreMyPosts = true
+        listError.value.moreMyPosts = null
+        try {
+            const data = await blogService.listMyPosts(page, MY_POSTS_PER_PAGE)
+            if (request !== myPostsRequest) return
+            // Um post criado em outra aba nesse meio-tempo empurra para cá um que já está na lista
+            const shown = new Set(myPosts.value.map(post => post.id))
+            myPosts.value = [...myPosts.value, ...data.items.filter(post => !shown.has(post.id))]
+            myPostsPage.value = { page, has_next: page < data.pages }
+        } catch (err) {
+            console.error('Erro ao listar mais dos meus posts:', err)
+            if (request === myPostsRequest) listError.value.moreMyPosts = 'Falha ao carregar mais posts.'
+        } finally {
+            if (request === myPostsRequest) isLoading.value.moreMyPosts = false
         }
     }
 
@@ -203,6 +230,7 @@ export const useBlogStore = defineStore('blog', () => {
     return {
         postsPagination,
         myPosts,
+        myPostsPage,
         listError,
         userPostsPagination,
         userPostsError,
@@ -212,6 +240,7 @@ export const useBlogStore = defineStore('blog', () => {
         fetchPosts,
         fetchMorePosts,
         fetchMyPosts,
+        fetchMoreMyPosts,
         fetchUserPosts,
         fetchPostBySlug,
         fetchMyPost,

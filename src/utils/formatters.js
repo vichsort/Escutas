@@ -94,3 +94,11 @@ export function getMonthYear(date = new Date()) {
         .map(Number)
     return { month, year }
 }
+
+/**
+ * Data que aparece em um post: a de publicação ou, fora do ar, a de criação.
+ * Pelo status: um post que saiu do ar continua com o published_at de quando foi publicado
+ */
+export function getPostDate(post) {
+    return (post.status === 'PUBLISHED' && post.published_at) || post.created_at
+}
