@@ -87,7 +87,7 @@ const handleClick = (event) => {
 
     <!-- Info: quem escreveu -->
     <div v-if="showAuthor" class="flex flex-col flex-1 min-w-0">
-      <div class="flex items-center gap-2 text-sm min-w-0">
+      <div class="flex flex-wrap items-center gap-x-2 text-sm min-w-0">
         <AuthorLink :author="review.author" class="font-bold text-gray-900 dark:text-white truncate" />
         <span class="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">{{ formatShortDate(review.created_at) }}</span>
         <span

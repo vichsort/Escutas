@@ -19,7 +19,12 @@ class AlbumService {
 
     async curateAlbum(spotifyId, isCanonical) {
         const response = await api.post(`/albums/${spotifyId}/curate`, { is_canonical: isCanonical })
-        return response.data
+        return response.data.data
+    }
+
+    async removeCurationVote(spotifyId) {
+        const response = await api.delete(`/albums/${spotifyId}/curate`)
+        return response.data.data
     }
 }
 

@@ -4,6 +4,7 @@ import { Disc } from 'lucide-vue-next'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useAuthStore } from '@/stores/auth_store'
 import { useToast } from '@/composables/useToast'
+import AlbumCuration from '@/components/albums/AlbumCuration.vue'
 import AlbumHeader from '@/components/albums/AlbumHeader.vue'
 import AlbumReviews from '@/components/albums/AlbumReviews.vue'
 import AlbumTrackList from '@/components/albums/AlbumTrackList.vue'
@@ -49,21 +50,25 @@ const handleReviewSuccess = () => {
         <template v-if="album">
             <AlbumHeader :album="album" :community="albumStore.pageCommunity" @rate="isModalOpen = true" />
 
-            <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="mt-8 grid gap-10 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <AlbumReviews />
 
-                <section class="space-y-4">
-                    <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                        Faixas
-                    </h2>
-                    <AlbumTrackList v-if="details?.tracks.length" :tracks="details.tracks" />
-                    <p v-else class="text-sm text-gray-500 dark:text-gray-400 italic">
-                        <template v-if="!authStore.isAuthenticated">Entre para ver as faixas e avaliar este álbum.</template>
-                        <template v-else-if="albumStore.pageLoading.details">Carregando...</template>
-                        <template v-else-if="details">Este álbum não tem faixas cadastradas.</template>
-                        <template v-else>Não foi possível carregar as faixas deste álbum.</template>
-                    </p>
-                </section>
+                <div class="space-y-8">
+                    <AlbumCuration v-if="details?.curation" :album="details" />
+
+                    <section class="space-y-4">
+                        <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                            Faixas
+                        </h2>
+                        <AlbumTrackList v-if="details?.tracks.length" :tracks="details.tracks" />
+                        <p v-else class="text-sm text-gray-500 dark:text-gray-400 italic">
+                            <template v-if="!authStore.isAuthenticated">Entre para ver as faixas e avaliar este álbum.</template>
+                            <template v-else-if="albumStore.pageLoading.details">Carregando...</template>
+                            <template v-else-if="details">Este álbum não tem faixas cadastradas.</template>
+                            <template v-else>Não foi possível carregar as faixas deste álbum.</template>
+                        </p>
+                    </section>
+                </div>
             </div>
         </template>
 

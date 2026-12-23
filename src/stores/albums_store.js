@@ -16,7 +16,7 @@ export const useAlbumStore = defineStore('albums', () => {
     const pageReviews = ref([])
     const pageCommunity = ref(null)
     const pagePagination = ref({ page: 0, total: 0, has_next: false })
-    const pageLoading = ref({ details: false, reviews: false, more: false })
+    const pageLoading = ref({ details: false, reviews: false, more: false, curation: false })
     const pageError = ref({ details: null, reviews: null })
 
     // Os detalhes vêm do Spotify e exigem login; o resumo vem junto com as reviews, para qualquer um
@@ -37,7 +37,7 @@ export const useAlbumStore = defineStore('albums', () => {
         pageReviews.value = []
         pageCommunity.value = null
         pagePagination.value = { page: 0, total: 0, has_next: false }
-        pageLoading.value = { details: false, reviews: false, more: false }
+        pageLoading.value = { details: false, reviews: false, more: false, curation: false }
         pageError.value = { details: null, reviews: null }
     }
 
@@ -132,22 +132,22 @@ export const useAlbumStore = defineStore('albums', () => {
         }
     }
 
+    // isCanonical nulo retira o voto. A resposta traz a situação do álbum já com os votos de todos
     async function submitCuration(spotifyId, isCanonical) {
-        isLoading.value = true
-        error.value = null
+        pageLoading.value.curation = true
         try {
-            const result = await albumService.curateAlbum(spotifyId, isCanonical)
-            
-            // Otimismo na UI: atualiza a flag localmente se o álbum estiver aberto na tela
-            if (currentAlbum.value && currentAlbum.value.id === spotifyId) {
-                currentAlbum.value.is_canonical = isCanonical
+            const curation = isCanonical === null
+                ? await albumService.removeCurationVote(spotifyId)
+                : await albumService.curateAlbum(spotifyId, isCanonical)
+
+            for (const album of [pageDetails.value, currentAlbum.value]) {
+                if (album?.id !== spotifyId) continue
+                album.curation = curation
+                album.is_canonical = curation.is_canonical
             }
-            return result
-        } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao registrar curadoria'
-            throw err
+            return curation
         } finally {
-            isLoading.value = false
+            if (spotifyId === pageAlbumId) pageLoading.value.curation = false
         }
     }
 
