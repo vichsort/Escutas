@@ -85,3 +85,14 @@ defineExpose({ onKeyDown })
 
     </div>
 </template>
+
+<style>
+/* O menu já tem fundo e borda próprios: tira a caixa escura padrão do tippy */
+.tippy-box[data-theme~='mention'] {
+    background-color: transparent;
+}
+
+.tippy-box[data-theme~='mention'] > .tippy-content {
+    padding: 0;
+}
+</style>

@@ -80,6 +80,8 @@ export function useMentionSuggestion() {
                     interactive: true,
                     trigger: 'manual',
                     placement: 'bottom-start',
+                    arrow: false,
+                    theme: 'mention',
                 })[0]
             }
 
