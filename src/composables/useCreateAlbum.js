@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAlbumStore } from '@/stores/albums_store'
+import { reviewDayQuery } from '@/utils/review_day'
 import { normalizeUrl } from '@/utils/links'
 import { parseTrackDuration, parseTrackList } from '@/utils/track_list'
 
@@ -8,6 +9,7 @@ import { parseTrackDuration, parseTrackList } from '@/utils/track_list'
 export const ALBUM_LIMITS = { name: 255, artist: 200, coverUrl: 500, trackName: 255, tracks: 500 }
 
 export function useCreateAlbum(initialName = '') {
+    const route = useRoute()
     const router = useRouter()
     const albumStore = useAlbumStore()
 
@@ -107,7 +109,11 @@ export function useCreateAlbum(initialName = '') {
             })
             isCreated.value = true
             // replace: voltar da avaliação não reabre o formulário, que criaria o álbum de novo
-            await router.replace({ name: 'create-review', params: { id: album.spotify_album_id } })
+            await router.replace({
+                name: 'create-review',
+                params: { id: album.spotify_album_id },
+                query: reviewDayQuery(route.query)
+            })
         } catch (err) {
             // O 429 já aparece no toast do api_service
             if (err.response?.status !== 429) {

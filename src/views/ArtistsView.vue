@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useArtistStore } from '@/stores/artists_store'
+import { reviewDayQuery } from '@/utils/review_day'
 import ArtistHeader from '@/components/artists/ArtistHeader.vue'
 import DiscographyGrid from '@/components/artists/DiscographyGrid.vue'
 import BasePage from '@/components/ui/BasePage.vue'
@@ -24,7 +25,7 @@ const isLoading = computed(() => artistStore.isLoading.discography)
 const error = computed(() => artistStore.error)
 
 const handleAlbumClick = (album) => {
-    router.push({ name: 'album', params: { id: album.spotify_album_id } })
+    router.push({ name: 'album', params: { id: album.spotify_album_id }, query: reviewDayQuery(route.query) })
 }
 </script>
 

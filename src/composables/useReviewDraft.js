@@ -1,11 +1,16 @@
 import { ref, computed, toValue } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useReviewStore } from '@/stores/reviews_store'
 import { useDraftsStore } from '@/stores/drafts_store'
 import { useSettingsStore } from '@/stores/settings_store'
 import { useToast } from '@/composables/useToast'
+import { formatDay, parseDay } from '@/utils/formatters'
+import { getReviewDay } from '@/utils/review_day'
 import { getRatingError } from '@/utils/review_scores'
 
 export function useReviewDraft(albumIdParam) {
+    const route = useRoute()
+    const router = useRouter()
     const reviewStore = useReviewStore()
     const draftsStore = useDraftsStore()
     const settingsStore = useSettingsStore()
@@ -54,6 +59,21 @@ export function useReviewDraft(albumIdParam) {
         }
     })
 
+    // O dia escolhido no calendário, ou null: a review fica com a data em que for publicada
+    const listenedDay = computed(() => {
+        const day = activeDraft.value?.listenedDay
+        return parseDay(day) ? day : null
+    })
+
+    const clearListenedDay = () => {
+        if (!activeDraft.value) return
+        activeDraft.value.listenedDay = null
+        draftsStore.touchDraft(currentId.value)
+        // Na URL, ele voltaria ao recarregar a página
+        const { date, ...query } = route.query
+        if (date) router.replace({ query })
+    }
+
     const currentAverage = computed(() => draftsStore.getDraftAverage(currentId.value))
 
     const ratingError = computed(() => getRatingError(tracks.value, isLegacyMode.value))
@@ -73,6 +93,8 @@ export function useReviewDraft(albumIdParam) {
         }
 
         draftsStore.initDraft(albumData, rawTracks, defaults)
+        const day = getReviewDay(route.query)
+        if (day) draftsStore.drafts[albumData.id].listenedDay = day
         error.value = null
     }
 
@@ -118,7 +140,8 @@ export function useReviewDraft(albumIdParam) {
                 })),
                 review_text: draft.reviewText,
                 is_private: draft.isPrivate,
-                rating_mode: draft.isLegacyMode ? 'legacy' : 'numeric'
+                rating_mode: draft.isLegacyMode ? 'legacy' : 'numeric',
+                ...(listenedDay.value && { listened_date: formatDay(listenedDay.value) })
             }
 
             await reviewStore.createReview(payload)
@@ -143,6 +166,8 @@ export function useReviewDraft(albumIdParam) {
         isSubmitting,
         error,
         isPrivate,
+        listenedDay,
+        clearListenedDay,
         currentAverage,
         hasValidScores,
         initializeDraft,

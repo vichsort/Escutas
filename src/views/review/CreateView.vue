@@ -12,6 +12,8 @@ import ReviewPrivacyToggle from '@/components/review/ReviewPrivacyToggle.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
 import { groupByDisc } from '@/utils/discs'
+import ReviewDayNotice from '@/components/review/ReviewDayNotice.vue'
+import { calendarRoute } from '@/utils/review_day'
 import BasePage from '@/components/ui/BasePage.vue'
 
 const route = useRoute()
@@ -27,7 +29,7 @@ const {
 
 const {
     tracks, reviewText, isLegacyMode, isPrivate, isSubmitting, error: submitError, currentAverage, hasValidScores,
-    initializeDraft, setTrackScore, toggleIgnoreTrack, submitReview
+    listenedDay, clearListenedDay, initializeDraft, setTrackScore, toggleIgnoreTrack, submitReview
 } = useReviewDraft(route.params.id)
 
 onMounted(async () => {
@@ -46,9 +48,10 @@ onMounted(async () => {
 })
 
 const handleSubmit = async () => {
+    const day = listenedDay.value // o rascunho é apagado ao publicar
     const success = await submitReview()
     if (success) {
-        router.push('/')
+        router.push(day ? calendarRoute(day) : '/')
     }
 }
 </script>
@@ -73,7 +76,10 @@ const handleSubmit = async () => {
                     <div class="h-4 w-1/2 bg-fill rounded-tag"></div>
                 </div>
 
-                <ReviewPrivacyToggle v-model="isPrivate" />
+                <div class="space-y-4">
+                    <ReviewDayNotice v-if="listenedDay" :day="listenedDay" @clear="clearListenedDay" />
+                    <ReviewPrivacyToggle v-model="isPrivate" />
+                </div>
 
                 <div
                     class="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-ink-subtle px-2">

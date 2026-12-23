@@ -6,6 +6,7 @@ import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ReviewModeToggle from '@/components/review/ReviewModeToggle.vue'
 import ReviewPrivacyToggle from '@/components/review/ReviewPrivacyToggle.vue'
+import ReviewDayNotice from '@/components/review/ReviewDayNotice.vue'
 import TrackListSkeleton from '@/components/review/TrackListSkeleton.vue'
 import TierBadge from '@/components/review/TierBadge.vue'
 import DiscHeading from '@/components/review/DiscHeading.vue'
@@ -32,7 +33,7 @@ const {
 
 const { 
     tracks, reviewText, isLegacyMode, isPrivate, isSubmitting, error: submitError, currentAverage, hasValidScores,
-    initializeDraft, setTrackScore, toggleIgnoreTrack, submitReview 
+    listenedDay, clearListenedDay, initializeDraft, setTrackScore, toggleIgnoreTrack, submitReview 
 } = useReviewDraft(() => props.album?.id)
 
 const router = useRouter()
@@ -60,10 +61,11 @@ watch(() => props.isOpen, async (isOpen) => {
 const handleClose = () => emit('close')
 
 const handleSubmit = async () => {
+    const day = listenedDay.value // o rascunho é apagado ao publicar
     // Passamos os dados básicos do álbum para o composable montar o payload
     const success = await submitReview(props.album)
     if (success) {
-        emit('success')
+        emit('success', day)
         handleClose()
     }
 }
@@ -101,6 +103,7 @@ const handleSubmit = async () => {
                 </div>
 
                 <ReviewModeToggle v-model="isLegacyMode" />
+                <ReviewDayNotice v-if="listenedDay" :day="listenedDay" @clear="clearListenedDay" />
             </div>
         </template>
 

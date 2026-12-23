@@ -68,6 +68,7 @@ export const useDraftsStore = defineStore('drafts', () => {
                     isIgnored: autoIgnore && !!t.suggested_ignore
                 })),
                 reviewText: '',
+                listenedDay: null, // aaaa-mm-dd escolhido no calendário; sem valor, é o dia em que publicar
                 isLegacyMode,
                 defaultScores,
                 isPrivate: defaults?.default_review_private ?? false,

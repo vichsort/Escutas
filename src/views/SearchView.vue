@@ -1,8 +1,10 @@
 <script setup>
 import { computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth_store'
 import { Search, Disc, Plus } from 'lucide-vue-next'
+import { formatDay } from '@/utils/formatters'
+import { getReviewDay, reviewDayQuery } from '@/utils/review_day'
 import { useSearch } from '@/composables/useSearch'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import FilterTags from '@/components/ui/FilterTags.vue'
@@ -15,6 +17,7 @@ import BasePage from '@/components/ui/BasePage.vue'
 import PageTitle from '@/components/ui/PageTitle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
@@ -31,18 +34,21 @@ const searchFilters = [
     { id: 'user', label: 'Pessoas' }
 ]
 
+// Veio do calendário: o álbum escolhido vira uma review desse dia
+const reviewDay = computed(() => getReviewDay(route.query))
+
 // O texto da busca já entra como nome do álbum
 const createAlbumRoute = computed(() => ({
     name: 'create-album',
-    query: query.value.trim() ? { name: query.value.trim() } : {}
+    query: { ...reviewDayQuery(route.query), ...(query.value.trim() && { name: query.value.trim() }) }
 }))
 
 const handleAlbumClick = (album) => {
-    router.push({ name: 'album', params: { id: album.id } })
+    router.push({ name: 'album', params: { id: album.id }, query: reviewDayQuery(route.query) })
 }
 
 const handleArtistClick = (artist) => {
-    router.push({ name: 'artist', params: { id: artist.id } })
+    router.push({ name: 'artist', params: { id: artist.id }, query: reviewDayQuery(route.query) })
 }
 
 const handleUserClick = (user) => {
@@ -58,7 +64,10 @@ const handleUserClick = (user) => {
                 <PageTitle :icon="Search">
                     Buscar
                 </PageTitle>
-                <p class="text-ink-muted mt-2">
+                <p v-if="reviewDay" class="text-ink-muted mt-2">
+                    Escolha o álbum da sua review do dia <strong class="font-bold text-ink">{{ formatDay(reviewDay) }}</strong>.
+                </p>
+                <p v-else class="text-ink-muted mt-2">
                     Encontre o álbum perfeito para sua próxima review, descubra novos artistas ou veja o perfil de outras pessoas.
                 </p>
             </div>

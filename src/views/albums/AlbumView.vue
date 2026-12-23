@@ -1,9 +1,11 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { Disc } from 'lucide-vue-next'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useAuthStore } from '@/stores/auth_store'
 import { useToast } from '@/composables/useToast'
+import { calendarRoute } from '@/utils/review_day'
 import AlbumCuration from '@/components/albums/AlbumCuration.vue'
 import AlbumHeader from '@/components/albums/AlbumHeader.vue'
 import AlbumPosts from '@/components/albums/AlbumPosts.vue'
@@ -19,6 +21,7 @@ const props = defineProps({
     id: { type: String, required: true }
 })
 
+const router = useRouter()
 const albumStore = useAlbumStore()
 const authStore = useAuthStore()
 const { toastSuccess } = useToast()
@@ -42,8 +45,10 @@ watch(() => props.id, (id) => {
     if (authStore.isAuthenticated) albumStore.fetchPageDetails(id)
 }, { immediate: true })
 
-const handleReviewSuccess = () => {
+const handleReviewSuccess = (day) => {
     toastSuccess('Review publicada.')
+    // Veio do calendário: volta para ver o álbum no dia
+    if (day) return router.push(calendarRoute(day))
     albumStore.fetchPageReviews(props.id)
 }
 </script>
