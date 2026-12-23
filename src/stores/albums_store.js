@@ -133,6 +133,9 @@ export const useAlbumStore = defineStore('albums', () => {
     }
 
     // isCanonical nulo retira o voto. A resposta traz a situação do álbum já com os votos de todos
+    // Quem chama mostra o erro e controla a espera: o formulário não disputa o isLoading da busca
+    const createCustomAlbum = (payload) => albumService.createCustomAlbum(payload)
+
     async function submitCuration(spotifyId, isCanonical) {
         pageLoading.value.curation = true
         try {
@@ -154,7 +157,7 @@ export const useAlbumStore = defineStore('albums', () => {
     return { 
         searchResults, currentAlbum, isLoading, error, 
         pageAlbum, pageDetails, pageReviews, pageCommunity, pagePagination, pageLoading, pageError,
-        search, fetchAlbumDetails, submitCuration,
+        search, fetchAlbumDetails, createCustomAlbum, submitCuration,
         fetchPageDetails, fetchPageReviews, fetchMorePageReviews
     }
 })

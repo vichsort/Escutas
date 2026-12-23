@@ -106,8 +106,11 @@ const modeOptions = [
             <ArtistLinks :album="album" link-class="font-bold text-gray-900 dark:text-white" />
 
             <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
-            <span>{{ dateLabel }}</span>
-            <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
+            <!-- Álbum fora do Spotify não tem ano -->
+            <template v-if="dateLabel">
+                <span>{{ dateLabel }}</span>
+                <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
+            </template>
             <span>{{ album?.total_tracks || tracks.length }} músicas{{ formattedDuration ? ',' : '' }}</span>
             <span v-if="formattedDuration" class="text-gray-500 dark:text-gray-400 font-normal ml-0.5">{{ formattedDuration }}</span>
         </div>

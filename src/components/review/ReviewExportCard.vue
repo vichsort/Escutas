@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { Music2 } from 'lucide-vue-next'
+import { Disc, Music2 } from 'lucide-vue-next'
 import { formatScore } from '@/utils/review_scores'
 import { groupByDisc } from '@/utils/discs'
 import DiscHeading from '@/components/review/DiscHeading.vue'
@@ -28,10 +28,14 @@ const getScoreColor = (score) => {
             <div class="flex flex-col items-center gap-6 w-1/3 min-w-[220px] text-center shrink-0">
                 <div class="relative w-full aspect-square rounded-2xl overflow-hidden shadow-2xl bg-black">
                     <img
+                        v-if="review.cover_url"
                         :src="review.cover_url"
                         class="w-full h-full object-cover"
                         crossorigin="anonymous"
                     />
+                    <div v-else class="w-full h-full flex items-center justify-center">
+                        <Disc class="text-gray-600" :size="72" />
+                    </div>
                 </div>
 
                 <div class="w-full space-y-3">

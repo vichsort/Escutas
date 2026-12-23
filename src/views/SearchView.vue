@@ -1,7 +1,8 @@
 <script setup>
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth_store'
-import { Search, Disc } from 'lucide-vue-next'
+import { Search, Disc, Plus } from 'lucide-vue-next'
 import { useSearch } from '@/composables/useSearch'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import FilterTags from '@/components/ui/FilterTags.vue'
@@ -26,6 +27,12 @@ const searchFilters = [
     { id: 'artist', label: 'Artistas' },
     { id: 'user', label: 'Pessoas' }
 ]
+
+// O texto da busca já entra como nome do álbum
+const createAlbumRoute = computed(() => ({
+    name: 'create-album',
+    query: query.value.trim() ? { name: query.value.trim() } : {}
+}))
 
 const handleAlbumClick = (album) => {
     router.push({ name: 'album', params: { id: album.id } })
@@ -119,6 +126,17 @@ const handleUserClick = (user) => {
             <EmptyState v-else-if="!isSearching && query.length >= 2">
                 Nada encontrado para "<strong>{{ query }}</strong>" nos filtros selecionados. Tente outro termo. 🎸
             </EmptyState>
+
+            <!-- Com resultados também: o álbum procurado pode não estar entre eles -->
+            <div v-if="authStore.isAuthenticated && query.length >= 2 && !isSearching"
+                class="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-center">
+                <p class="text-sm text-gray-500 dark:text-gray-400">O álbum que você procura não está no Spotify?</p>
+                <RouterLink :to="createAlbumRoute"
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-colors bg-white text-gray-800 border border-gray-200 hover:bg-gray-50 dark:bg-surfaceDark dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-800">
+                    <Plus :size="16" />
+                    Criar álbum
+                </RouterLink>
+            </div>
 
         </section>
 

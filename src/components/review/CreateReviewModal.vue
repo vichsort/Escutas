@@ -1,6 +1,6 @@
 <script setup>
 import { watch, computed, nextTick } from 'vue'
-import { X, Loader2, Maximize2 } from 'lucide-vue-next'
+import { Disc, X, Loader2, Maximize2 } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import BaseModal from '@/components/ui/BaseModal.vue'
@@ -76,8 +76,12 @@ const handleSubmit = async () => {
             <div class="flex flex-col gap-4">
                 <div class="flex items-start justify-between">
                     <div class="flex items-center gap-4">
-                        <img :src="album?.cover_url" class="w-16 h-16 rounded shadow-lg object-cover"
-                            :alt="album?.name" />
+                        <img v-if="album?.cover_url" :src="album.cover_url"
+                            class="w-16 h-16 rounded shadow-lg object-cover" :alt="album?.name" />
+                        <div v-else
+                            class="w-16 h-16 flex-shrink-0 rounded flex items-center justify-center bg-gray-200 dark:bg-gray-800">
+                            <Disc class="text-gray-400 dark:text-gray-600" :size="28" />
+                        </div>
                         <div>
                             <h2 class="text-xl font-bold leading-tight truncate text-gray-900 dark:text-white">{{
                                 album?.name }}</h2>

@@ -17,6 +17,12 @@ class AlbumService {
         return response.data // Com o meta: paginação, resumo do álbum e média da comunidade
     }
 
+    async createCustomAlbum(payload) {
+        // payload: { name, artist_name, cover_url, tracks: [{ name, track_number, duration_ms }] }
+        const response = await api.post('/albums/custom', payload)
+        return response.data.data // O id para o resto do app é o spotify_album_id ("custom:...")
+    }
+
     async curateAlbum(spotifyId, isCanonical) {
         const response = await api.post(`/albums/${spotifyId}/curate`, { is_canonical: isCanonical })
         return response.data.data
