@@ -54,7 +54,7 @@ defineExpose({ close })
             leave-active-class="transition ease-in duration-75" leave-from-class="transform opacity-100 scale-100"
             leave-to-class="transform opacity-0 scale-95">
             <div v-show="isOpen" :class="panelClass"
-                class="absolute z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-xl outline-none">
+                class="absolute z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-card bg-surface border border-line shadow-overlay outline-none">
                 <slot :close="close"></slot>
             </div>
         </transition>

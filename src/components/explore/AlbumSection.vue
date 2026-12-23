@@ -26,14 +26,14 @@ const openAlbum = (album) => router.push({ name: 'album', params: { id: album.id
                     <div v-if="album.average_score != null" class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <TierBadge :average="album.average_score" class="flex-shrink-0"
                             :title="`Classe ${getTier(album.average_score)} para a comunidade`" />
-                        <span class="font-black tabular-nums text-gray-900 dark:text-white">
+                        <span class="font-black tabular-nums text-ink">
                             {{ album.average_score.toFixed(1) }}
                         </span>
-                        <span v-if="countLabel" class="text-xs text-gray-500 dark:text-gray-400">
+                        <span v-if="countLabel" class="text-xs text-ink-muted">
                             {{ countLabel(album.review_count) }}
                         </span>
                     </div>
-                    <p v-if="album.reason" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ album.reason }}</p>
+                    <p v-if="album.reason" class="mt-1 text-xs text-ink-muted">{{ album.reason }}</p>
                 </template>
             </AlbumCard>
         </div>

@@ -30,17 +30,17 @@ const formattedDate = computed(() => formatDate(getPostDate(props.post)))
 <template>
     <div
         @click="handleClick"
-        class="group relative cursor-pointer transition-all duration-300 bg-surfaceLight dark:bg-surfaceDark hover:bg-gray-50 dark:hover:bg-gray-800"
+        class="group relative cursor-pointer transition-all duration-300 bg-surface hover:bg-surface-hover"
         :class="[
             viewMode === 'grid'
-                ? 'flex flex-col p-4 rounded-xl border border-transparent hover:border-white/10 shadow-sm hover:shadow-md'
-                : 'flex flex-row items-center p-3 rounded-lg border border-transparent hover:border-white/10 gap-4'
+                ? 'flex flex-col p-4 rounded-card border border-transparent hover:border-line shadow-card hover:shadow-raised'
+                : 'flex flex-row items-center p-3 rounded-control border border-transparent hover:border-line gap-4'
         ]"
     >
         <!-- Capa -->
         <div
-            class="relative overflow-hidden bg-gray-200 dark:bg-gray-700 flex-shrink-0"
-            :class="viewMode === 'grid' ? 'w-full aspect-square rounded-lg mb-3' : 'w-14 h-14 rounded-md'"
+            class="relative overflow-hidden bg-fill flex-shrink-0"
+            :class="viewMode === 'grid' ? 'w-full aspect-square rounded-control mb-3' : 'w-14 h-14 rounded-control'"
         >
             <img
                 v-if="post.cover_image_url"
@@ -49,13 +49,13 @@ const formattedDate = computed(() => formatDate(getPostDate(props.post)))
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div v-else class="w-full h-full flex items-center justify-center">
-                <BookOpen class="text-gray-400 dark:text-gray-600" :size="32" />
+                <BookOpen class="text-ink-faint" :size="32" />
             </div>
 
             <!-- Draft badge (grid) -->
             <div
                 v-if="isDraft && viewMode === 'grid'"
-                class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+                class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-bold bg-warning-soft text-warning"
             >
                 Rascunho
             </div>
@@ -64,22 +64,22 @@ const formattedDate = computed(() => formatDate(getPostDate(props.post)))
         <!-- Info -->
         <div class="flex flex-col min-w-0" :class="{ 'flex-1 justify-center': viewMode === 'list' }">
             <h3
-                class="font-bold text-gray-900 dark:text-white line-clamp-2 break-words"
+                class="font-bold text-ink line-clamp-2 break-words"
                 :class="viewMode === 'grid' ? 'text-base mb-0.5' : 'text-sm mb-0.5'"
             >
                 {{ post.title }}
             </h3>
 
-            <p v-if="post.excerpt" class="text-sm text-gray-500 dark:text-gray-400 break-words"
+            <p v-if="post.excerpt" class="text-sm text-ink-muted break-words"
                 :class="viewMode === 'grid' ? 'line-clamp-3 mt-1' : 'line-clamp-1'">
                 {{ post.excerpt }}
             </p>
 
-            <span v-if="showAuthor" class="text-xs text-gray-500 dark:text-gray-400 truncate mt-1.5">
-                por <AuthorLink :author="post.author" class="font-bold text-gray-900 dark:text-white" />
+            <span v-if="showAuthor" class="text-xs text-ink-muted truncate mt-1.5">
+                por <AuthorLink :author="post.author" class="font-bold text-ink" />
             </span>
 
-            <span class="text-xs text-gray-400 dark:text-gray-500" :class="showAuthor ? 'mt-0.5' : 'mt-1.5'">
+            <span class="text-xs text-ink-subtle" :class="showAuthor ? 'mt-0.5' : 'mt-1.5'">
                 {{ formattedDate }}
             </span>
         </div>
@@ -88,7 +88,7 @@ const formattedDate = computed(() => formatDate(getPostDate(props.post)))
         <div v-if="viewMode === 'list'" class="ml-auto flex items-center gap-3 pr-2 flex-shrink-0">
             <span
                 v-if="isDraft"
-                class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+                class="px-2 py-0.5 rounded-full text-xs font-bold bg-warning-soft text-warning"
             >
                 Rascunho
             </span>

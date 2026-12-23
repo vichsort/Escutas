@@ -24,22 +24,22 @@ const handleClick = () => {
 </script>
 
 <template>
-    <div class="flex flex-col rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-surfaceDark select-none"
+    <div class="flex flex-col rounded-card overflow-hidden border border-line bg-surface select-none"
         :class="current ? 'cursor-pointer' : 'opacity-40'" @click="handleClick">
         <!-- Dia -->
         <div class="px-2 pt-1.5 pb-1 flex items-center justify-between">
-            <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">{{ day }}</span>
-            <span v-if="hasMultiple" class="text-[10px] text-gray-400 dark:text-gray-600">
+            <span class="text-xs font-semibold text-ink-muted">{{ day }}</span>
+            <span v-if="hasMultiple" class="text-micro text-ink-faint">
                 {{ currentIndex + 1 }}/{{ sorted.length }}
             </span>
         </div>
 
         <!-- Capa -->
-        <div class="aspect-square w-full bg-gray-100 dark:bg-gray-800">
+        <div class="aspect-square w-full bg-fill">
             <img v-if="current?.cover_url" :src="current.cover_url" :alt="current.album_name"
                 class="w-full h-full object-cover transition-opacity duration-200" />
             <div v-else class="w-full h-full flex items-center justify-center">
-                <Disc :size="20" class="text-gray-300 dark:text-gray-700" />
+                <Disc :size="20" class="text-ink-faint" />
             </div>
         </div>
     </div>

@@ -10,6 +10,8 @@ import CommentItem from '@/components/interactions/CommentItem.vue'
 import LoginModal from '@/components/auth/LoginModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
+import BaseCard from '@/components/ui/BaseCard.vue'
 
 const props = defineProps({
     targetType: { type: String, required: true, validator: (value) => ['REVIEW', 'POST'].includes(value) },
@@ -74,14 +76,13 @@ const handleDelete = async () => {
 </script>
 
 <template>
-    <section class="space-y-6 pt-6 border-t border-gray-200 dark:border-gray-800/50">
+    <section class="space-y-6 pt-6 border-t border-line">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <h3
-                class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+            <SectionTitle as="h3" class="flex flex-wrap items-center gap-2">
                 <MessageCircle :size="16" />
                 Comentários
                 <span v-if="comments.loaded" class="font-normal tracking-normal">({{ comments.total }})</span>
-            </h3>
+            </SectionTitle>
 
             <VoteButtons :votes="interactionStore.votes" :can-vote="authStore.isAuthenticated"
                 :is-voting="isLoading.vote" :error="error.votes" @vote="handleVote"
@@ -90,15 +91,15 @@ const handleDelete = async () => {
 
         <CommentForm v-if="authStore.isAuthenticated" :key="`${targetType}:${targetId}`" :target-type="targetType"
             :target-id="targetId" />
-        <div v-else
-            class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-surfaceDark border border-gray-200 dark:border-gray-800">
-            <p class="text-sm text-gray-600 dark:text-gray-300">Entre para comentar e votar.</p>
-            <BaseButton class="!px-5 !py-2 text-sm" @click="isLoginModalOpen = true">Entrar</BaseButton>
-        </div>
+        <BaseCard v-else
+            class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-ink-soft">Entre para comentar e votar.</p>
+            <BaseButton size="sm" @click="isLoginModalOpen = true">Entrar</BaseButton>
+        </BaseCard>
 
         <div v-if="error.comments" class="flex flex-wrap items-center gap-3" role="alert">
-            <p class="text-sm text-red-600 dark:text-red-400">{{ error.comments }}</p>
-            <BaseButton variant="secondary" class="!px-4 !py-1.5 text-sm" @click="interactionStore.fetchComments">
+            <p class="text-sm text-danger">{{ error.comments }}</p>
+            <BaseButton variant="secondary" size="sm" @click="interactionStore.fetchComments">
                 Tentar de novo
             </BaseButton>
         </div>
@@ -110,16 +111,16 @@ const handleDelete = async () => {
                 @vote="handleCommentVote(comment, $event)"
                 @delete="commentToDelete = comment" />
         </ul>
-        <p v-else-if="isLoading.comments || isLoading.more" class="text-sm text-gray-500 dark:text-gray-400 italic">
+        <p v-else-if="isLoading.comments || isLoading.more" class="text-sm text-ink-muted italic">
             Carregando...
         </p>
         <p v-else-if="comments.loaded && !comments.next_cursor"
-            class="text-sm text-gray-500 dark:text-gray-400 italic">
+            class="text-sm text-ink-muted italic">
             Ninguém comentou ainda.
         </p>
 
         <div v-if="comments.next_cursor" class="flex flex-col items-center gap-3">
-            <p v-if="error.more" class="text-sm text-red-600 dark:text-red-400" role="alert">{{ error.more }}</p>
+            <p v-if="error.more" class="text-sm text-danger" role="alert">{{ error.more }}</p>
             <BaseButton variant="secondary" :disabled="isLoading.more" @click="interactionStore.fetchMoreComments">
                 {{ isLoading.more ? 'Carregando...' : error.more ? 'Tentar de novo' : 'Carregar Mais' }}
             </BaseButton>

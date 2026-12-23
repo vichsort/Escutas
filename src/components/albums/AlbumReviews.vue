@@ -4,6 +4,7 @@ import { Library } from 'lucide-vue-next'
 import { useAlbumStore } from '@/stores/albums_store'
 import ReviewListItem from '@/components/review/ReviewListItem.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
 
 const albumStore = useAlbumStore()
 
@@ -17,22 +18,22 @@ const error = computed(() => albumStore.pageError.reviews)
 <template>
     <section class="space-y-4">
         <div class="flex items-center gap-2">
-            <Library :size="16" class="text-gray-400" />
-            <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+            <Library :size="16" class="text-ink-subtle" />
+            <SectionTitle>
                 Reviews
-            </h2>
-            <span v-if="pagination.page" class="text-xs text-gray-500 dark:text-gray-400">({{ pagination.total }})</span>
+            </SectionTitle>
+            <span v-if="pagination.page" class="text-xs text-ink-muted">({{ pagination.total }})</span>
         </div>
 
         <div v-if="reviews.length" class="space-y-2">
             <ReviewListItem v-for="review in reviews" :key="review.id" :review="review" view-mode="list" show-author />
         </div>
 
-        <p v-else-if="!error" class="text-sm text-gray-500 dark:text-gray-400 italic">
+        <p v-else-if="!error" class="text-sm text-ink-muted italic">
             {{ isLoading ? 'Carregando...' : 'Ninguém publicou uma review deste álbum ainda.' }}
         </p>
 
-        <p v-if="error" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+        <p v-if="error" class="text-sm text-danger">{{ error }}</p>
 
         <div v-if="pagination.has_next" class="flex justify-center">
             <BaseButton variant="secondary" @click="albumStore.fetchMorePageReviews" :disabled="isLoadingMore">

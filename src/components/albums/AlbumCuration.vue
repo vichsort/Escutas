@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Trophy } from 'lucide-vue-next'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useToast } from '@/composables/useToast'
+import BaseCard from '@/components/ui/BaseCard.vue'
 
 const props = defineProps({
     // Com `curation`: a situação do álbum na platina, os votos e o do próprio usuário
@@ -45,16 +46,16 @@ const vote = async (value) => {
 </script>
 
 <template>
-    <section class="p-4 rounded-xl bg-surfaceLight dark:bg-surfaceDark/50 border border-gray-200 dark:border-gray-800 space-y-3"
+    <BaseCard as="section" class="space-y-3"
         aria-labelledby="curation-title" :aria-busy="isSaving">
-        <h2 id="curation-title" class="flex items-start gap-2 text-sm font-bold text-gray-900 dark:text-white">
+        <h2 id="curation-title" class="flex items-start gap-2 text-sm font-bold text-ink">
             <Trophy :size="16" class="mt-0.5 flex-shrink-0 text-primary" />
             <span class="min-w-0 break-words">Este disco conta para a platina de {{ artistName }}?</span>
         </h2>
 
-        <div aria-live="polite" class="text-sm text-gray-600 dark:text-gray-300">
+        <div aria-live="polite" class="text-sm text-ink-soft">
             <p class="font-medium">{{ status }}</p>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ totals }}</p>
+            <p class="text-xs text-ink-muted mt-0.5">{{ totals }}</p>
         </div>
 
         <div class="flex gap-2" role="group" aria-label="Seu voto">
@@ -62,8 +63,8 @@ const vote = async (value) => {
                 :aria-pressed="curation.my_vote === option.value" :aria-disabled="isSaving"
                 class="flex-1 px-3 py-2 rounded-full border text-sm font-medium transition-colors" :class="[
                     curation.my_vote === option.value
-                        ? 'bg-primary border-primary text-white'
-                        : 'border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5',
+                        ? 'bg-primary border-primary text-on-primary'
+                        : 'border-line-strong text-ink-soft hover:bg-hover',
                     { 'opacity-60': isSaving }
                 ]">
                 {{ option.label }}
@@ -71,14 +72,14 @@ const vote = async (value) => {
         </div>
 
         <button v-if="curation.my_vote !== null" type="button" @click="vote(null)" :aria-disabled="isSaving"
-            class="text-xs font-medium text-gray-500 dark:text-gray-400 underline hover:text-gray-900 dark:hover:text-white">
+            class="text-xs font-medium text-ink-muted underline hover:text-ink">
             Retirar meu voto
         </button>
 
-        <p class="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+        <p class="text-xs leading-relaxed text-ink-muted">
             Ganha a platina quem avalia todos os discos que contam. <strong class="font-bold">O voto vale para
             todo mundo:</strong> o lado com mais votos decide, mesmo por um só, e medalhas podem aparecer ou sumir na
             hora. No empate, vale a classificação automática.
         </p>
-    </section>
+    </BaseCard>
 </template>

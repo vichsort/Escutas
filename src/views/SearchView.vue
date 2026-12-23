@@ -11,6 +11,9 @@ import ArtistCard from '@/components/artists/ArtistCard.vue'
 import UserCard from '@/components/users/UserCard.vue'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -48,15 +51,14 @@ const handleUserClick = (user) => {
 </script>
 
 <template>
-    <div class="p-8 pb-24 max-w-7xl mx-auto space-y-8">
+    <BasePage class="space-y-8">
 
         <header class="flex flex-col gap-6">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-                    <Search class="text-primary" />
+                <PageTitle :icon="Search">
                     Buscar
-                </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-2">
+                </PageTitle>
+                <p class="text-ink-muted mt-2">
                     Encontre o álbum perfeito para sua próxima review, descubra novos artistas ou veja o perfil de outras pessoas.
                 </p>
             </div>
@@ -82,14 +84,14 @@ const handleUserClick = (user) => {
             
             <EmptyState v-if="!authStore.isAuthenticated">
                 <template #icon>
-                    <Disc :size="64" class="text-gray-300 dark:text-gray-700" />
+                    <Disc :size="64" class="text-ink-faint" />
                 </template>
                 Entre com o Spotify para buscar álbuns, artistas e pessoas.
             </EmptyState>
 
             <EmptyState v-else-if="!query || query.length < 2">
                 <template #icon>
-                    <Disc :size="64" class="text-gray-300 dark:text-gray-700" />
+                    <Disc :size="64" class="text-ink-faint" />
                 </template>
                 Comece a digitar para pesquisar...
             </EmptyState>
@@ -130,15 +132,14 @@ const handleUserClick = (user) => {
             <!-- Com resultados também: o álbum procurado pode não estar entre eles -->
             <div v-if="authStore.isAuthenticated && query.length >= 2 && !isSearching"
                 class="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-center">
-                <p class="text-sm text-gray-500 dark:text-gray-400">O álbum que você procura não está no Spotify?</p>
-                <RouterLink :to="createAlbumRoute"
-                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-colors bg-white text-gray-800 border border-gray-200 hover:bg-gray-50 dark:bg-surfaceDark dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-800">
+                <p class="text-sm text-ink-muted">O álbum que você procura não está no Spotify?</p>
+                <BaseButton variant="secondary" size="sm" :to="createAlbumRoute">
                     <Plus :size="16" />
                     Criar álbum
-                </RouterLink>
+                </BaseButton>
             </div>
 
         </section>
 
-    </div>
+    </BasePage>
 </template>

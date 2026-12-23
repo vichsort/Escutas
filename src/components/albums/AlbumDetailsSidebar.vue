@@ -5,6 +5,7 @@ import { Disc } from 'lucide-vue-next'
 import { useAlbumStore } from '@/stores/albums_store'
 import ArtistLinks from '@/components/artists/ArtistLinks.vue'
 import AlbumCommunityScore from '@/components/albums/AlbumCommunityScore.vue'
+import BaseCard from '@/components/ui/BaseCard.vue'
 
 const props = defineProps({
     album: {
@@ -24,32 +25,32 @@ watch(() => props.album.id, (id) => albumStore.fetchPageReviews(id), { immediate
 
         <div class="relative group">
             <img v-if="album?.cover_url" :src="album.cover_url" :alt="album?.name"
-                class="w-full aspect-square object-cover rounded-xl shadow-2xl transition-transform duration-500 group-hover:scale-[1.02]" />
-            <div v-else class="w-full aspect-square rounded-xl flex items-center justify-center bg-gray-200 dark:bg-gray-800">
-                <Disc class="text-gray-400 dark:text-gray-600" :size="72" />
+                class="w-full aspect-square object-cover rounded-card shadow-overlay transition-transform duration-500 group-hover:scale-105" />
+            <div v-else class="w-full aspect-square rounded-card flex items-center justify-center bg-fill">
+                <Disc class="text-ink-faint" :size="72" />
             </div>
         </div>
 
         <div class="space-y-1">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white leading-tight">
+            <h2 class="text-2xl font-bold text-ink leading-tight">
                 {{ album?.name }}
             </h2>
-            <p class="text-base font-medium text-gray-500 dark:text-gray-400">
+            <p class="text-base font-medium text-ink-muted">
                 <ArtistLinks :album="album"
-                    link-class="hover:text-gray-900 dark:hover:text-white transition-colors" />
+                    link-class="hover:text-ink transition-colors" />
             </p>
         </div>
 
-        <div class="p-4 rounded-xl bg-surfaceLight dark:bg-surfaceDark/50 border border-gray-200 dark:border-gray-800 space-y-3">
+        <BaseCard class="space-y-3">
             <AlbumCommunityScore v-if="community" :community="community" />
-            <p v-else-if="albumStore.pageLoading.reviews" class="text-sm text-gray-500 dark:text-gray-400">
+            <p v-else-if="albumStore.pageLoading.reviews" class="text-sm text-ink-muted">
                 Carregando...
             </p>
             <RouterLink :to="{ name: 'album', params: { id: album.id } }"
                 class="block text-sm font-bold text-primary hover:underline">
                 Ver página do álbum
             </RouterLink>
-        </div>
+        </BaseCard>
 
     </aside>
 </template>

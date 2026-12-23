@@ -45,8 +45,8 @@ const toggleTag = (tagId) => {
         <button v-for="tag in tags" :key="tag.id" @click="toggleTag(tag.id)"
             class="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border border-transparent"
             :class="modelValue.includes(tag.id)
-                ? 'bg-primary text-black hover:opacity-80 shadow-md'
-                : 'bg-gray-200 hover:bg-gray-300 text-gray-700 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white'">
+                ? 'bg-primary text-on-primary hover:opacity-80 shadow-raised'
+                : 'bg-chip hover:bg-fill-strong text-ink'">
             {{ tag.label }}
         </button>
     </div>

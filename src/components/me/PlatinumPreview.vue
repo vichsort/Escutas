@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Trophy } from 'lucide-vue-next'
 import PlatinumArtistCard from '@/components/me/PlatinumArtistCard.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
 
 const props = defineProps({
     platinums: { type: Array, default: () => [] },
@@ -15,14 +16,14 @@ const preview = computed(() => props.platinums.slice(0, 3))
 </script>
 
 <template>
-    <section class="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-800/50">
+    <section class="space-y-4 pt-4 border-t border-line">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <Trophy :size="16" class="text-primary" />
-                <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                <SectionTitle as="h3">
                     Platinas
-                </h3>
-                <span class="text-xs text-gray-400">({{ platinums.length }})</span>
+                </SectionTitle>
+                <span class="text-xs text-ink-subtle">({{ platinums.length }})</span>
             </div>
             <button v-if="platinums.length > 3"
                 @click="router.push(userId ? { name: 'user-platinums', params: { id: userId } } : { name: 'me-platinums' })"
@@ -36,7 +37,7 @@ const preview = computed(() => props.platinums.slice(0, 3))
                 @click="router.push({ name: 'artist', params: { id: artist.spotify_artist_id } })" />
         </div>
 
-        <p v-else class="text-sm text-gray-400 italic">
+        <p v-else class="text-sm text-ink-subtle italic">
             Nenhuma platina ainda.
         </p>
     </section>

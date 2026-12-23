@@ -54,7 +54,7 @@ const clearFilters = (closeDropdown) => {
         <BaseInput :model-value="filters.search" @update:model-value="updateFilter('search', $event)"
             placeholder="Buscar álbum ou artista..." aria-label="Buscar álbum ou artista" class="w-full md:flex-1 min-w-0">
             <template #prefix>
-                <Search :size="18" class="text-gray-400" />
+                <Search :size="18" class="text-ink-subtle" />
             </template>
         </BaseInput>
 
@@ -63,15 +63,15 @@ const clearFilters = (closeDropdown) => {
                 panel-class="left-0 origin-top-left md:left-auto md:right-0 md:origin-top-right w-64 md:w-80">
                 <template #trigger="{ isOpen }">
                     <button type="button" :aria-expanded="isOpen"
-                        class="w-full md:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 border"
+                        class="w-full md:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-card font-medium transition-all duration-200 border"
                         :class="isOpen || activeFilterCount > 0
-                            ? 'bg-primary/10 border-primary text-green-700 dark:text-primary'
-                            : 'bg-white dark:bg-surfaceDark border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700'">
+                            ? 'bg-primary/10 border-primary text-primary-ink'
+                            : 'bg-surface border-line text-ink-soft hover:border-line-strong'">
                         <SlidersHorizontal :size="18" />
                         Filtros
 
                         <span v-if="activeFilterCount > 0"
-                            class="flex items-center justify-center w-5 h-5 ml-1 text-xs font-bold text-black bg-primary rounded-full">
+                            class="flex items-center justify-center w-5 h-5 ml-1 text-xs font-bold text-on-primary bg-primary rounded-full">
                             {{ activeFilterCount }}
                         </span>
                     </button>
@@ -82,50 +82,50 @@ const clearFilters = (closeDropdown) => {
 
                         <div v-if="showSort" class="space-y-2">
                             <label for="library-sort"
-                                class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Ordenação</label>
+                                class="block text-xs font-bold text-ink-muted uppercase tracking-wider">Ordenação</label>
                             <div class="relative">
                                 <select id="library-sort" v-model="currentSort"
-                                    class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-lg pl-3 pr-9 py-2 text-sm focus:ring-2 focus:ring-primary outline-none appearance-none cursor-pointer">
+                                    class="w-full bg-field border border-line text-ink rounded-control pl-3 pr-9 py-2 text-sm focus:ring-2 focus:ring-primary outline-none appearance-none cursor-pointer">
                                     <option v-for="opt in SORT_OPTIONS" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
                                     </option>
                                 </select>
                                 <ChevronDown :size="16"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none" />
                             </div>
                         </div>
 
                         <div class="space-y-2" role="group" aria-label="Tier">
-                            <span class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tier</span>
+                            <span class="block text-xs font-bold text-ink-muted uppercase tracking-wider">Tier</span>
                             <div class="grid grid-cols-2 gap-2">
                                 <button v-for="tier in TIER_OPTIONS" :key="tier.value" type="button"
                                     :aria-pressed="filters.tier === tier.value"
                                     @click="updateFilter('tier', filters.tier === tier.value ? null : tier.value)"
-                                    class="flex items-center gap-2 p-1.5 text-xs font-medium rounded-lg border transition-colors text-left"
+                                    class="flex items-center gap-2 p-1.5 text-xs font-medium rounded-control border transition-colors text-left"
                                     :class="filters.tier === tier.value
-                                        ? 'bg-primary/10 border-primary text-gray-900 dark:text-white'
-                                        : 'bg-transparent border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600'">
-                                    <TierBadge :letter="tier.value" class="!w-6 !h-6 !rounded-md !text-sm flex-shrink-0" />
+                                        ? 'bg-primary/10 border-primary text-ink'
+                                        : 'bg-transparent border-line text-ink-soft hover:border-line-strong'">
+                                    <TierBadge :letter="tier.value" size="sm" class="flex-shrink-0" />
                                     {{ tier.label }}
                                 </button>
                             </div>
                         </div>
 
                         <label
-                            class="flex items-center gap-3 cursor-pointer group pt-4 border-t border-gray-100 dark:border-gray-800">
+                            class="flex items-center gap-3 cursor-pointer group pt-4 border-t border-line">
                             <input type="checkbox" class="peer sr-only" :checked="!!filters.is_private"
                                 @change="updateFilter('is_private', $event.target.checked ? true : null)" />
                             <span
-                                class="flex items-center justify-center w-5 h-5 flex-shrink-0 rounded border group-hover:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary transition-colors"
-                                :class="filters.is_private ? 'bg-primary border-primary' : 'border-gray-300 dark:border-gray-600'">
-                                <Check v-if="filters.is_private" :size="14" class="text-black" />
+                                class="flex items-center justify-center w-5 h-5 flex-shrink-0 rounded-tag border group-hover:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary transition-colors"
+                                :class="filters.is_private ? 'bg-primary border-primary' : 'border-line-strong'">
+                                <Check v-if="filters.is_private" :size="14" class="text-on-primary" />
                             </span>
-                            <span class="text-sm text-gray-700 dark:text-gray-300 font-medium">Apenas privadas</span>
+                            <span class="text-sm text-ink-soft font-medium">Apenas privadas</span>
                         </label>
 
-                        <div v-if="activeFilterCount > 0 || isSorted" class="pt-4 border-t border-gray-100 dark:border-gray-800">
+                        <div v-if="activeFilterCount > 0 || isSorted" class="pt-4 border-t border-line">
                             <button type="button" @click="clearFilters(close)"
-                                class="w-full flex items-center justify-center gap-2 text-sm text-red-600 dark:text-red-400 hover:underline font-medium">
+                                class="w-full flex items-center justify-center gap-2 text-sm text-danger hover:underline font-medium">
                                 <X :size="16" />
                                 Limpar filtros
                             </button>

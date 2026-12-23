@@ -31,7 +31,7 @@ const WEEK_DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
         <!-- Cabeçalho dos dias da semana -->
         <div class="grid grid-cols-7 gap-1">
             <div v-for="label in WEEK_DAYS" :key="label"
-                class="text-center text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-600 py-1">
+                class="text-center text-micro font-bold uppercase tracking-widest text-ink-faint py-1">
                 {{ label }}
             </div>
         </div>

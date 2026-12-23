@@ -3,14 +3,193 @@
 @tailwind utilities;
 
 @layer base {
+  /*
+   * Todas as cores e medidas do sistema. Mude aqui e o visual muda em todas as telas.
+   * As classes (bg-surface, text-ink-muted, rounded-card...) são ligadas no tailwind.config.js,
+   * e o npm run build recusa cor ou medida escrita à mão (scripts/check-styles.js).
+   *
+   * Use só rgb: o html2canvas, que gera as imagens exportadas, não entende color-mix, oklch nem lab.
+   */
+  :root {
+    /* Diz ao navegador o tema, para o que ele mesmo desenha: barra de rolagem, seletor, campo numérico */
+    color-scheme: light;
+
+    /* Fundos */
+    --color-canvas: 243 244 246;         /* página */
+    --color-sidebar: 255 255 255;
+    --color-surface: 255 255 255;        /* cartão, menu, modal */
+    --color-surface-hover: 249 250 251;
+    --color-field: 249 250 251;          /* campo de texto */
+    --color-well: 229 231 235;           /* trilho de alternador */
+    --color-fill: 229 231 235;           /* lugar da capa, carregando, barra */
+    --color-fill-strong: 209 213 219;
+
+    /* Textos e ícones, do mais forte ao mais apagado */
+    --color-ink: 17 24 39;
+    --color-ink-soft: 75 85 99;
+    --color-ink-muted: 107 114 128;
+    --color-ink-subtle: 156 163 175;
+    --color-ink-faint: 156 163 175;
+
+    /* Bordas */
+    --color-line: 229 231 235;
+    --color-line-strong: 209 213 219;
+    --color-scrollbar: 209 213 219;
+
+    /* Destaque e estados. O sufixo ink é a cor em texto; on é o texto por cima da cor */
+    --color-primary: 29 185 84;
+    --color-primary-ink: 21 128 61;
+    --color-on-primary: 0 0 0;
+    --color-danger: 220 38 38;
+    --color-danger-fill: 239 68 68;
+    --color-danger-fill-hover: 220 38 38;
+    --color-on-danger: 255 255 255;
+    --color-success: 21 128 61;
+    --color-warning: 180 83 9;
+    --color-info: 29 78 216;
+    --color-accent: 126 34 206;
+    --color-streak: 249 115 22;
+
+    /* Translúcidas: a opacidade já vem junto, porque muda com o tema */
+    --color-soft: rgb(249 250 251);      /* bloco discreto */
+    --color-hover: rgb(229 231 235);
+    --color-chip: rgb(229 231 235);
+    --color-active: rgb(255 255 255);    /* opção escolhida */
+    --color-backdrop: rgb(0 0 0 / 0.6);  /* atrás do modal */
+    --color-primary-soft: rgb(29 185 84 / 0.1);
+    --color-danger-soft: rgb(254 242 242);
+    --color-danger-line: rgb(254 202 202);
+    --color-success-soft: rgb(220 252 231);
+    --color-success-line: rgb(187 247 208);
+    --color-warning-soft: rgb(254 243 199);
+    --color-info-soft: rgb(219 234 254);
+    --color-accent-soft: rgb(243 232 255);
+
+    /* Por cima de capas: iguais nos dois temas */
+    --color-scrim: 0 0 0;
+    --color-on-scrim: 255 255 255;
+
+    /* Classes da tier list, iguais nos dois temas (constants/review_constants.js) */
+    --color-tier-s: 245 158 11;
+    --color-on-tier-s: 0 0 0;
+    --color-tier-a: 16 185 129;
+    --color-on-tier-a: 0 0 0;
+    --color-tier-b: 59 130 246;
+    --color-on-tier-b: 255 255 255;
+    --color-tier-c: 234 179 8;
+    --color-on-tier-c: 0 0 0;
+    --color-tier-d: 249 115 22;
+    --color-on-tier-d: 255 255 255;
+    --color-tier-e: 239 68 68;
+    --color-on-tier-e: 255 255 255;
+    --color-tier-gap: 209 213 219;       /* linhas entre as classes */
+
+    /* Notas */
+    --color-score-top: 250 204 21;
+    --color-score-high: 34 197 94;
+    --color-score-mid: 59 130 246;
+    --color-score-low: 249 115 22;
+    --color-score-bad: 239 68 68;
+
+    /* Cantos */
+    --radius-tag: 0.25rem;               /* capa pequena, etiqueta */
+    --radius-control: 0.5rem;            /* botão quadrado, item de lista */
+    --radius-card: 0.75rem;
+    --radius-field: 1rem;
+    --radius-export: 1.5rem;             /* imagem exportada da review */
+
+    /* Páginas (components/ui/BasePage.vue) */
+    --page-narrow: 42rem;
+    --page-medium: 72rem;
+    --page-wide: 1400px;
+    --page-narrow-x: 1rem;
+    --page-narrow-y: 2.5rem;
+    --page-x: 1.5rem;
+    --page-y: 1.5rem;
+    --card-padding: 1rem;
+
+    /* Textos fora da escala do Tailwind */
+    --text-micro: 0.625rem;
+    --text-section: 1.25rem;
+    --text-title: 1.875rem;
+    --text-hero: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --page-x: 2rem;
+      --page-y: 2rem;
+      --text-hero: 3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --page-x: 3rem;
+      --page-y: 3rem;
+    }
+  }
+
+  /* Só o que muda no tema escuro */
+  .dark {
+    color-scheme: dark;
+
+    --color-canvas: 18 18 18;
+    --color-sidebar: 0 0 0;
+    --color-surface: 30 30 30;
+    --color-surface-hover: 31 41 55;
+    --color-field: 31 41 55;
+    --color-well: 18 18 18;
+    --color-fill: 31 41 55;
+    --color-fill-strong: 55 65 81;
+
+    --color-ink: 255 255 255;
+    --color-ink-soft: 209 213 219;
+    --color-ink-muted: 156 163 175;
+    --color-ink-faint: 75 85 99;
+
+    --color-line: 31 41 55;
+    --color-line-strong: 55 65 81;
+    --color-scrollbar: 75 75 75;
+
+    --color-primary-ink: 29 185 84;
+    --color-danger: 248 113 113;
+    --color-success: 134 239 172;
+    --color-warning: 252 211 77;
+    --color-info: 147 197 253;
+    --color-accent: 216 180 254;
+
+    --color-soft: rgb(255 255 255 / 0.05);
+    --color-hover: rgb(255 255 255 / 0.1);
+    --color-chip: rgb(255 255 255 / 0.1);
+    --color-active: rgb(255 255 255 / 0.1);
+    --color-backdrop: rgb(0 0 0 / 0.9);
+    --color-primary-soft: rgb(29 185 84 / 0.2);
+    --color-danger-soft: rgb(127 29 29 / 0.2);
+    --color-danger-line: rgb(239 68 68 / 0.2);
+    --color-success-soft: rgb(20 83 45 / 0.3);
+    --color-success-line: rgb(34 197 94 / 0.2);
+    --color-warning-soft: rgb(120 53 15 / 0.5);
+    --color-info-soft: rgb(30 58 138 / 0.3);
+    --color-accent-soft: rgb(88 28 135 / 0.3);
+
+    --color-tier-gap: 0 0 0;
+  }
+
+  /* Todas as barras de rolagem */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--color-scrollbar)) transparent;
+  }
+
   body {
-    @apply bg-backgroundLight text-gray-900 dark:bg-backgroundDark dark:text-white transition-colors duration-300 font-sans antialiased;
+    @apply bg-canvas text-ink transition-colors duration-300 font-sans antialiased;
   }
 }
 
 /* Texto do blog, no editor e na leitura. O HTML vem pronto da API, então o Tailwind não vê estas classes */
 .prose a:not(.mention-chip) {
-  @apply text-green-700 underline [overflow-wrap:anywhere] dark:text-primary;
+  @apply text-primary-ink underline [overflow-wrap:anywhere];
 }
 
 /* O editor põe um parágrafo dentro de cada item: sem isto, a lista fica toda espaçada */
@@ -23,11 +202,11 @@
 }
 
 .prose :not(pre) > code {
-  @apply rounded bg-gray-200/70 px-1 py-0.5 dark:bg-white/10;
+  @apply rounded-tag bg-chip px-1 py-0.5;
 }
 
 .prose .mention-chip {
-  @apply rounded bg-primary/10 px-1 py-0.5 font-medium text-green-700 no-underline dark:bg-primary/20 dark:text-primary;
+  @apply rounded-tag bg-primary-soft px-1 py-0.5 font-medium text-primary-ink no-underline;
 }
 
 .prose a.mention-chip:hover {

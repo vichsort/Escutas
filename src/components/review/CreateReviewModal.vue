@@ -13,6 +13,8 @@ import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
 import { groupByDisc } from '@/utils/discs'
+import IconButton from '@/components/ui/IconButton.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const props = defineProps({
     isOpen: Boolean,
@@ -75,28 +77,26 @@ const handleSubmit = async () => {
                 <div class="flex items-start justify-between">
                     <div class="flex items-center gap-4">
                         <img v-if="album?.cover_url" :src="album.cover_url"
-                            class="w-16 h-16 rounded shadow-lg object-cover" :alt="album?.name" />
+                            class="w-16 h-16 rounded-tag shadow-raised object-cover" :alt="album?.name" />
                         <div v-else
-                            class="w-16 h-16 flex-shrink-0 rounded flex items-center justify-center bg-gray-200 dark:bg-gray-800">
-                            <Disc class="text-gray-400 dark:text-gray-600" :size="28" />
+                            class="w-16 h-16 flex-shrink-0 rounded-tag flex items-center justify-center bg-fill">
+                            <Disc class="text-ink-faint" :size="28" />
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold leading-tight truncate text-gray-900 dark:text-white">{{
+                            <h2 class="text-xl font-bold leading-tight truncate text-ink">{{
                                 album?.name }}</h2>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ album?.artist }}</p>
+                            <p class="text-sm text-ink-muted">{{ album?.artist }}</p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-1">
-                        <button @click="handleExpand" title="Expandir para tela cheia" 
-                                class="p-2 rounded-full transition-colors text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white">
+                        <IconButton @click="handleExpand" title="Expandir para tela cheia">
                             <Maximize2 :size="20" />
-                        </button>
+                        </IconButton>
                         
-                        <button @click="handleClose" title="Fechar" 
-                                class="p-2 rounded-full transition-colors text-gray-400 hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white">
+                        <IconButton @click="handleClose" title="Fechar">
                             <X :size="24" />
-                        </button>
+                        </IconButton>
                     </div>
                 </div>
 
@@ -118,17 +118,16 @@ const handleSubmit = async () => {
                             @toggle-ignore="toggleIgnoreTrack" />
                     </template>
 
-                    <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
+                    <div class="mt-8 pt-6 border-t border-line">
                         <textarea v-model="reviewText" rows="4" placeholder="O que você achou do álbum?"
-                            class="w-full p-4 rounded-xl outline-none resize-none transition-all border
-                                   bg-backgroundLight border-gray-200 text-gray-900 focus:border-primary focus:ring-1 focus:ring-primary placeholder-gray-400
-                                   dark:bg-backgroundDark dark:border-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-primary"></textarea>
+                            class="w-full p-4 rounded-card outline-none resize-none transition-all border
+                                   bg-canvas border-line text-ink focus:border-primary focus:ring-1 focus:ring-primary placeholder-ink-subtle"></textarea>
                         <ReviewPrivacyToggle v-model="isPrivate" class="mt-4" />
                     </div>
                 </div>
 
                 <div v-if="combinedError"
-                    class="p-3 rounded-lg text-sm border text-center bg-red-50 text-red-600 border-red-100 dark:bg-red-900/50 dark:text-red-200 dark:border-red-800">
+                    class="p-3 rounded-control text-sm border text-center bg-danger-soft text-danger border-danger-line">
                     {{ combinedError }}
                 </div>
             </div>
@@ -136,21 +135,19 @@ const handleSubmit = async () => {
 
         <template #footer>
             <div class="mr-auto flex items-center gap-2">
-                <span class="text-sm uppercase font-bold text-gray-400">Média:</span>
-                <span class="text-2xl font-black text-gray-900 dark:text-white">{{ currentAverage }}</span>
+                <span class="text-sm uppercase font-bold text-ink-subtle">Média:</span>
+                <span class="text-2xl font-black text-ink">{{ currentAverage }}</span>
                 <TierBadge v-if="!isLoadingTracks && hasValidScores" :average="currentAverage" />
             </div>
 
-            <button @click="handleClose"
-                class="px-6 py-3 rounded-full font-bold text-sm transition-all text-gray-500 hover:text-gray-900 hover:bg-gray-200 dark:text-gray-300 dark:hover:text-white dark:hover:bg-surfaceDark">
+            <BaseButton variant="ghost" size="md" @click="handleClose">
                 Cancelar
-            </button>
+            </BaseButton>
 
-            <button @click="handleSubmit" :disabled="isSubmitting || isLoadingTracks"
-                class="bg-primary text-black px-8 py-3 rounded-full font-bold text-sm hover:scale-105 hover:brightness-110 transition-all disabled:opacity-50 disabled:hover:scale-100 flex items-center shadow-lg shadow-primary/20">
-                <Loader2 v-if="isSubmitting" class="animate-spin mr-2" :size="18" />
+            <BaseButton size="md" @click="handleSubmit" :disabled="isSubmitting || isLoadingTracks">
+                <Loader2 v-if="isSubmitting" class="animate-spin" :size="18" />
                 {{ isSubmitting ? 'Publicando...' : 'Publicar Review' }}
-            </button>
+            </BaseButton>
         </template>
 
     </BaseModal>

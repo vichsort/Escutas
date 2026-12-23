@@ -129,8 +129,8 @@ defineExpose({ open, close, toggle, isOpen, id })
 <template>
     <Teleport to="body">
         <div v-if="isOpen" :id="id" ref="menuRef" role="menu" :aria-label="label" tabindex="-1" :style="position"
-            class="fixed z-50 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-xl p-1.5 shadow-xl outline-none
-                   bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white"
+            class="fixed z-50 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-card p-1.5 shadow-overlay outline-none
+                   bg-surface border border-line text-ink"
             @click="handleClick" @contextmenu.prevent>
             <slot />
         </div>

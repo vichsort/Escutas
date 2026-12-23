@@ -144,33 +144,33 @@ defineExpose({ editor })
 
 <template>
     <div
-        class="flex flex-col rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden bg-gray-50 dark:bg-gray-900 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+        class="flex flex-col rounded-card border border-line overflow-hidden bg-field focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
 
         <!-- Toolbar -->
         <div
-            class="flex items-center gap-1 px-3 py-2 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-surfaceDark">
+            class="flex items-center gap-1 px-3 py-2 border-b border-line bg-surface">
             <button @click="toggleBold"
-                :class="editor?.isActive('bold') ? 'bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white' : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
-                class="p-1.5 rounded-md transition-colors" title="Negrito" type="button">
+                :class="editor?.isActive('bold') ? 'bg-chip text-ink' : 'text-ink-subtle hover:text-ink-soft'"
+                class="p-1.5 rounded-control transition-colors" title="Negrito" type="button">
                 <Bold :size="16" />
             </button>
 
             <button @click="toggleItalic"
-                :class="editor?.isActive('italic') ? 'bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white' : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
-                class="p-1.5 rounded-md transition-colors" title="Itálico" type="button">
+                :class="editor?.isActive('italic') ? 'bg-chip text-ink' : 'text-ink-subtle hover:text-ink-soft'"
+                class="p-1.5 rounded-control transition-colors" title="Itálico" type="button">
                 <Italic :size="16" />
             </button>
 
-            <div class="w-px h-4 bg-gray-200 dark:bg-gray-700 mx-1" />
+            <div class="w-px h-4 bg-fill mx-1" />
 
             <button @click="openLinkForm" :aria-expanded="!!linkForm" aria-label="Link"
-                :class="editor?.isActive('link') ? 'bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white' : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
-                class="p-1.5 rounded-md transition-colors" :title="editor?.isActive('link') ? 'Editar ou remover link' : 'Link'" type="button">
+                :class="editor?.isActive('link') ? 'bg-chip text-ink' : 'text-ink-subtle hover:text-ink-soft'"
+                class="p-1.5 rounded-control transition-colors" :title="editor?.isActive('link') ? 'Editar ou remover link' : 'Link'" type="button">
                 <LinkIcon :size="16" />
             </button>
 
             <button @click="triggerMention"
-                class="flex items-center gap-1.5 p-1.5 rounded-md text-sm transition-colors text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-40"
+                class="flex items-center gap-1.5 p-1.5 rounded-control text-sm transition-colors text-ink-subtle hover:text-ink-soft disabled:opacity-40"
                 :disabled="editor?.isActive('codeBlock')"
                 title="Mencionar um artista, álbum, faixa ou review" type="button">
                 <AtSign :size="16" />
@@ -180,28 +180,27 @@ defineExpose({ editor })
 
         <!-- Endereço do link -->
         <div v-if="linkForm" ref="linkFormRef" @keydown.esc.stop.prevent="closeLinkForm"
-            class="space-y-2 px-3 py-3 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-surfaceDark">
+            class="space-y-2 px-3 py-3 border-b border-line bg-surface">
             <div class="flex flex-wrap items-center gap-2">
-                <BaseInput v-model="linkForm.url" class="flex-1 min-w-[12rem]" aria-label="Endereço do link"
+                <BaseInput v-model="linkForm.url" class="flex-1 min-w-48" aria-label="Endereço do link"
                     placeholder="site.com ou https://site.com/pagina" @keydown.enter.prevent="applyLink"
                     @update:model-value="linkForm.error = null" />
-                <BaseButton type="button" class="!px-4 !py-2 text-sm" @click="applyLink">Aplicar</BaseButton>
-                <BaseButton v-if="linkForm.isEditing" type="button" variant="ghost"
-                    class="!px-4 !py-2 text-sm !text-red-600 dark:!text-red-400" @click="removeLink">
+                <BaseButton type="button" size="sm" @click="applyLink">Aplicar</BaseButton>
+                <BaseButton v-if="linkForm.isEditing" type="button" variant="danger-ghost" size="sm" @click="removeLink">
                     Remover link
                 </BaseButton>
-                <BaseButton type="button" variant="ghost" class="!px-4 !py-2 text-sm" @click="closeLinkForm">
+                <BaseButton type="button" variant="ghost" size="sm" @click="closeLinkForm">
                     Cancelar
                 </BaseButton>
             </div>
-            <p v-if="linkForm.error" role="alert" class="px-2 text-sm text-red-600 dark:text-red-400">
+            <p v-if="linkForm.error" role="alert" class="px-2 text-sm text-danger">
                 {{ linkForm.error }}
             </p>
         </div>
 
         <!-- Área de escrita -->
         <EditorContent :editor="editor"
-            class="prose prose-sm sm:prose-base dark:prose-invert max-w-none break-words px-5 py-4 min-h-[240px] focus:outline-none" />
+            class="prose prose-sm sm:prose-base dark:prose-invert max-w-none break-words px-5 py-4 min-h-60 focus:outline-none" />
 
     </div>
 </template>
@@ -210,7 +209,7 @@ defineExpose({ editor })
 .tiptap p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
     float: left;
-    color: #9ca3af;
+    color: rgb(var(--color-ink-subtle));
     pointer-events: none;
     height: 0;
 }

@@ -4,6 +4,7 @@ import { BookOpen } from 'lucide-vue-next'
 import { useBlogStore } from '@/stores/blog_store'
 import BlogPostItem from '@/components/blog/BlogPostItem.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
 
 const props = defineProps({
     albumId: { type: String, required: true }
@@ -52,22 +53,22 @@ watch(() => props.albumId, () => {
 <template>
     <section class="space-y-4">
         <div class="flex items-center gap-2">
-            <BookOpen :size="16" class="text-gray-400" />
-            <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+            <BookOpen :size="16" class="text-ink-subtle" />
+            <SectionTitle>
                 Posts sobre este disco
-            </h2>
-            <span v-if="pagination.page" class="text-xs text-gray-500 dark:text-gray-400">({{ pagination.total }})</span>
+            </SectionTitle>
+            <span v-if="pagination.page" class="text-xs text-ink-muted">({{ pagination.total }})</span>
         </div>
 
         <div v-if="posts.length" class="space-y-2">
             <BlogPostItem v-for="post in posts" :key="post.id" :post="post" view-mode="list" show-author />
         </div>
 
-        <p v-else-if="!error" class="text-sm text-gray-500 dark:text-gray-400 italic">
+        <p v-else-if="!error" class="text-sm text-ink-muted italic">
             {{ isLoading ? 'Carregando...' : 'Ninguém escreveu sobre este disco ainda.' }}
         </p>
 
-        <p v-if="error" class="text-sm text-red-600 dark:text-red-400" role="alert">{{ error }}</p>
+        <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
 
         <div v-if="error || pagination.has_next" class="flex justify-center">
             <BaseButton variant="secondary" :disabled="isLoading" @click="loadMore">

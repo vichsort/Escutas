@@ -15,6 +15,9 @@ import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
+import PageLoader from '@/components/ui/PageLoader.vue'
 
 const route = useRoute()
 const exportCardRef = ref(null)
@@ -35,11 +38,9 @@ watch(() => route.params.id, fetchReviewData)
 </script>
 
 <template>
-    <div class="max-w-[1400px] mx-auto p-6 md:p-8 lg:p-12">
+    <BasePage>
 
-        <div v-if="(isLoading && !isSaving) || !review" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
-        </div>
+        <PageLoader v-if="(isLoading && !isSaving) || !review" />
 
         <div v-else class="space-y-10">
 
@@ -69,7 +70,7 @@ watch(() => route.params.id, fetchReviewData)
                 @toggle-privacy="handleTogglePrivacy"
             />
 
-            <div class="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-gray-400 px-2">
+            <div class="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-ink-subtle px-2">
                 <span class="w-8 text-center">#</span>
                 <span class="flex-1">Título</span>
                 <span class="w-32 md:w-40 text-right">Nota</span>
@@ -97,7 +98,7 @@ watch(() => route.params.id, fetchReviewData)
                     @cancel="handleCancelEdit" @submit="handleSaveEdit" />
 
                 <div v-if="editError"
-                    class="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm text-center border border-red-100 dark:border-red-800/50">
+                    class="p-4 rounded-card bg-danger-soft text-danger text-sm text-center border border-danger-line">
                     {{ editError }}
                 </div>
             </template>
@@ -113,12 +114,12 @@ watch(() => route.params.id, fetchReviewData)
             <InteractionSection v-if="!isEditing && review.id === route.params.id" target-type="REVIEW"
                 :target-id="review.id" class="max-w-3xl" />
 
-            <section v-if="!isEditing" class="pt-4 border-t border-gray-200 dark:border-gray-800/50">
+            <section v-if="!isEditing" class="pt-4 border-t border-line">
                 <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                    <SectionTitle as="h3">
                         Card de Exportação
-                    </h3>
-                    <BaseButton variant="secondary" @click="handleExport" :disabled="isExporting" class="text-sm px-4 py-2">
+                    </SectionTitle>
+                    <BaseButton variant="secondary" @click="handleExport" :disabled="isExporting" size="sm">
                         <Download :size="16" />
                         {{ isExporting ? 'Exportando...' : 'Baixar imagem' }}
                     </BaseButton>
@@ -130,7 +131,7 @@ watch(() => route.params.id, fetchReviewData)
             </section>
 
         </div>
-    </div>
+    </BasePage>
 
     <ConfirmModal
         :is-open="isDeleteModalOpen"

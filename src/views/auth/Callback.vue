@@ -35,6 +35,6 @@ onMounted(async () => {
 <template>
     <div class="flex flex-col items-center justify-center h-[calc(100vh-100px)] gap-4">
         <Loader2 class="animate-spin text-primary" :size="48" />
-        <h2 class="text-xl font-medium text-gray-600 dark:text-gray-300">Autenticando...</h2>
+        <h2 class="text-xl font-medium text-ink-soft">Autenticando...</h2>
     </div>
 </template>

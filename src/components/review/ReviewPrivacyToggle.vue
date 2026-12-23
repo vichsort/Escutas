@@ -11,8 +11,8 @@ defineEmits(['update:modelValue'])
 
 <template>
     <div class="flex items-center gap-3">
-        <Lock :size="16" class="text-gray-400" />
-        <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Review privada</span>
+        <Lock :size="16" class="text-ink-subtle" />
+        <span class="text-sm font-medium text-ink-muted">Review privada</span>
         <BaseToggle variant="switch" aria-label="Review privada" :model-value="modelValue"
             @update:model-value="$emit('update:modelValue', $event)" />
     </div>

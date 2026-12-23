@@ -14,7 +14,7 @@ const rows = computed(() => props.tier ? [props.tier] : TIERS)
 </script>
 
 <template>
-    <div class="flex flex-col gap-0.5 overflow-hidden rounded-xl border-2 border-gray-300 bg-gray-300 dark:border-black dark:bg-black">
+    <div class="flex flex-col gap-0.5 overflow-hidden rounded-card border-2 border-tier-gap bg-tier-gap">
         <TierlistRow v-for="row in rows" :key="row" :tier="row" :reviews="grouped[row]" :is-export="isExport" />
     </div>
 </template>

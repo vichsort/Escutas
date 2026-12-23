@@ -12,6 +12,7 @@ import ReviewPrivacyToggle from '@/components/review/ReviewPrivacyToggle.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
 import { groupByDisc } from '@/utils/discs'
+import BasePage from '@/components/ui/BasePage.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -53,11 +54,11 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-    <div class="max-w-[1400px] mx-auto p-6 md:p-8 lg:p-12">
+    <BasePage>
 
         <div v-if="fetchError" class="flex flex-col items-center justify-center py-20 text-center">
-            <h2 class="text-2xl font-bold text-red-500 mb-2">Ops! Algo deu errado</h2>
-            <p class="text-gray-500">{{ fetchError }}</p>
+            <h2 class="text-2xl font-bold text-danger mb-2">Ops! Algo deu errado</h2>
+            <p class="text-ink-muted">{{ fetchError }}</p>
             <p class="text-sm mt-4 text-primary">Redirecionando em instantes...</p>
         </div>
 
@@ -67,15 +68,15 @@ const handleSubmit = async () => {
 
                 <ReviewHeader v-if="fullAlbum" :album="fullAlbum" :tracks="tracks" :is-legacy-mode="isLegacyMode"
                     @update:is-legacy-mode="isLegacyMode = $event" />
-                <div v-else class="space-y-4 pb-8 border-b border-gray-200 dark:border-gray-800/50 animate-pulse">
-                    <div class="h-12 w-3/4 bg-gray-200 dark:bg-surfaceDark rounded"></div>
-                    <div class="h-4 w-1/2 bg-gray-200 dark:bg-surfaceDark rounded"></div>
+                <div v-else class="space-y-4 pb-8 border-b border-line animate-pulse">
+                    <div class="h-12 w-3/4 bg-fill rounded-tag"></div>
+                    <div class="h-4 w-1/2 bg-fill rounded-tag"></div>
                 </div>
 
                 <ReviewPrivacyToggle v-model="isPrivate" />
 
                 <div
-                    class="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-gray-400 px-2">
+                    class="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-ink-subtle px-2">
                     <span class="w-8 text-center">#</span>
                     <span class="flex-1">Título</span>
                     <span class="w-32 md:w-40 text-right">Avaliação</span>
@@ -100,19 +101,19 @@ const handleSubmit = async () => {
                     :is-ready="!isLoadingTracks" @cancel="router.back()" @submit="handleSubmit" />
 
                 <div v-if="submitError"
-                    class="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm text-center border border-red-100 dark:border-red-800/50">
+                    class="p-4 rounded-card bg-danger-soft text-danger text-sm text-center border border-danger-line">
                     {{ submitError }}
                 </div>
             </div>
 
             <AlbumDetailsSidebar v-if="fullAlbum" :album="fullAlbum" />
             <div v-else class="hidden lg:block w-80 flex-shrink-0 space-y-6 animate-pulse">
-                <div class="w-full aspect-square bg-gray-200 dark:bg-surfaceDark rounded-xl"></div>
-                <div class="h-6 w-3/4 bg-gray-200 dark:bg-surfaceDark rounded"></div>
+                <div class="w-full aspect-square bg-fill rounded-card"></div>
+                <div class="h-6 w-3/4 bg-fill rounded-tag"></div>
             </div>
 
         </div>
-    </div>
+    </BasePage>
 </template>
 
 <style scoped>

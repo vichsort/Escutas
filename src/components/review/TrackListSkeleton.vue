@@ -14,14 +14,14 @@ const getRandomWidth = () => {
 
 <template>
     <div class="space-y-1">
-        <div v-for="i in count" :key="i" class="flex items-center gap-4 py-2 px-2 rounded">
-            <div class="w-6 h-4 bg-gray-200 dark:bg-surfaceDark rounded animate-pulse"></div>
+        <div v-for="i in count" :key="i" class="flex items-center gap-4 py-2 px-2 rounded-tag">
+            <div class="w-6 h-4 bg-fill rounded-tag animate-pulse"></div>
 
             <div class="flex-1 min-w-0 flex items-center">
-                <div class="h-4 bg-gray-200 dark:bg-surfaceDark rounded animate-pulse" :class="getRandomWidth()"></div>
+                <div class="h-4 bg-fill rounded-tag animate-pulse" :class="getRandomWidth()"></div>
             </div>
 
-            <div class="w-20 h-9 bg-gray-200 dark:bg-surfaceDark rounded animate-pulse"></div>
+            <div class="w-20 h-9 bg-fill rounded-tag animate-pulse"></div>
         </div>
     </div>
 </template>

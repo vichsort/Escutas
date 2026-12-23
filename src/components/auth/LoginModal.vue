@@ -20,28 +20,27 @@ defineEmits(['close', 'confirm'])
             </div>
 
             <div class="space-y-2">
-                <h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+                <h2 class="text-3xl font-black text-ink tracking-tight">
                     Escutas
                 </h2>
-                <p class="text-gray-500 dark:text-gray-400 text-lg">
+                <p class="text-ink-muted text-lg">
                     Mais que escutar. <br />
                     <span class="text-primary font-bold">Sinta, avalie e compartilhe.</span>
                 </p>
             </div>
 
-            <p class="text-sm text-gray-400 px-4">
+            <p class="text-sm text-ink-subtle px-4">
                 Junte-se à nossa comunidade e transforme sua biblioteca musical em um diário de emoções.
             </p>
 
             <div class="w-full space-y-3 pt-2">
                 <BaseButton variant="primary" block
-                    class="h-12 text-base shadow-lg shadow-primary/25 hover:scale-105 transition-transform"
                     @click="$emit('confirm')">
                     Conectar com Spotify
                 </BaseButton>
 
                 <button @click="$emit('close')"
-                    class="text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                    class="text-sm text-ink-subtle hover:text-ink-soft transition-colors">
                     Agora não, apenas visitar
                 </button>
             </div>

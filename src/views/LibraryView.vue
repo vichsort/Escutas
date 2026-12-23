@@ -16,6 +16,8 @@ import TierlistExport from '@/components/me/TierlistExport.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
 
 const VIEW_MODES = ['grid', 'list', 'tierlist']
 
@@ -67,18 +69,17 @@ onMounted(fetchReviews)
 </script>
 
 <template>
-    <div class="p-4 md:p-8 pb-24 max-w-7xl mx-auto space-y-8">
+    <BasePage class="space-y-8">
 
         <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-                    <Library class="text-primary flex-shrink-0" />
+                <PageTitle :icon="Library">
                     Sua Biblioteca
-                </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-2" aria-live="polite">
+                </PageTitle>
+                <p class="text-ink-muted mt-2" aria-live="polite">
                     <template v-if="isLoading">Carregando...</template>
                     <template v-else-if="!error">
-                        <span class="font-bold text-gray-900 dark:text-white">{{ total }}</span>
+                        <span class="font-bold text-ink">{{ total }}</span>
                         {{ totalLabel }}
                     </template>
                 </p>
@@ -97,7 +98,7 @@ onMounted(fetchReviews)
             <SkeletonGrid v-if="isLoading" :count="isTierlist ? 6 : 10" :view-mode="rowMode" />
 
             <div v-else-if="error" class="flex flex-col items-center gap-4 py-20" role="alert">
-                <p class="text-red-600 dark:text-red-400">{{ error }}</p>
+                <p class="text-danger">{{ error }}</p>
                 <BaseButton variant="secondary" @click="fetchReviews">Tentar de novo</BaseButton>
             </div>
 
@@ -120,7 +121,7 @@ onMounted(fetchReviews)
 
                 <EmptyState v-if="isEmpty">
                     <template #icon>
-                        <Library :size="64" class="text-gray-300 dark:text-gray-700" />
+                        <Library :size="64" class="text-ink-faint" />
                     </template>
                     <template v-if="isFiltered">
                         Nenhum resultado encontrado para os filtros atuais.
@@ -136,13 +137,13 @@ onMounted(fetchReviews)
             </template>
 
             <div v-if="pagination.has_next" class="flex flex-col items-center gap-3 mt-12">
-                <p v-if="loadMoreError" class="text-sm text-red-600 dark:text-red-400" role="alert">{{ loadMoreError }}</p>
-                <BaseButton variant="secondary" @click="loadMore" :disabled="isLoadingMore" class="min-w-[200px]">
+                <p v-if="loadMoreError" class="text-sm text-danger" role="alert">{{ loadMoreError }}</p>
+                <BaseButton variant="secondary" @click="loadMore" :disabled="isLoadingMore" class="min-w-48">
                     <Loader2 v-if="isLoadingMore" class="animate-spin" :size="20" />
                     {{ isLoadingMore ? 'Carregando...' : loadMoreError ? 'Tentar de novo' : 'Carregar Mais' }}
                 </BaseButton>
             </div>
         </section>
 
-    </div>
+    </BasePage>
 </template>

@@ -12,6 +12,9 @@ import ImageUrlPreview from '@/components/ui/ImageUrlPreview.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import BaseCard from '@/components/ui/BaseCard.vue'
 
 const props = defineProps({
     postId: { type: String, default: null }
@@ -142,13 +145,13 @@ defineExpose({ savedPostId })
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto px-4 py-10 space-y-6">
+    <BasePage size="narrow" class="space-y-6">
 
         <!-- Header -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <PageTitle>
                 {{ savedPostId ? 'Editar post' : 'Novo post' }}
-            </h1>
+            </PageTitle>
             <div class="flex flex-wrap items-center gap-2">
                 <template v-if="isPublished">
                     <BaseButton variant="ghost" :disabled="isBusy" @click="isUnpublishModalOpen = true">
@@ -159,7 +162,7 @@ defineExpose({ savedPostId })
                     </BaseButton>
                 </template>
                 <template v-else>
-                    <BaseButton v-if="savedPostId" variant="ghost" class="!text-red-600 dark:!text-red-400"
+                    <BaseButton v-if="savedPostId" variant="danger-ghost"
                         :disabled="isBusy" @click="isDeleteModalOpen = true">
                         Excluir
                     </BaseButton>
@@ -173,9 +176,9 @@ defineExpose({ savedPostId })
             </div>
         </div>
 
-        <div role="status" class="min-h-[1.25rem] text-sm">
+        <div role="status" class="min-h-5 text-sm">
             <p v-if="status" class="flex flex-wrap items-center gap-x-2 gap-y-1"
-                :class="status.isProblem ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'">
+                :class="status.isProblem ? 'text-danger' : 'text-ink-muted'">
                 <component :is="status.icon" v-if="status.icon" :size="16" class="flex-shrink-0"
                     :class="{ 'animate-spin': saveStatus === 'saving' }" aria-hidden="true" />
                 <template v-if="saveStatus === 'failed'">
@@ -187,34 +190,34 @@ defineExpose({ savedPostId })
         </div>
 
         <div v-if="loadError" class="flex flex-wrap items-center gap-3" role="alert">
-            <p class="text-sm text-red-600 dark:text-red-400">{{ loadError }}</p>
-            <BaseButton variant="secondary" class="!px-4 !py-1.5 text-sm" @click="loadPost">Tentar de novo</BaseButton>
+            <p class="text-sm text-danger">{{ loadError }}</p>
+            <BaseButton variant="secondary" size="sm" @click="loadPost">Tentar de novo</BaseButton>
         </div>
-        <p v-else-if="!isLoaded" class="text-sm text-gray-400">Carregando...</p>
+        <p v-else-if="!isLoaded" class="text-sm text-ink-subtle">Carregando...</p>
 
         <!-- Texto de outra vez que não chegou à API: decide antes de escrever, para um não apagar o outro -->
-        <section v-else-if="pendingCopy" aria-labelledby="copy-title"
-            class="p-5 space-y-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-surfaceDark">
+        <BaseCard as="section" v-else-if="pendingCopy" aria-labelledby="copy-title"
+            class="space-y-4">
             <div class="space-y-1">
-                <h2 id="copy-title" class="font-semibold text-gray-900 dark:text-white">
+                <h2 id="copy-title" class="font-semibold text-ink">
                     Há um texto que não foi salvo na sua conta
                 </h2>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-ink-muted">
                     Guardado neste navegador em {{ formatDateTime(pendingCopy.savedAt) }}.
                 </p>
             </div>
-            <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-900 text-sm break-words">
-                <p class="font-medium text-gray-900 dark:text-white">{{ pendingCopy.title || 'Sem título' }}</p>
-                <p v-if="copyExcerpt" class="mt-1 text-gray-600 dark:text-gray-300 line-clamp-3">{{ copyExcerpt }}</p>
+            <div class="p-4 rounded-card bg-field text-sm break-words">
+                <p class="font-medium text-ink">{{ pendingCopy.title || 'Sem título' }}</p>
+                <p v-if="copyExcerpt" class="mt-1 text-ink-soft line-clamp-3">{{ copyExcerpt }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <BaseButton class="!px-5 !py-2 text-sm" @click="restoreCopy">Restaurar</BaseButton>
-                <BaseButton variant="ghost" class="!px-5 !py-2 text-sm !text-red-600 dark:!text-red-400"
+                <BaseButton size="sm" @click="restoreCopy">Restaurar</BaseButton>
+                <BaseButton variant="danger-ghost" size="sm"
                     @click="isDiscardModalOpen = true">
                     Descartar
                 </BaseButton>
             </div>
-        </section>
+        </BaseCard>
 
         <!-- Só libera a edição com o post carregado; v-show mantém o editor montado -->
         <div v-show="isReady" class="space-y-6">
@@ -252,5 +255,5 @@ defineExpose({ savedPostId })
             confirm-label="Sair sem salvar" cancel-label="Continuar editando" variant="danger"
             @close="closeLeaveModal(false)" @confirm="closeLeaveModal(true)" />
 
-    </div>
+    </BasePage>
 </template>

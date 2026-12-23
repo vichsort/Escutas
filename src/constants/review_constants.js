@@ -16,11 +16,14 @@ export const LEGACY_OPTIONS = [
 export const DEFAULT_NUMERIC_SCORE = 5
 export const DEFAULT_LEGACY_SCORE = 6.5 // good
 
+// As cores ficam em style.css. Vão por style, e não por classe, porque a letra é dinâmica
+const tierColors = (tier) => ({ bg: `rgb(var(--color-tier-${tier}))`, text: `rgb(var(--color-on-tier-${tier}))` })
+
 export const TIER_CONFIG = {
-    S: { bg: '#F59E0B', text: '#000000' },
-    A: { bg: '#10B981', text: '#000000' },
-    B: { bg: '#3B82F6', text: '#ffffff' },
-    C: { bg: '#EAB308', text: '#000000' },
-    D: { bg: '#F97316', text: '#ffffff' },
-    E: { bg: '#EF4444', text: '#ffffff' },
+    S: tierColors('s'),
+    A: tierColors('a'),
+    B: tierColors('b'),
+    C: tierColors('c'),
+    D: tierColors('d'),
+    E: tierColors('e'),
 }

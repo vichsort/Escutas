@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useArtistStore } from '@/stores/artists_store'
 import ArtistHeader from '@/components/artists/ArtistHeader.vue'
 import DiscographyGrid from '@/components/artists/DiscographyGrid.vue'
+import BasePage from '@/components/ui/BasePage.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -28,11 +29,11 @@ const handleAlbumClick = (album) => {
 </script>
 
 <template>
-    <div class="max-w-[1400px] mx-auto p-6 md:p-8 lg:p-12">
+    <BasePage>
 
         <div v-if="error" class="flex flex-col items-center justify-center py-20 text-center">
-            <h2 class="text-2xl font-bold text-red-500 mb-2">Ops! Algo deu errado</h2>
-            <p class="text-gray-500">{{ error }}</p>
+            <h2 class="text-2xl font-bold text-danger mb-2">Ops! Algo deu errado</h2>
+            <p class="text-ink-muted">{{ error }}</p>
         </div>
 
         <template v-else>
@@ -44,5 +45,5 @@ const handleAlbumClick = (album) => {
             </div>
         </template>
 
-    </div>
+    </BasePage>
 </template>

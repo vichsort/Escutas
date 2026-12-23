@@ -11,6 +11,9 @@ import AlbumReviews from '@/components/albums/AlbumReviews.vue'
 import AlbumTrackList from '@/components/albums/AlbumTrackList.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
+import PageLoader from '@/components/ui/PageLoader.vue'
 
 const props = defineProps({
     id: { type: String, required: true }
@@ -46,7 +49,7 @@ const handleReviewSuccess = () => {
 </script>
 
 <template>
-    <div class="max-w-6xl mx-auto p-6 md:p-8 lg:p-12">
+    <BasePage size="medium">
 
         <template v-if="album">
             <AlbumHeader :album="album" :community="albumStore.pageCommunity" @rate="isModalOpen = true" />
@@ -61,11 +64,11 @@ const handleReviewSuccess = () => {
                     <AlbumCuration v-if="details?.curation" :album="details" />
 
                     <section class="space-y-4">
-                        <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+                        <SectionTitle>
                             Faixas
-                        </h2>
+                        </SectionTitle>
                         <AlbumTrackList v-if="details?.tracks.length" :tracks="details.tracks" />
-                        <p v-else class="text-sm text-gray-500 dark:text-gray-400 italic">
+                        <p v-else class="text-sm text-ink-muted italic">
                             <template v-if="!authStore.isAuthenticated">Entre para ver as faixas e avaliar este álbum.</template>
                             <template v-else-if="albumStore.pageLoading.details">Carregando...</template>
                             <template v-else-if="details">Este álbum não tem faixas cadastradas.</template>
@@ -76,18 +79,16 @@ const handleReviewSuccess = () => {
             </div>
         </template>
 
-        <div v-else-if="isLoading" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
-        </div>
+        <PageLoader v-else-if="isLoading" />
 
         <EmptyState v-else>
             <template #icon>
-                <Disc :size="64" class="text-gray-300 dark:text-gray-700" />
+                <Disc :size="64" class="text-ink-faint" />
             </template>
             {{ notFoundMessage }}
         </EmptyState>
 
-    </div>
+    </BasePage>
 
     <CreateReviewModal :is-open="isModalOpen" :album="album" @close="isModalOpen = false"
         @success="handleReviewSuccess" />

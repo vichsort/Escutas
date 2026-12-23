@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
 import { getMonthYear } from '@/utils/formatters'
@@ -8,7 +7,10 @@ import { getUserName } from '@/utils/users'
 import CalendarYear from '@/components/me/CalendarYear.vue'
 import CalendarMonthTitle from '@/components/me/CalendarMonthTitle.vue'
 import CalendarActions from '@/components/me/CalendarActions.vue'
-import { ChevronLeft } from 'lucide-vue-next'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import BackButton from '@/components/ui/BackButton.vue'
+import PageLoader from '@/components/ui/PageLoader.vue'
 
 const props = defineProps({
     id: { type: String, default: null } // sem valor, é o próprio usuário
@@ -16,7 +18,6 @@ const props = defineProps({
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
-const router = useRouter()
 
 const now = getMonthYear()
 const month = ref(now.month)
@@ -42,23 +43,15 @@ watch([month, year], fetch)
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto px-4 py-10 space-y-6">
+    <BasePage size="narrow" class="space-y-6">
 
-        <button
-            @click="router.back()"
-            class="flex items-center gap-1 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors w-fit -ml-1"
-        >
-            <ChevronLeft :size="18" />
-            Voltar
-        </button>
+        <BackButton />
 
-        <h1 class="text-xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
+        <PageTitle>{{ title }}</PageTitle>
 
-        <p v-if="id && userStore.error" class="text-sm text-gray-400 italic">{{ userStore.error }}</p>
+        <p v-if="id && userStore.error" class="text-sm text-ink-subtle italic">{{ userStore.error }}</p>
 
-        <div v-else-if="userStore.isLoading.calendar" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
-        </div>
+        <PageLoader v-else-if="userStore.isLoading.calendar" />
 
         <template v-else>
             <CalendarYear
@@ -78,5 +71,5 @@ watch([month, year], fetch)
             <CalendarActions v-if="!id" :month="month" :year="year" :calendar="userStore.currentCalendar || {}" />
         </template>
 
-    </div>
+    </BasePage>
 </template>

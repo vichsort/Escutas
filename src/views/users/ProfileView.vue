@@ -10,6 +10,8 @@ import CalendarPreview from '@/components/me/CalendarPreview.vue'
 import UserPosts from '@/components/users/UserPosts.vue'
 import UserReviews from '@/components/users/UserReviews.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageLoader from '@/components/ui/PageLoader.vue'
 
 // Perfil de outra pessoa: o próprio fica em /me (views/me/Index.vue)
 const props = defineProps({
@@ -25,11 +27,9 @@ watch(() => props.id, (id) => {
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto px-4 py-10 space-y-10">
+    <BasePage size="narrow" class="space-y-10">
 
-        <div v-if="userStore.isLoading.profile" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
-        </div>
+        <PageLoader v-if="userStore.isLoading.profile" />
 
         <template v-else-if="userStore.currentProfile">
 
@@ -58,10 +58,10 @@ watch(() => props.id, (id) => {
 
         <EmptyState v-else>
             <template #icon>
-                <UserX :size="64" class="text-gray-300 dark:text-gray-700" />
+                <UserX :size="64" class="text-ink-faint" />
             </template>
             {{ userStore.error }}
         </EmptyState>
 
-    </div>
+    </BasePage>
 </template>

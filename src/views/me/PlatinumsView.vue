@@ -6,7 +6,11 @@ import { useAuthStore } from '@/stores/auth_store'
 import { getUserName } from '@/utils/users'
 import PlatinumArtistCard from '@/components/me/PlatinumArtistCard.vue'
 import PlatinumSuggestions from '@/components/me/PlatinumSuggestions.vue'
-import { ChevronLeft, Trophy } from 'lucide-vue-next'
+import { Trophy } from 'lucide-vue-next'
+import BasePage from '@/components/ui/BasePage.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import BackButton from '@/components/ui/BackButton.vue'
+import PageLoader from '@/components/ui/PageLoader.vue'
 
 const props = defineProps({
     id: { type: String, default: null } // sem valor, é o próprio usuário
@@ -28,27 +32,18 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto px-4 py-10 space-y-6">
+    <BasePage size="narrow" class="space-y-6">
 
-        <button
-            @click="router.back()"
-            class="flex items-center gap-1 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors w-fit -ml-1"
-        >
-            <ChevronLeft :size="18" />
-            Voltar
-        </button>
+        <BackButton />
 
         <div class="flex items-center gap-2">
-            <Trophy :size="20" class="text-primary" />
-            <h1 class="text-xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
-            <span class="text-sm text-gray-400">({{ userStore.currentPlatinums.length }})</span>
+            <PageTitle :icon="Trophy">{{ title }}</PageTitle>
+            <span class="text-sm text-ink-subtle">({{ userStore.currentPlatinums.length }})</span>
         </div>
 
-        <p v-if="id && userStore.error" class="text-sm text-gray-400 italic">{{ userStore.error }}</p>
+        <p v-if="id && userStore.error" class="text-sm text-ink-subtle italic">{{ userStore.error }}</p>
 
-        <div v-else-if="userStore.isLoading.platinums" class="flex items-center justify-center py-20">
-            <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
-        </div>
+        <PageLoader v-else-if="userStore.isLoading.platinums" />
 
         <div v-else-if="userStore.currentPlatinums.length" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-6">
             <PlatinumArtistCard
@@ -59,11 +54,11 @@ onMounted(() => {
             />
         </div>
 
-        <p v-else class="text-sm text-gray-400 italic">
+        <p v-else class="text-sm text-ink-subtle italic">
             Nenhuma platina ainda.
         </p>
 
-        <PlatinumSuggestions v-if="!id" class="pt-6 border-t border-gray-200 dark:border-gray-800/50" />
+        <PlatinumSuggestions v-if="!id" class="pt-6 border-t border-line" />
 
-    </div>
+    </BasePage>
 </template>

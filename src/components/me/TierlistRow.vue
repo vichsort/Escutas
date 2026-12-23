@@ -10,14 +10,14 @@ defineProps({
 </script>
 
 <template>
-    <div class="flex" :class="isExport ? 'min-h-[88px]' : 'min-h-[64px] md:min-h-[88px]'" role="group" :aria-label="`Tier ${tier}`">
+    <div class="flex" :class="isExport ? 'min-h-[88px]' : 'min-h-16 md:min-h-[88px]'" role="group" :aria-label="`Tier ${tier}`">
         <div class="flex-shrink-0 flex items-center justify-center font-black"
             :class="isExport ? 'w-24 text-3xl' : 'w-12 md:w-24 text-xl md:text-3xl'"
             :style="{ backgroundColor: TIER_CONFIG[tier].bg, color: TIER_CONFIG[tier].text }">
             {{ tier }}
         </div>
 
-        <div class="flex-1 min-w-0 flex flex-wrap content-start gap-1 p-1 bg-surfaceLight dark:bg-surfaceDark">
+        <div class="flex-1 min-w-0 flex flex-wrap content-start gap-1 p-1 bg-surface">
             <TierlistCover v-for="review in reviews" :key="review.id" :review="review" :is-export="isExport" />
         </div>
     </div>

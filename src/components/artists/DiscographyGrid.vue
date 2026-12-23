@@ -1,7 +1,7 @@
 <script setup>
-import { Disc } from 'lucide-vue-next'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 import AlbumCard from '@/components/albums/AlbumCard.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
 
 defineProps({
     albums: { type: Array, default: () => [] },
@@ -15,9 +15,9 @@ defineEmits(['album-click'])
 <template>
     <section class="space-y-6">
 
-        <h2 class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+        <SectionTitle>
             Discografia
-        </h2>
+        </SectionTitle>
 
         <SkeletonGrid v-if="isLoading" :count="8" />
 
@@ -32,7 +32,7 @@ defineEmits(['album-click'])
                 @click="$emit('album-click', album)" />
         </div>
 
-        <div v-else class="py-12 text-center text-gray-400 dark:text-gray-600 text-sm">
+        <div v-else class="py-12 text-center text-ink-faint text-sm">
             Nenhum álbum encontrado.
         </div>
 

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import CalendarMonth from '@/components/me/CalendarMonth.vue'
 import { MONTH_NAMES } from '@/constants/month_constants'
+import IconButton from '@/components/ui/IconButton.vue'
 
 const props = defineProps({
     month: { type: Number, required: true },
@@ -37,19 +38,17 @@ const next = () => {
     <div class="space-y-6">
         <!-- Navegação -->
         <div class="flex items-center justify-between">
-            <button @click="prev"
-                class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+            <IconButton @click="prev">
                 <ChevronLeft :size="18" />
-            </button>
+            </IconButton>
 
-            <span class="text-sm font-bold text-gray-900 dark:text-white tracking-wide">
+            <span class="text-sm font-bold text-ink tracking-wide">
                 {{ label }}
             </span>
 
-            <button @click="next"
-                class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+            <IconButton @click="next">
                 <ChevronRight :size="18" />
-            </button>
+            </IconButton>
         </div>
 
         <!-- Título do mês -->

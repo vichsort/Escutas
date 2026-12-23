@@ -4,6 +4,8 @@ import StreakBadge from '@/components/me/StreakBadge.vue'
 import RankBadge from '@/components/me/RankBadge.vue'
 import { getMonthYear } from '@/utils/formatters'
 import { getUserAvatar, getUserName } from '@/utils/users'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
 
 const props = defineProps({
     profile: { type: Object, required: true },
@@ -20,26 +22,25 @@ const joinedYear = computed(() => {
 </script>
 
 <template>
-    <div class="flex flex-col gap-4 pb-8 border-b border-gray-200 dark:border-gray-800/50">
+    <div class="flex flex-col gap-4 pb-8 border-b border-line">
 
-        <span class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+        <SectionTitle as="span">
             {{ isOwner ? 'Meu Perfil' : 'Perfil' }}
-        </span>
+        </SectionTitle>
 
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
 
             <!-- Esquerda: foto + nome + streak -->
             <div class="flex items-center gap-5">
                 <img :src="getUserAvatar(profile)" :alt="getUserName(profile)"
-                    class="w-16 h-16 rounded-full object-cover shadow-md flex-shrink-0" />
+                    class="w-16 h-16 rounded-full object-cover shadow-raised flex-shrink-0" />
                 <div class="flex flex-col gap-1.5">
-                    <h1
-                        class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tighter leading-none">
+                    <PageTitle size="hero">
                         {{ getUserName(profile) }}
-                    </h1>
+                    </PageTitle>
                     <div class="flex items-center gap-2">
                         <StreakBadge v-if="profile.current_streak > 0" :streak="profile.current_streak" />
-                        <span v-if="joinedYear" class="text-xs text-gray-400 dark:text-gray-600">
+                        <span v-if="joinedYear" class="text-xs text-ink-faint">
                             desde {{ joinedYear }}
                         </span>
                     </div>

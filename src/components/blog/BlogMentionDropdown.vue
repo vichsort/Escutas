@@ -62,9 +62,9 @@ defineExpose({ onKeyDown })
 </script>
 
 <template>
-    <div class="w-72 rounded-xl bg-white dark:bg-surfaceDark border border-gray-200 dark:border-gray-800 shadow-xl overflow-hidden">
+    <div class="w-72 rounded-card bg-surface border border-line shadow-overlay overflow-hidden">
 
-        <div v-if="items.length === 0" role="status" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
+        <div v-if="items.length === 0" role="status" class="px-4 py-3 text-sm text-ink-muted">
             {{ emptyText }}
         </div>
 
@@ -75,22 +75,22 @@ defineExpose({ onKeyDown })
                 @click="selectItem(item)"
                 @mouseenter="selectedIndex = index"
                 class="flex items-center gap-3 px-3 py-2 cursor-pointer transition-colors"
-                :class="selectedIndex === index ? 'bg-primary/10 dark:bg-primary/20' : 'hover:bg-gray-50 dark:hover:bg-white/5'"
+                :class="selectedIndex === index ? 'bg-primary-soft' : 'hover:bg-soft'"
             >
                 <!-- Imagem -->
-                <div class="w-8 h-8 rounded-md overflow-hidden flex-shrink-0 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                <div class="w-8 h-8 rounded-control overflow-hidden flex-shrink-0 bg-fill flex items-center justify-center">
                     <img v-if="item.image_url" :src="item.image_url" :alt="item.name" class="w-full h-full object-cover" />
-                    <component v-else :is="TYPE_CONFIG[item.type]?.icon" :size="16" class="text-gray-400" />
+                    <component v-else :is="TYPE_CONFIG[item.type]?.icon" :size="16" class="text-ink-subtle" />
                 </div>
 
                 <!-- Info -->
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ item.name }}</p>
-                    <p class="text-xs text-gray-400 dark:text-gray-500 truncate">{{ item.subtitle || TYPE_CONFIG[item.type]?.label }}</p>
+                    <p class="text-sm font-medium text-ink truncate">{{ item.name }}</p>
+                    <p class="text-xs text-ink-subtle truncate">{{ item.subtitle || TYPE_CONFIG[item.type]?.label }}</p>
                 </div>
 
                 <!-- Type badge -->
-                <span class="text-xs font-bold uppercase tracking-wide text-gray-400 dark:text-gray-500 flex-shrink-0">
+                <span class="text-xs font-bold uppercase tracking-wide text-ink-subtle flex-shrink-0">
                     {{ TYPE_CONFIG[item.type]?.label }}
                 </span>
             </li>
