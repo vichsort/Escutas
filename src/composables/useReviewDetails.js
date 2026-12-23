@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth_store'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useReviewStore } from '@/stores/reviews_store'
+import { writeAboutRoute } from '@/constants/link_constants'
 import { downloadAsImage } from '@/utils/export_image'
 import { calculateAverage, getRatingError } from '@/utils/review_scores'
 import { useToast } from '@/composables/useToast'
@@ -19,6 +20,7 @@ export function useReviewDetails(exportCardRef) {
     const isExporting = ref(false)
     const isSaving = ref(false)
     const isDeleteModalOpen = ref(false)
+    const isDiscardModalOpen = ref(false)
 
     // Cópia editável da review: só vai para a API no salvar
     const isEditing = ref(false)
@@ -63,6 +65,7 @@ export function useReviewDetails(exportCardRef) {
     const fetchReviewData = async (id) => {
         if (!id) return
         isEditing.value = false
+        isDiscardModalOpen.value = false
         try {
             await reviewStore.fetchReview(id)
         } catch {
@@ -78,8 +81,21 @@ export function useReviewDetails(exportCardRef) {
         isEditing.value = true
     }
 
-    const handleCancelEdit = () => {
+    const hasEditChanges = () => isEditing.value && !!review.value && (
+        editText.value !== (review.value.review_text || '')
+        || editIsLegacy.value !== isLegacyMode.value
+        || JSON.stringify(editTracks.value) !== JSON.stringify(normalizedTracks.value)
+    )
+
+    const discardEdit = () => {
+        isDiscardModalOpen.value = false
         isEditing.value = false
+    }
+
+    // Só pergunta quando há o que perder
+    const handleCancelEdit = () => {
+        if (hasEditChanges()) isDiscardModalOpen.value = true
+        else discardEdit()
     }
 
     const toggleIgnoreTrack = (trackId) => {
@@ -147,14 +163,9 @@ export function useReviewDetails(exportCardRef) {
     }
 
     const handleBlogPost = () => {
-        router.push({
-            name: 'blog-write',
-            query: {
-                mentionType: 'REVIEW',
-                mentionId: review.value.id,
-                mentionName: review.value.album_name
-            }
-        })
+        const { id, is_private: isPrivate, spotify_album_id: albumId, album_name: name, cover_url: coverUrl } = review.value
+        // Review privada não abre para quem lê o post: a menção vai para o álbum
+        router.push(writeAboutRoute(isPrivate ? { type: 'ALBUM', id: albumId, name } : { type: 'REVIEW', id, name }, coverUrl))
     }
 
     return {
@@ -167,6 +178,7 @@ export function useReviewDetails(exportCardRef) {
         isExporting,
         isSaving,
         isDeleteModalOpen,
+        isDiscardModalOpen,
         isLegacyMode,
         isEditing,
         editText,
@@ -180,6 +192,8 @@ export function useReviewDetails(exportCardRef) {
         handleDelete,
         handleSaveEdit,
         handleCancelEdit,
+        discardEdit,
+        hasEditChanges,
         toggleIgnoreTrack,
         handleTogglePrivacy,
         handleExport,

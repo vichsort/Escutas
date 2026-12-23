@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { Download } from 'lucide-vue-next'
 import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import { useReviewDetails } from '@/composables/useReviewDetails'
+import { useLeaveGuard } from '@/composables/useLeaveGuard'
 import { groupByDisc } from '@/utils/discs'
 import ReviewHeader from '@/components/review/ReviewHeader.vue'
 import ReviewActionFooter from '@/components/review/ReviewActionFooter.vue'
@@ -21,11 +22,13 @@ const exportCardRef = ref(null)
 const {
     review, artists, isLoading, isOwner, normalizedTracks,
     isDeleting, isExporting, isSaving,
-    isDeleteModalOpen, isLegacyMode,
+    isDeleteModalOpen, isDiscardModalOpen, isLegacyMode,
     isEditing, editText, editTracks, editIsLegacy, editError, editAverage, hasValidScores,
-    fetchReviewData, handleEdit, handleCancelEdit, handleSaveEdit, toggleIgnoreTrack, handleDelete,
-    handleExport, handleBlogPost, handleTogglePrivacy
+    fetchReviewData, handleEdit, handleCancelEdit, discardEdit, handleSaveEdit, toggleIgnoreTrack, handleDelete,
+    handleExport, handleBlogPost, handleTogglePrivacy, hasEditChanges
 } = useReviewDetails(exportCardRef)
+
+const { isLeaveModalOpen, closeLeaveModal } = useLeaveGuard(hasEditChanges)
 
 onMounted(() => fetchReviewData(route.params.id))
 watch(() => route.params.id, fetchReviewData)
@@ -138,5 +141,27 @@ watch(() => route.params.id, fetchReviewData)
         :is-loading="isDeleting"
         @close="isDeleteModalOpen = false"
         @confirm="handleDelete"
+    />
+
+    <ConfirmModal
+        :is-open="isDiscardModalOpen"
+        title="Descartar alterações"
+        description="As alterações feitas nesta review ainda não foram salvas e serão perdidas. Deseja continuar?"
+        confirm-label="Descartar"
+        cancel-label="Continuar editando"
+        variant="danger"
+        @close="isDiscardModalOpen = false"
+        @confirm="discardEdit"
+    />
+
+    <ConfirmModal
+        :is-open="isLeaveModalOpen"
+        title="Sair sem salvar?"
+        description="Há alterações nesta review que ainda não foram salvas. Se você sair agora, elas serão perdidas."
+        confirm-label="Sair sem salvar"
+        cancel-label="Continuar editando"
+        variant="danger"
+        @close="closeLeaveModal(false)"
+        @confirm="closeLeaveModal(true)"
     />
 </template>

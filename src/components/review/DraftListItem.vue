@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDraftsStore } from '@/stores/drafts_store'
 import { timeAgo } from '@/utils/formatters'
 import { Trash2, PenLine } from 'lucide-vue-next'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 
 const props = defineProps({
     draft: {
@@ -31,8 +32,10 @@ const handleContinue = () => {
     router.push({ name: 'create-review', params: { id: album.value.id } })
 }
 
-const handleDelete = (e) => {
-    e.stopPropagation()
+const isDeleteModalOpen = ref(false)
+
+const handleDelete = () => {
+    isDeleteModalOpen.value = false
     draftsStore.deleteDraft(album.value.id)
 }
 </script>
@@ -45,7 +48,7 @@ const handleDelete = (e) => {
                 ? 'flex flex-col p-4 rounded-xl border-2 border-dashed border-primary/40 hover:border-primary shadow-sm hover:shadow-md'
                 : 'flex flex-row items-center p-3 rounded-lg border border-dashed border-primary/30 hover:border-primary/60 gap-4'
         ]">
-        <button @click="handleDelete"
+        <button @click.stop="isDeleteModalOpen = true"
             class="absolute z-20 flex items-center justify-center bg-red-500 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-110 hover:bg-red-600"
             :class="[
                 viewMode === 'grid' ? 'top-2 right-2 w-8 h-8' : 'right-4 w-8 h-8'
@@ -88,5 +91,10 @@ const handleDelete = (e) => {
         <div v-if="viewMode === 'list'" class="pr-12 opacity-0 group-hover:opacity-100 transition-opacity text-primary">
             <PenLine :size="20" />
         </div>
+
+        <ConfirmModal :is-open="isDeleteModalOpen" title="Descartar rascunho"
+            :description="`As notas e o texto do rascunho de “${album?.name}” serão apagados. Essa ação não pode ser desfeita. Deseja continuar?`"
+            confirm-label="Descartar" variant="danger"
+            @confirm="handleDelete" @close="isDeleteModalOpen = false" />
     </div>
 </template>
