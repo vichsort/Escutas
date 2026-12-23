@@ -13,9 +13,6 @@ import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
-import { useAuthStore } from '@/stores/auth_store'
-
-const authStore = useAuthStore()
 
 const route = useRoute()
 const exportCardRef = ref(null)
@@ -51,6 +48,7 @@ watch(() => route.params.id, fetchReviewData)
                     total_tracks: normalizedTracks.length,
                     total_duration_ms: review.total_duration_ms
                 }"
+                :author="review.author"
                 :listened-at="review.created_at"
                 :tracks="normalizedTracks"
                 :show-toolbar="!isEditing"
@@ -118,7 +116,6 @@ watch(() => route.params.id, fetchReviewData)
                 <ReviewExportCard
                     ref="exportCardRef"
                     :review="review"
-                    :user-name="authStore.user?.display_name"
                 />
             </section>
 

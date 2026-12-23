@@ -10,6 +10,8 @@ const props = defineProps({
     album: { type: Object, required: true },
     // Na tela de leitura: data em que o álbum foi ouvido, no lugar do ano de lançamento
     listenedAt: { type: String, default: null },
+    // Na tela de leitura: quem escreveu a review
+    author: { type: Object, default: null },
     tracks: { type: Array, default: () => [] },
     // Sem valor (tela de leitura), o seletor de modo não aparece
     isLegacyMode: { type: Boolean, default: null },
@@ -31,6 +33,11 @@ const formattedDuration = computed(() => {
 const dateLabel = computed(() => props.listenedAt
     ? `Ouvido em ${formatShortDate(props.listenedAt)}`
     : getReleaseYear(props.album?.release_date)
+)
+
+const authorName = computed(() => props.author?.display_name || 'Usuário do Escutas')
+const authorAvatar = computed(() => props.author?.avatar_url
+    || `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName.value)}&background=1DB954&color=fff`
 )
 
 const modeOptions = [
@@ -109,6 +116,11 @@ const modeOptions = [
             <span class="text-gray-400 dark:text-gray-600 mx-1">•</span>
             <span>{{ album?.total_tracks || tracks.length }} músicas{{ formattedDuration ? ',' : '' }}</span>
             <span v-if="formattedDuration" class="text-gray-500 dark:text-gray-400 font-normal ml-0.5">{{ formattedDuration }}</span>
+        </div>
+
+        <div v-if="author" class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            <img :src="authorAvatar" :alt="authorName" class="w-6 h-6 rounded-full object-cover" />
+            <span>Review por <span class="font-bold text-gray-900 dark:text-white">{{ authorName }}</span></span>
         </div>
 
     </div>

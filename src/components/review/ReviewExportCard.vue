@@ -6,8 +6,7 @@ import { groupByDisc } from '@/utils/discs'
 import DiscHeading from '@/components/review/DiscHeading.vue'
 
 const props = defineProps({
-    review: { type: Object, required: true },
-    userName: { type: String, default: '' }
+    review: { type: Object, required: true }
 })
 
 const isLegacy = computed(() => props.review.rating_mode === 'legacy')
@@ -99,7 +98,7 @@ const getScoreColor = (score) => {
                 <span class="text-base font-bold tracking-tight">Escutas.app</span>
             </div>
             <span class="text-sm font-medium truncate max-w-[200px]">
-                Review por {{ userName || review.user_name }}
+                Review por {{ review.author.display_name || 'Usuário do Escutas' }}
             </span>
         </div>
 

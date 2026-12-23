@@ -26,13 +26,13 @@ const router = createRouter({
         { path: '/auth/callback', name: 'auth-callback', component: Callback },
         { path: '/library', name: 'library', component: LibraryView, meta: { requiresAuth: true } },
         { path: '/library/drafts', name: 'drafts', component: DraftsView, meta: { requiresAuth: true } },
-        { path: '/reviews/:id', name: 'review-details', component: ReviewDetailsView, meta: { requiresAuth: true } },
+        { path: '/reviews/:id', name: 'review-details', component: ReviewDetailsView },
         { path: '/albums/:id/review', name: 'create-review', component: CreateReviewView, meta: { requiresAuth: true, layout: 'review' } },
         { path: '/artists/:id', name: 'artist', component: ArtistView, meta: { requiresAuth: true } },
         { path: '/blog', name: 'blog-home', component: BlogHomeView },
         { path: '/blog/write', name: 'blog-write', component: BlogWriteView, meta: { requiresAuth: true } },
         { path: '/blog/write/:id', name: 'blog-edit', component: BlogWriteView, meta: { requiresAuth: true } },
-        { path: '/blog/:slug', name: 'blog-post', component: BlogPostView, meta: { requiresAuth: true } },
+        { path: '/blog/:slug', name: 'blog-post', component: BlogPostView },
         { path: '/me', name: 'me', component: MeIndex, meta: { requiresAuth: true } },
         { path: '/me/calendar', name: 'me-calendar', component: MeCalendar, meta: { requiresAuth: true } },
         { path: '/me/platinums', name: 'me-platinums', component: MePlatinums, meta: { requiresAuth: true } },
@@ -52,7 +52,7 @@ router.beforeEach((to, from, next) => {
     // Usuário tenta acessar rota protegida sem estar logado
     if (to.meta.requiresAuth && !authStore.isAuthenticated) {
         // Ligamos a tela cheia com uma mensagem de aviso para quebrar o choque
-        loadingStore.start('Você precisa estar logado para acessar a biblioteca.')
+        loadingStore.start('Você precisa estar logado para acessar esta página.')
 
         // Redireciona para a home
         redirectedByAuthGuard = true
