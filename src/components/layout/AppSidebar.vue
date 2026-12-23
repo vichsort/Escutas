@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { onKeyStroke } from '@vueuse/core'
 import { RouterLink, useRoute } from 'vue-router'
 import {
-    Headphones,
     PanelLeftClose,
     PanelLeftOpen,
     LogIn,
@@ -13,9 +12,11 @@ import {
 import { useAuthStore } from '@/stores/auth_store'
 import { usePreferencesStore } from '@/stores/preferences_store'
 import { SIDEBAR_LINKS } from '@/constants/link_constants'
+import { APP_NAME } from '@/constants/brand_constants'
 
 import SidebarRecentReviews from '@/components/layout/SidebarRecentReviews.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 import LoginModal from '@/components/auth/LoginModal.vue'
 import { getUserAvatar, getUserName } from '@/utils/users'
 import IconButton from '@/components/ui/IconButton.vue'
@@ -51,12 +52,8 @@ const handleLoginConfirm = () => {
             :class="preferencesStore.isSidebarOpen ? 'px-6 justify-between' : 'px-0 justify-center'">
 
             <div v-if="preferencesStore.isSidebarOpen" class="flex items-center gap-3 overflow-hidden">
-                <div
-                    class="w-8 h-8 bg-primary rounded-control flex items-center justify-center text-on-primary shadow-raised shadow-primary/20 flex-shrink-0">
-                    <Headphones :size="18" fill="currentColor" />
-                </div>
-                <h1 class="text-xl font-bold tracking-tighter text-ink whitespace-nowrap">Escutas
-                </h1>
+                <BrandLogo />
+                <h1 class="text-xl font-bold tracking-tighter text-ink whitespace-nowrap">{{ APP_NAME }}</h1>
             </div>
 
             <IconButton @click="preferencesStore.toggleSidebar()"

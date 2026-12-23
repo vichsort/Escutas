@@ -1,7 +1,8 @@
 <script setup>
-import { Headphones } from 'lucide-vue-next'
+import { APP_NAME } from '@/constants/brand_constants'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 
 defineProps({
     isOpen: { type: Boolean, required: true }
@@ -15,13 +16,11 @@ defineEmits(['close', 'confirm'])
 
         <div class="flex flex-col items-center text-center space-y-6 py-2">
 
-            <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                <Headphones :size="40" class="text-primary" />
-            </div>
+            <BrandLogo size="lg" />
 
             <div class="space-y-2">
                 <h2 class="text-3xl font-black text-ink tracking-tight">
-                    Escutas
+                    {{ APP_NAME }}
                 </h2>
                 <p class="text-ink-muted text-lg">
                     Mais que escutar. <br />

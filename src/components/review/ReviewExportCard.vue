@@ -3,6 +3,9 @@ import { computed } from 'vue'
 import { Disc, Music2 } from 'lucide-vue-next'
 import { formatScore } from '@/utils/review_scores'
 import { groupByDisc } from '@/utils/discs'
+import { getUserName } from '@/utils/users'
+import { APP_DOMAIN } from '@/constants/brand_constants'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 import DiscHeading from '@/components/review/DiscHeading.vue'
 
 const props = defineProps({
@@ -96,13 +99,11 @@ const getScoreColor = (score) => {
 
         <div class="mt-10 pt-6 border-t border-line flex justify-between items-center opacity-60 shrink-0">
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-primary rounded-control flex items-center justify-center text-on-primary font-bold text-sm shadow-raised shadow-primary/20">
-                    E
-                </div>
-                <span class="text-base font-bold tracking-tight">Escutas.app</span>
+                <BrandLogo />
+                <span class="text-base font-bold tracking-tight">{{ APP_DOMAIN }}</span>
             </div>
             <span class="text-sm font-medium truncate max-w-[200px]">
-                Review por {{ review.author.display_name || 'Usuário do Escutas' }}
+                Review por {{ getUserName(review.author) }}
             </span>
         </div>
 

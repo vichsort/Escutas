@@ -6,6 +6,7 @@ import { useToast } from '@/composables/useToast'
 import { downloadAsImage, findLoadableImages } from '@/utils/export_image'
 import { latestPerAlbum } from '@/utils/tierlist'
 import { getUserName } from '@/utils/users'
+import { APP_DOMAIN } from '@/constants/brand_constants'
 import TierlistBoard from '@/components/me/TierlistBoard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
@@ -87,7 +88,7 @@ const handleExport = async () => {
                 </div>
                 <TierlistBoard :reviews="exportedReviews" :tier="tier" is-export />
                 <div class="flex justify-between items-center gap-6 text-base leading-normal">
-                    <span class="font-bold shrink-0 pb-1">Escutas.app</span>
+                    <span class="font-bold shrink-0 pb-1">{{ APP_DOMAIN }}</span>
                     <span class="truncate min-w-0 pb-1 text-ink-muted">{{ getUserName(authStore.user) }}</span>
                 </div>
             </div>

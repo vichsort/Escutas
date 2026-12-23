@@ -9,6 +9,7 @@ import { useSettingsStore } from '@/stores/settings_store'
 import { useToast } from '@/composables/useToast'
 import { getUserAvatar, getUserName } from '@/utils/users'
 import { LEGACY_OPTIONS } from '@/constants/review_constants'
+import { APP_NAME } from '@/constants/brand_constants'
 import { MAX_SCORE, getScoreError } from '@/utils/review_scores'
 import { downloadJson } from '@/utils/download_json'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -141,7 +142,7 @@ const exportData = async () => {
     if (isExporting.value) return
     isExporting.value = true
     try {
-        downloadJson(await settingsStore.exportAccount(), 'escutas-meus-dados.json')
+        downloadJson(await settingsStore.exportAccount(), `${APP_NAME.toLowerCase()}-meus-dados.json`)
     } catch (e) {
         if (e.response?.status !== 429) toastError('Não foi possível exportar seus dados. Tente de novo.')
     } finally {
@@ -365,7 +366,7 @@ onMounted(() => {
             <SectionTitle danger>Excluir conta</SectionTitle>
             <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
                 <p class="text-sm text-ink-muted">
-                    Apaga sua conta e tudo o que você guardou no Escutas. Não dá para desfazer.
+                    Apaga sua conta e tudo o que você guardou no {{ APP_NAME }}. Não dá para desfazer.
                 </p>
                 <BaseButton variant="danger" size="sm" class="shrink-0" :disabled="!account"
                     @click="isDeleteModalOpen = true">

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Disc } from 'lucide-vue-next'
 import CalendarMonth from '@/components/me/CalendarMonth.vue'
 import { MONTH_NAMES } from '@/constants/month_constants'
+import { APP_DOMAIN } from '@/constants/brand_constants'
 
 // Só existe para virar imagem (utils/export_image.js, que dobra o tamanho)
 const props = defineProps({
@@ -60,7 +61,7 @@ const days = computed(() => {
         </div>
 
         <div class="flex justify-between items-center gap-6 text-base leading-normal">
-            <span class="font-bold shrink-0 pb-1">Escutas.app</span>
+            <span class="font-bold shrink-0 pb-1">{{ APP_DOMAIN }}</span>
             <span class="truncate min-w-0 pb-1 text-ink-muted">{{ userName }}</span>
         </div>
     </div>
@@ -69,7 +70,7 @@ const days = computed(() => {
         <h2 class="text-xl font-bold leading-normal">{{ monthName }} {{ year }}</h2>
         <CalendarMonth :month="month" :year="year" :calendar="calendar" />
         <div class="flex justify-between items-center gap-6 text-sm leading-normal">
-            <span class="font-bold shrink-0 pb-1">Escutas.app</span>
+            <span class="font-bold shrink-0 pb-1">{{ APP_DOMAIN }}</span>
             <span class="truncate min-w-0 pb-1 text-ink-muted">{{ userName }}</span>
         </div>
     </div>
