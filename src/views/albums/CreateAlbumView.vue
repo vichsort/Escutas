@@ -3,8 +3,10 @@ import { nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Plus, X } from 'lucide-vue-next'
 import { ALBUM_LIMITS, useCreateAlbum } from '@/composables/useCreateAlbum'
+import { useLeaveGuard } from '@/composables/useLeaveGuard'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import ImageUrlPreview from '@/components/ui/ImageUrlPreview.vue'
 
 const route = useRoute()
@@ -12,7 +14,7 @@ const router = useRouter()
 
 // Depois de criar, abre a avaliação pelo spotify_album_id do álbum novo
 const {
-    name, artist, coverUrl, tracks, errors, hasErrors, isSubmitting, submitError,
+    name, artist, coverUrl, tracks, errors, hasErrors, isSubmitting, submitError, isCreated, hasUnsavedChanges,
     addTrack, removeTrack, moveTrack, addTrackList, submit
 } = useCreateAlbum(String(route.query.name ?? ''))
 
@@ -20,6 +22,9 @@ const listRef = ref(null)
 const isPasteOpen = ref(false)
 const pastedText = ref('')
 const announcement = ref('')
+
+const { isLeaveModalOpen, closeLeaveModal } = useLeaveGuard(() =>
+    hasUnsavedChanges() || (!isCreated.value && !!pastedText.value.trim()))
 
 const focusTrack = async (index) => {
     await nextTick()
@@ -185,5 +190,10 @@ const iconButton = 'p-2 rounded-full transition-colors text-gray-400 hover:bg-gr
                 </BaseButton>
             </div>
         </form>
+
+        <ConfirmModal :is-open="isLeaveModalOpen" title="Sair sem salvar?"
+            description="Este álbum ainda não foi criado. Se você sair agora, o que você preencheu será perdido."
+            confirm-label="Sair sem salvar" cancel-label="Continuar editando" variant="danger"
+            @close="closeLeaveModal(false)" @confirm="closeLeaveModal(true)" />
     </div>
 </template>

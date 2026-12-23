@@ -15,7 +15,8 @@ export function useCreateAlbum(initialName = '') {
     const newTrack = (name = '', duration = '') => ({ key: nextKey++, name, duration })
     const isBlank = (track) => !track.name.trim() && !track.duration.trim()
 
-    const name = ref(initialName.slice(0, ALBUM_LIMITS.name))
+    const startName = initialName.slice(0, ALBUM_LIMITS.name)
+    const name = ref(startName)
     const artist = ref('')
     const coverUrl = ref('')
     const tracks = ref([newTrack()])
@@ -24,6 +25,13 @@ export function useCreateAlbum(initialName = '') {
     const submitError = ref(null)
     // Os erros dos campos só aparecem depois da primeira tentativa
     const wasSubmitted = ref(false)
+    const isCreated = ref(false)
+
+    // O nome que veio da busca não conta: a pessoa não escreveu nada aqui
+    const hasUnsavedChanges = () => !isCreated.value && (
+        name.value !== startName || !!artist.value.trim() || !!coverUrl.value.trim()
+        || tracks.value.some(track => !isBlank(track))
+    )
 
     const addTrack = () => {
         const track = newTrack()
@@ -97,6 +105,7 @@ export function useCreateAlbum(initialName = '') {
                     duration_ms: parseTrackDuration(track.duration)
                 }))
             })
+            isCreated.value = true
             // replace: voltar da avaliação não reabre o formulário, que criaria o álbum de novo
             await router.replace({ name: 'create-review', params: { id: album.spotify_album_id } })
         } catch (err) {
@@ -111,7 +120,7 @@ export function useCreateAlbum(initialName = '') {
 
     return {
         name, artist, coverUrl, tracks,
-        errors, hasErrors, isSubmitting, submitError,
+        errors, hasErrors, isSubmitting, submitError, isCreated, hasUnsavedChanges,
         addTrack, removeTrack, moveTrack, addTrackList, submit
     }
 }
