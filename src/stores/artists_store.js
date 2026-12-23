@@ -33,6 +33,8 @@ export const useArtistStore = defineStore('artists', () => {
     async function fetchDiscography(artistId) {
         isLoading.value.discography = true
         error.value = null
+        // O artista anterior não fica na tela enquanto este carrega
+        if (currentDiscography.value?.artist.id !== artistId) currentDiscography.value = null
         try {
             currentDiscography.value = await artistService.getArtistDiscography(artistId)
             return currentDiscography.value

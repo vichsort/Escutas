@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { ChevronLeft, Disc, PenLine } from 'lucide-vue-next'
-import { useAuthStore } from '@/stores/auth_store'
 import { formatAlbumDuration, getReleaseYear } from '@/utils/formatters'
+import ArtistLinks from '@/components/artists/ArtistLinks.vue'
 import AlbumCommunityScore from '@/components/albums/AlbumCommunityScore.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
@@ -16,7 +16,6 @@ const props = defineProps({
 defineEmits(['rate'])
 
 const router = useRouter()
-const authStore = useAuthStore()
 
 // Só o que é conhecido: álbum customizado não tem ano, e o resumo não tem faixas
 const details = computed(() => {
@@ -57,11 +56,7 @@ const details = computed(() => {
                 </h1>
 
                 <p class="text-sm font-medium text-gray-600 dark:text-gray-300">
-                    <!-- A página do artista exige login: para o visitante, o nome é só texto -->
-                    <RouterLink v-if="album.spotify_artist_id && authStore.isAuthenticated"
-                        :to="{ name: 'artist', params: { id: album.spotify_artist_id } }"
-                        class="font-bold text-gray-900 dark:text-white hover:underline">{{ album.artist }}</RouterLink>
-                    <span v-else class="font-bold text-gray-900 dark:text-white">{{ album.artist }}</span>
+                    <ArtistLinks :album="album" link-class="font-bold text-gray-900 dark:text-white" />
                     <template v-if="details"> • {{ details }}</template>
                 </p>
 

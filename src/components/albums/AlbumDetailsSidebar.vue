@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAlbumStore } from '@/stores/albums_store'
+import ArtistLinks from '@/components/artists/ArtistLinks.vue'
 import AlbumCommunityScore from '@/components/albums/AlbumCommunityScore.vue'
 
 const props = defineProps({
@@ -29,13 +30,9 @@ watch(() => props.album.id, (id) => albumStore.fetchPageReviews(id), { immediate
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white leading-tight">
                 {{ album?.name }}
             </h2>
-            <RouterLink v-if="album?.spotify_artist_id"
-                :to="{ name: 'artist', params: { id: album.spotify_artist_id } }"
-                class="block text-base font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
-                {{ album.artist }}
-            </RouterLink>
-            <p v-else class="text-base font-medium text-gray-500 dark:text-gray-400">
-                {{ album?.artist }}
+            <p class="text-base font-medium text-gray-500 dark:text-gray-400">
+                <ArtistLinks :album="album"
+                    link-class="hover:text-gray-900 dark:hover:text-white transition-colors" />
             </p>
         </div>
 

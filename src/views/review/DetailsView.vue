@@ -19,7 +19,7 @@ const route = useRoute()
 const exportCardRef = ref(null)
 
 const {
-    review, isLoading, isOwner, normalizedTracks,
+    review, artists, isLoading, isOwner, normalizedTracks,
     isDeleting, isExporting, isSaving,
     isDeleteModalOpen, isLegacyMode,
     isEditing, editText, editTracks, editIsLegacy, editError, editAverage, hasValidScores,
@@ -46,6 +46,7 @@ watch(() => route.params.id, fetchReviewData)
                     name: review.album_name,
                     artist: review.artist_name,
                     spotify_artist_id: review.spotify_artist_id,
+                    artists,
                     cover_url: review.cover_url,
                     total_tracks: normalizedTracks.length,
                     total_duration_ms: review.total_duration_ms

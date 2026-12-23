@@ -1,6 +1,7 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth_store'
+import { useAlbumStore } from '@/stores/albums_store'
 import { useReviewStore } from '@/stores/reviews_store'
 import { downloadAsImage } from '@/utils/export_image'
 import { calculateAverage, getRatingError } from '@/utils/review_scores'
@@ -12,6 +13,7 @@ export function useReviewDetails(exportCardRef) {
     const router = useRouter()
     const authStore = useAuthStore()
     const reviewStore = useReviewStore()
+    const albumStore = useAlbumStore()
 
     const isDeleting = ref(false)
     const isExporting = ref(false)
@@ -27,6 +29,17 @@ export function useReviewDetails(exportCardRef) {
 
     const review = computed(() => reviewStore.currentReview)
     const isLoading = computed(() => reviewStore.isLoading)
+
+    // Álbum guardado antes de a API saber de cada artista: abrir os detalhes dele completa a lista
+    const artists = computed(() => {
+        if (review.value?.artists?.length) return review.value.artists
+        const details = albumStore.pageDetails
+        return (details && details.id === review.value?.spotify_album_id && details.artists) || []
+    })
+    watch(() => review.value?.id, () => {
+        if (!authStore.isAuthenticated || !review.value?.spotify_artist_id || artists.value.length) return
+        albumStore.fetchPageDetails(review.value.spotify_album_id)
+    }, { immediate: true })
 
     const isOwner = computed(() =>
         authStore.user && review.value && authStore.user.id === review.value.user_id
@@ -146,6 +159,7 @@ export function useReviewDetails(exportCardRef) {
 
     return {
         review,
+        artists,
         isLoading,
         isOwner,
         normalizedTracks,
