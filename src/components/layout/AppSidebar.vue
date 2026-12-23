@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
     Headphones,
     PanelLeftClose,
@@ -18,6 +18,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import LoginModal from '@/components/auth/LoginModal.vue'
 import LogoutModal from '@/components/auth/LogoutModal.vue'
 
+const router = useRouter()
 const authStore = useAuthStore()
 const preferencesStore = usePreferencesStore()
 const isLoginModalOpen = ref(false)
@@ -79,7 +80,7 @@ const handleLogoutConfirm = () => {
             :class="preferencesStore.isSidebarOpen ? '' : 'px-2'">
 
             <template v-if="authStore.user">
-                <div v-if="preferencesStore.isSidebarOpen"
+                <div v-if="preferencesStore.isSidebarOpen" @click="router.push({ name: 'me' })" title="Ver meu perfil"
                     class="flex items-center gap-3 bg-gray-100 dark:bg-white/5 p-2 rounded-xl transition-colors hover:bg-gray-200 dark:hover:bg-white/10 cursor-pointer group w-full">
                     <img :src="authStore.user.avatar_url || `https://ui-avatars.com/api/?name=${authStore.user.display_name}&background=1DB954&color=fff`"
                         class="w-9 h-9 rounded-full border border-gray-300 dark:border-gray-600 group-hover:border-primary transition-colors flex-shrink-0"
