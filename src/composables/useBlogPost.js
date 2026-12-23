@@ -47,6 +47,7 @@ export function useBlogPost() {
         const newStatus = post.value.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED'
         try {
             await blogStore.updatePost(post.value.id, { status: newStatus })
+            toastSuccess(newStatus === 'PUBLISHED' ? 'Post publicado.' : 'O post voltou para rascunho.')
         } catch (e) {
             toastError(e.response?.data?.message || 'Erro ao salvar.')
         }

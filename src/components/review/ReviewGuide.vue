@@ -16,7 +16,7 @@ defineEmits(['blog-post'])
             </h3>
             <button v-if="isOwner" @click="$emit('blog-post')"
                 class="text-xs font-medium text-primary hover:underline transition-colors">
-                + Criar post no blog
+                Escrever sobre este disco
             </button>
         </div>
 

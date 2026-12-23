@@ -17,13 +17,10 @@ const router = useRouter()
 const handleClick = (event) => {
     // O nome do autor tem o próprio link
     if (event.target.closest('a')) return
-    router.push({ name: 'blog-post', params: { slug: props.post.slug } })
+    router.push(isDraft.value
+        ? { name: 'blog-edit', params: { id: props.post.id } }
+        : { name: 'blog-post', params: { slug: props.post.slug } })
 }
-
-const excerpt = computed(() => {
-    if (props.post.summary) return props.post.summary
-    return ''
-})
 
 const isDraft = computed(() => props.post.status !== 'PUBLISHED')
 
@@ -67,14 +64,15 @@ const formattedDate = computed(() => formatDate(getPostDate(props.post)))
         <!-- Info -->
         <div class="flex flex-col min-w-0" :class="{ 'flex-1 justify-center': viewMode === 'list' }">
             <h3
-                class="font-bold text-gray-900 dark:text-white truncate"
+                class="font-bold text-gray-900 dark:text-white line-clamp-2 break-words"
                 :class="viewMode === 'grid' ? 'text-base mb-0.5' : 'text-sm mb-0.5'"
             >
                 {{ post.title }}
             </h3>
 
-            <p v-if="excerpt && viewMode === 'grid'" class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">
-                {{ excerpt }}
+            <p v-if="post.excerpt" class="text-sm text-gray-500 dark:text-gray-400 break-words"
+                :class="viewMode === 'grid' ? 'line-clamp-3 mt-1' : 'line-clamp-1'">
+                {{ post.excerpt }}
             </p>
 
             <span v-if="showAuthor" class="text-xs text-gray-500 dark:text-gray-400 truncate mt-1.5">

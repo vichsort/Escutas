@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth_store'
 import { useToast } from '@/composables/useToast'
 import AlbumCuration from '@/components/albums/AlbumCuration.vue'
 import AlbumHeader from '@/components/albums/AlbumHeader.vue'
+import AlbumPosts from '@/components/albums/AlbumPosts.vue'
 import AlbumReviews from '@/components/albums/AlbumReviews.vue'
 import AlbumTrackList from '@/components/albums/AlbumTrackList.vue'
 import CreateReviewModal from '@/components/review/CreateReviewModal.vue'
@@ -51,7 +52,10 @@ const handleReviewSuccess = () => {
             <AlbumHeader :album="album" :community="albumStore.pageCommunity" @rate="isModalOpen = true" />
 
             <div class="mt-8 grid gap-10 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <AlbumReviews />
+                <div class="space-y-10 min-w-0">
+                    <AlbumReviews />
+                    <AlbumPosts :album-id="id" />
+                </div>
 
                 <div class="space-y-8">
                     <AlbumCuration v-if="details?.curation" :album="details" />

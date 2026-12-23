@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChevronLeft, Disc, PenLine } from 'lucide-vue-next'
+import { BookOpen, ChevronLeft, Disc, PenLine } from 'lucide-vue-next'
+import { useAuthStore } from '@/stores/auth_store'
+import { writeAboutRoute } from '@/constants/link_constants'
 import { formatAlbumDuration, getReleaseYear } from '@/utils/formatters'
 import ArtistLinks from '@/components/artists/ArtistLinks.vue'
 import AlbumCommunityScore from '@/components/albums/AlbumCommunityScore.vue'
@@ -16,6 +18,12 @@ const props = defineProps({
 defineEmits(['rate'])
 
 const router = useRouter()
+const authStore = useAuthStore()
+
+const writePost = () => {
+    const { id, name, cover_url: coverUrl } = props.album
+    router.push(writeAboutRoute({ type: 'ALBUM', id, name }, coverUrl))
+}
 
 // Só o que é conhecido: álbum customizado não tem ano, e o resumo não tem faixas
 const details = computed(() => {
@@ -63,10 +71,16 @@ const details = computed(() => {
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <AlbumCommunityScore v-if="community" :community="community" />
 
-                    <BaseButton v-if="album.tracks?.length" @click="$emit('rate')" class="text-sm">
-                        <PenLine :size="16" />
-                        Avaliar
-                    </BaseButton>
+                    <div v-if="authStore.isAuthenticated" class="flex flex-wrap gap-2">
+                        <BaseButton variant="secondary" @click="writePost" class="text-sm">
+                            <BookOpen :size="16" />
+                            Escrever sobre este disco
+                        </BaseButton>
+                        <BaseButton v-if="album.tracks?.length" @click="$emit('rate')" class="text-sm">
+                            <PenLine :size="16" />
+                            Avaliar
+                        </BaseButton>
+                    </div>
                 </div>
             </div>
         </div>

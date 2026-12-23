@@ -1,11 +1,13 @@
 <script setup>
 import { computed, ref, onMounted, watch } from 'vue'
-import { useRoute, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+import { useRoute, useRouter, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { Check, CloudOff, Loader2, TriangleAlert } from 'lucide-vue-next'
+import { useToast } from '@/composables/useToast'
 import { useBlogEditor } from '@/composables/useBlogEditor'
 import { TITLE_MIN } from '@/utils/post_errors'
 import { formatDateTime } from '@/utils/formatters'
 import PostEditor from '@/components/blog/PostEditor.vue'
+import UnpublishModal from '@/components/blog/UnpublishModal.vue'
 import ImageUrlPreview from '@/components/ui/ImageUrlPreview.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -16,11 +18,13 @@ const props = defineProps({
 })
 
 const route = useRoute()
+const router = useRouter()
+const { toastError, toastSuccess } = useToast()
 
 const {
     title, coverImageUrl, editorInstance, isSaving, isPublishing, error, loadError, saveStatus, isLoaded, isReady,
     isPublished, savedPostId, pendingCopy, hasLocalCopy,
-    save, retrySave, handleChange, restoreCopy, discardCopy, saveBeforeLeave, cancelLeave, loadPost, initWithMention
+    save, retrySave, deleteDraft, handleChange, restoreCopy, discardCopy, saveBeforeLeave, cancelLeave, loadPost, initWithMention
 } = useBlogEditor(props.postId)
 
 const STATUS = {
@@ -34,13 +38,14 @@ const STATUS = {
     },
     'local-published': {
         icon: CloudOff,
-        text: 'Alterações guardadas só neste navegador. Elas vão ao ar quando você salvar.'
+        text: 'Alterações guardadas só neste navegador. Elas vão ao ar quando você atualizar.'
     },
     unsaved: {
         icon: TriangleAlert, isProblem: true,
         text: 'Não foi possível guardar o texto neste navegador. Salve antes de sair.'
     }
 }
+const isBusy = computed(() => !isReady.value || isSaving.value || isPublishing.value)
 const status = computed(() => STATUS[saveStatus.value])
 
 // O texto da cópia, sem as marcações, só para a pessoa reconhecer
@@ -64,13 +69,46 @@ onMounted(async () => {
 
     if (props.postId) await loadPost()
 
-    const { mentionType, mentionId, mentionName } = route.query
+    const { mentionType, mentionId, mentionName, cover } = route.query
     if (!mentionType || !mentionId || !mentionName) return
     // Espera a escolha sobre o texto guardado: restaurar troca todo o conteúdo do editor
-    const addMention = () => initWithMention(mentionType, mentionId, mentionName)
+    const addMention = () => initWithMention(mentionType, mentionId, mentionName, cover)
     if (isReady.value) addMention()
     else watch(isReady, addMention, { once: true })
 })
+
+const isDiscardModalOpen = ref(false)
+
+const confirmDiscard = () => {
+    isDiscardModalOpen.value = false
+    discardCopy()
+}
+
+const isUnpublishModalOpen = ref(false)
+
+// O texto na tela vai junto: o que ainda não tinha ido ao ar fica salvo no rascunho
+const confirmUnpublish = async () => {
+    const post = await save('DRAFT')
+    isUnpublishModalOpen.value = false
+    if (post) toastSuccess('O post voltou para rascunho.')
+}
+
+const isDeleteModalOpen = ref(false)
+const isDeleting = ref(false)
+
+const confirmDelete = async () => {
+    isDeleting.value = true
+    try {
+        await deleteDraft()
+        toastSuccess('Rascunho excluído.')
+        router.push({ name: 'blog-my-posts' })
+    } catch (e) {
+        toastError(e.response?.data?.message || 'Erro ao excluir o rascunho.')
+    } finally {
+        isDeleting.value = false
+        isDeleteModalOpen.value = false
+    }
+}
 
 const isLeaveModalOpen = ref(false)
 let answerLeave = null
@@ -112,12 +150,26 @@ defineExpose({ savedPostId })
                 {{ savedPostId ? 'Editar post' : 'Novo post' }}
             </h1>
             <div class="flex flex-wrap items-center gap-2">
-                <BaseButton variant="ghost" :disabled="!isReady || isSaving || isPublishing" @click="save(false)">
-                    {{ isSaving ? 'Salvando...' : isPublished ? 'Salvar alterações' : 'Salvar rascunho' }}
-                </BaseButton>
-                <BaseButton variant="primary" :disabled="!isReady || isSaving || isPublishing" @click="save(true)">
-                    {{ isPublishing ? 'Publicando...' : 'Publicar' }}
-                </BaseButton>
+                <template v-if="isPublished">
+                    <BaseButton variant="ghost" :disabled="isBusy" @click="isUnpublishModalOpen = true">
+                        Voltar para rascunho
+                    </BaseButton>
+                    <BaseButton variant="primary" :disabled="isBusy" @click="save('PUBLISHED')">
+                        {{ isPublishing ? 'Atualizando...' : 'Atualizar' }}
+                    </BaseButton>
+                </template>
+                <template v-else>
+                    <BaseButton v-if="savedPostId" variant="ghost" class="!text-red-600 dark:!text-red-400"
+                        :disabled="isBusy" @click="isDeleteModalOpen = true">
+                        Excluir
+                    </BaseButton>
+                    <BaseButton variant="ghost" :disabled="isBusy" @click="save()">
+                        {{ isSaving ? 'Salvando...' : 'Salvar rascunho' }}
+                    </BaseButton>
+                    <BaseButton variant="primary" :disabled="isBusy" @click="save('PUBLISHED')">
+                        {{ isPublishing ? 'Publicando...' : 'Publicar' }}
+                    </BaseButton>
+                </template>
             </div>
         </div>
 
@@ -158,7 +210,7 @@ defineExpose({ savedPostId })
             <div class="flex flex-wrap gap-2">
                 <BaseButton class="!px-5 !py-2 text-sm" @click="restoreCopy">Restaurar</BaseButton>
                 <BaseButton variant="ghost" class="!px-5 !py-2 text-sm !text-red-600 dark:!text-red-400"
-                    @click="discardCopy">
+                    @click="isDiscardModalOpen = true">
                     Descartar
                 </BaseButton>
             </div>
@@ -180,6 +232,18 @@ defineExpose({ savedPostId })
             <PostEditor ref="postEditorRef" :model-value="''" :on-update="handleChange" @vue:mounted="onEditorReady" />
 
         </div>
+
+        <ConfirmModal :is-open="isDiscardModalOpen" title="Descartar texto"
+            description="O texto guardado neste navegador será apagado. Essa ação não pode ser desfeita. Deseja continuar?"
+            confirm-label="Descartar" variant="danger"
+            @confirm="confirmDiscard" @close="isDiscardModalOpen = false" />
+
+        <UnpublishModal :is-open="isUnpublishModalOpen" :is-loading="isSaving" @confirm="confirmUnpublish"
+            @close="isUnpublishModalOpen = false" />
+
+        <ConfirmModal :is-open="isDeleteModalOpen" :is-loading="isDeleting" title="Excluir rascunho"
+            description="Essa ação não pode ser desfeita. Deseja continuar?" confirm-label="Excluir" variant="danger"
+            @confirm="confirmDelete" @close="isDeleteModalOpen = false" />
 
         <ConfirmModal :is-open="isLeaveModalOpen" title="Sair sem salvar?"
             :description="hasLocalCopy
