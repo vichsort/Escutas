@@ -5,6 +5,7 @@ import BlogMentionDropdown from '@/components/blog/BlogMentionDropdown.vue'
 import searchService from '@/services/search_service'
 
 const SEARCH_DELAY = 300
+const MIN_QUERY = 2
 
 export function useMentionSuggestion() {
     const pluginKey = new PluginKey('blogMention')
@@ -17,14 +18,13 @@ export function useMentionSuggestion() {
 
     return {
         char: '@',
-        minLength: 1,
         pluginKey,
 
-        // Devolve null quando não houve busca, ou ela falhou ou foi descartada, que é diferente de não ter resultado
+        // Devolve { status, results }, para o menu explicar cada caso, ou null se a busca foi descartada
         items: ({ query, editor }) => {
             clearTimeout(searchTimeout)
             finishSearch?.(null)
-            if (!query || query.length < 2) return null
+            if (query.length < MIN_QUERY) return { status: 'short', results: [] }
 
             return new Promise((resolve) => {
                 // Depois de encerrada, a resposta atrasada desta busca não tem mais efeito
@@ -37,9 +37,9 @@ export function useMentionSuggestion() {
                 searchTimeout = setTimeout(async () => {
                     if (!isActive(editor)) return finish(null)
                     try {
-                        finish((await searchService.quickSearch(query)) ?? [])
+                        finish({ status: 'done', results: (await searchService.quickSearch(query)) ?? [] })
                     } catch {
-                        finish(null)
+                        finish({ status: 'failed', results: [] })
                     }
                 }, SEARCH_DELAY)
             })
@@ -61,14 +61,17 @@ export function useMentionSuggestion() {
                 if (finishSearch || !isActive(props.editor)) return
                 if (!props.items) return close()
 
+                const { status, results } = props.items
+                const menuProps = { ...props, items: results, status }
+
                 if (component) {
-                    component.updateProps(props)
+                    component.updateProps(menuProps)
                     popup.setProps({ getReferenceClientRect: props.clientRect })
                     return
                 }
 
                 component = new VueRenderer(BlogMentionDropdown, {
-                    props,
+                    props: menuProps,
                     editor: props.editor
                 })
 
@@ -89,7 +92,10 @@ export function useMentionSuggestion() {
                 onStart: show,
 
                 // Escolher um item durante a espera troca todo o texto já digitado
-                onBeforeUpdate: ({ command }) => component?.updateProps({ command }),
+                onBeforeUpdate: ({ command, query }) => component?.updateProps({
+                    command,
+                    ...(query.length >= MIN_QUERY && !component.props.items.length && { status: 'searching' })
+                }),
 
                 onUpdate: show,
 

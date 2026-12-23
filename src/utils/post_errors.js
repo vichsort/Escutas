@@ -1,5 +1,5 @@
 // Limites do título em PostCreate/PostUpdate, na API
-const TITLE_MIN = 5
+export const TITLE_MIN = 5
 const TITLE_MAX = 255
 
 /**
@@ -11,6 +11,7 @@ export function postErrorMessage(data) {
         const field = loc?.[0]
         if (field === 'title' && type === 'string_too_short') return `O título precisa ter pelo menos ${TITLE_MIN} caracteres.`
         if (field === 'title' && type === 'string_too_long') return `O título pode ter no máximo ${TITLE_MAX} caracteres.`
+        if (field === 'cover_image_url' && type === 'string_too_long') return 'O endereço da capa é longo demais (máximo de 500 caracteres).'
         if (field === 'mentions') return 'Uma das menções é inválida. Remova-a e tente de novo.'
     }
     return data?.message

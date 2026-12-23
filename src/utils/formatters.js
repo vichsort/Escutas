@@ -85,6 +85,14 @@ export function formatShortDate(dateString) {
 }
 
 /**
+ * Formata data e hora como dd/mm/aaaa, hh:mm
+ */
+export function formatDateTime(dateString) {
+    if (!dateString) return ''
+    return new Date(dateString).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: TIME_ZONE })
+}
+
+/**
  * Mês (1-12) e ano de uma data em Brasília; sem argumento, os atuais
  */
 export function getMonthYear(date = new Date()) {
