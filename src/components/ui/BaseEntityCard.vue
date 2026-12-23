@@ -1,16 +1,21 @@
 <script setup>
-defineProps({
+const props = defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: '' },
     imageUrl: { type: String, default: null },
-    isRound: { type: Boolean, default: false }
+    isRound: { type: Boolean, default: false },
+    isClickable: { type: Boolean, default: true }
 })
 
-defineEmits(['click'])
+const emit = defineEmits(['click'])
+
+const handleClick = () => {
+    if (props.isClickable) emit('click')
+}
 </script>
 
 <template>
-    <div class="group flex flex-col gap-3 w-full cursor-pointer" @click="$emit('click')">
+    <div class="flex flex-col gap-3 w-full" :class="{ 'group cursor-pointer': isClickable }" @click="handleClick">
 
         <div class="relative aspect-square overflow-hidden shadow-sm group-hover:shadow-xl transition-all duration-300"
             :class="isRound ? 'rounded-full' : 'rounded-2xl'">
@@ -35,6 +40,7 @@ defineEmits(['click'])
             <p v-if="subtitle" class="text-sm text-gray-500 dark:text-gray-400 w-full truncate" :title="subtitle">
                 {{ subtitle }}
             </p>
+            <slot name="footer" />
         </div>
 
     </div>

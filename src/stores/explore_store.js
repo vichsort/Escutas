@@ -7,80 +7,55 @@ export const useExploreStore = defineStore('explore', () => {
     const hallOfFame = ref([])
     const globalFeed = ref([])
     const topReviewers = ref([])
+    // Aclamados que o usuário ainda não avaliou
+    const bubbleAlbums = ref([])
 
-    const isLoading = ref({
-        trending: false,
-        fame: false,
-        feed: false,
-        reviewers: false
-    })
-    const error = ref(null)
+    // Um por bloco: a falha de um não aparece nos outros nem passa por lista vazia
+    const isLoading = ref({ trending: false, fame: false, feed: false, reviewers: false, bubble: false })
+    const error = ref({ trending: null, fame: null, feed: null, reviewers: null, bubble: null })
 
-    async function fetchTrending() {
-        isLoading.value.trending = true
+    // Ao atualizar, a lista atual continua na tela até a nova chegar
+    async function load(block, list, request, message) {
+        isLoading.value[block] = true
+        error.value[block] = null
         try {
-            trendingAlbums.value = await exploreService.getTrendingAlbums()
+            list.value = await request()
         } catch (err) {
-            console.error('Erro ao buscar trending:', err)
-            error.value = 'Falha ao carregar álbuns em alta.'
+            console.error(message, err)
+            error.value[block] = message
         } finally {
-            isLoading.value.trending = false
+            isLoading.value[block] = false
         }
     }
 
-    async function fetchHallOfFame() {
-        isLoading.value.fame = true
-        try {
-            hallOfFame.value = await exploreService.getHallOfFame()
-        } catch (err) {
-            console.error('Erro ao buscar hall of fame:', err)
-        } finally {
-            isLoading.value.fame = false
-        }
-    }
+    const fetchTrending = () =>
+        load('trending', trendingAlbums, exploreService.getTrendingAlbums, 'Não foi possível carregar os álbuns em alta.')
 
-    async function fetchGlobalFeed() {
-        isLoading.value.feed = true
-        try {
-            globalFeed.value = await exploreService.getGlobalFeed()
-        } catch (err) {
-            console.error('Erro ao buscar feed global:', err)
-        } finally {
-            isLoading.value.feed = false
-        }
-    }
+    const fetchHallOfFame = () =>
+        load('fame', hallOfFame, exploreService.getHallOfFame, 'Não foi possível carregar o hall da fama.')
 
-    async function fetchTopReviewers() {
-        isLoading.value.reviewers = true
-        try {
-            topReviewers.value = await exploreService.getTopReviewers()
-        } catch (err) {
-            console.error('Erro ao buscar top reviewers:', err)
-        } finally {
-            isLoading.value.reviewers = false
-        }
-    }
+    const fetchGlobalFeed = () =>
+        load('feed', globalFeed, exploreService.getGlobalFeed, 'Não foi possível carregar as reviews recentes.')
 
-    async function fetchExploreDashboard() {
-        await Promise.allSettled([
-            fetchTrending(),
-            fetchHallOfFame(),
-            fetchGlobalFeed(),
-            fetchTopReviewers()
-        ])
-    }
+    const fetchTopReviewers = () =>
+        load('reviewers', topReviewers, exploreService.getTopReviewers, 'Não foi possível carregar os top avaliadores.')
+
+    // Só com login
+    const fetchBubble = () =>
+        load('bubble', bubbleAlbums, exploreService.getBubble, 'Não foi possível carregar os álbuns aclamados.')
 
     return {
         trendingAlbums,
         hallOfFame,
         globalFeed,
         topReviewers,
+        bubbleAlbums,
         isLoading,
         error,
         fetchTrending,
         fetchHallOfFame,
         fetchGlobalFeed,
         fetchTopReviewers,
-        fetchExploreDashboard
+        fetchBubble
     }
 })

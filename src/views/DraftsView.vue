@@ -53,7 +53,7 @@ const preferences = usePreferencesStore()
         </p>
       </div>
       <button
-        @click="router.push('/')"
+        @click="router.push({ name: 'explore' })"
         class="mt-4 px-6 py-2 bg-primary text-black font-bold rounded-full hover:scale-105 transition-transform"
       >
         Explorar Álbuns

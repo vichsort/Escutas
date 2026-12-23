@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth_store'
 import { Search, Disc } from 'lucide-vue-next'
 import { useSearch } from '@/composables/useSearch'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -11,6 +12,7 @@ import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 
 const router = useRouter()
+const authStore = useAuthStore()
 
 const { 
     query, 
@@ -45,7 +47,7 @@ const handleUserClick = (user) => {
             <div>
                 <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
                     <Search class="text-primary" />
-                    Explorar
+                    Buscar
                 </h1>
                 <p class="text-gray-500 dark:text-gray-400 mt-2">
                     Encontre o álbum perfeito para sua próxima review, descubra novos artistas ou veja o perfil de outras pessoas.
@@ -71,7 +73,14 @@ const handleUserClick = (user) => {
 
         <section>
             
-            <EmptyState v-if="!query || query.length < 2">
+            <EmptyState v-if="!authStore.isAuthenticated">
+                <template #icon>
+                    <Disc :size="64" class="text-gray-300 dark:text-gray-700" />
+                </template>
+                Entre com o Spotify para buscar álbuns, artistas e pessoas.
+            </EmptyState>
+
+            <EmptyState v-else-if="!query || query.length < 2">
                 <template #icon>
                     <Disc :size="64" class="text-gray-300 dark:text-gray-700" />
                 </template>

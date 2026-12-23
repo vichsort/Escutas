@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { TIER_CONFIG } from '@/constants/review_constants'
 import { Disc, Lock } from 'lucide-vue-next'
 import { formatShortDate } from '@/utils/formatters'
@@ -21,6 +21,11 @@ const props = defineProps({
   showAuthor: {
     type: Boolean,
     default: false
+  },
+  // No feed: o álbum, quem escreveu e um trecho do texto
+  showAlbumAndAuthor: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -29,7 +34,7 @@ const router = useRouter()
 const tierStyle = computed(() => TIER_CONFIG[props.review.tier] ?? null)
 
 const handleClick = (event) => {
-  // O nome do autor tem o próprio link
+  // O nome do autor e, no feed, o do álbum têm o próprio link
   if (event.target.closest('a')) return
   router.push({ name: 'review-details', params: { id: props.review.id } })
 }
@@ -105,12 +110,24 @@ const handleClick = (event) => {
         class="font-bold text-gray-900 dark:text-white truncate"
         :class="[viewMode === 'grid' ? 'text-base mb-0.5' : 'text-sm mb-0.5']"
       >
-        {{ review.album_name }}
+        <RouterLink v-if="showAlbumAndAuthor" :to="{ name: 'album', params: { id: review.spotify_album_id } }"
+          class="hover:underline">{{ review.album_name }}</RouterLink>
+        <template v-else>{{ review.album_name }}</template>
       </h3>
 
       <span class="text-sm text-gray-500 dark:text-gray-400 truncate">
         {{ review.artist_name }}
       </span>
+
+      <template v-if="showAlbumAndAuthor">
+        <span class="text-xs text-gray-500 dark:text-gray-400 truncate">
+          por <AuthorLink :author="review.author" class="font-bold text-gray-900 dark:text-white" />
+          · {{ formatShortDate(review.created_at) }}
+        </span>
+        <p v-if="review.review_text" class="mt-1 text-sm text-gray-600 dark:text-gray-300 line-clamp-2 break-words">
+          {{ review.review_text }}
+        </p>
+      </template>
     </div>
 
     <!-- Tier + score (list) -->

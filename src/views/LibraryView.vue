@@ -64,7 +64,7 @@ onMounted(() => {
                     Nenhum resultado encontrado para os filtros atuais.
                 </span>
                 <span v-else>
-                    Sua biblioteca está vazia. Vá em "Explorar" para começar!
+                    Sua biblioteca está vazia. Vá em "Buscar" para começar!
                 </span>
             </EmptyState>
 

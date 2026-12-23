@@ -1,16 +1,31 @@
 import { ref, computed, watch } from 'vue'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth_store'
 import { useAlbumStore } from '@/stores/albums_store'
 import { useArtistStore } from '@/stores/artists_store'
 import { useUserStore } from '@/stores/users_store'
 
+const DEFAULT_FILTERS = ['album'] // Padrão: começa buscando por álbuns
+const FILTERS = ['album', 'artist', 'user']
+
 export function useSearch() {
+    const route = useRoute()
+    const router = useRouter()
+    const authStore = useAuthStore()
     const albumStore = useAlbumStore()
     const artistStore = useArtistStore()
     const userStore = useUserStore()
 
+    // A busca fica na URL (?q=...&in=album,artist), para voltar igual da página do álbum
+    const textFromUrl = () => String(route.query.q ?? '')
+    const filtersFromUrl = () => {
+        const filters = String(route.query.in ?? '').split(',').filter(filter => FILTERS.includes(filter))
+        return filters.length ? filters : DEFAULT_FILTERS
+    }
+
     // busca
-    const query = ref('')
-    const activeFilters = ref(['album']) // Padrão: começa buscando por álbuns
+    const query = ref(textFromUrl())
+    const activeFilters = ref(filtersFromUrl())
 
     // loading
     // É true se qualquer uma das stores estiver buscando no momento
@@ -48,46 +63,61 @@ export function useSearch() {
         return results
     })
 
+    const runSearch = () => {
+        const text = query.value
+        // A busca exige login: para o visitante, o 401 o mandaria para a home
+        const canSearch = authStore.isAuthenticated && text.length >= 2
+
+        const stores = { album: albumStore, artist: artistStore, user: userStore }
+        for (const [filter, store] of Object.entries(stores)) {
+            if (canSearch && activeFilters.value.includes(filter)) store.search(text)
+            else store.searchResults = [] // Limpa se desmarcou ou apagou o texto
+        }
+    }
+
+    const saveToUrl = () => {
+        const filters = activeFilters.value.join(',')
+        router.replace({
+            query: {
+                ...(query.value && { q: query.value }),
+                ...(filters !== DEFAULT_FILTERS.join(',') && { in: filters })
+            }
+        })
+    }
+
     // Observador com Debounce (O coração do motor)
     let searchTimeout = null
-    
-    watch([query, activeFilters], ([newQuery, newFilters]) => {
+
+    watch([query, activeFilters], () => {
+        // A mudança veio da própria URL: já foi buscada
+        if (query.value === textFromUrl() && activeFilters.value.join() === filtersFromUrl().join()) return
         clearTimeout(searchTimeout)
-        
-        // Se a busca tiver menos de 2 letras, aborta e limpa os resultados
-        if (!newQuery || newQuery.length < 2) {
-            albumStore.searchResults = []
-            artistStore.searchResults = []
-            userStore.searchResults = []
-            return
-        }
+
+        // Se a busca tiver menos de 2 letras, limpa os resultados na hora
+        if (query.value.length < 2) runSearch()
 
         // Aguarda 500ms de inatividade antes de bater na API
         searchTimeout = setTimeout(() => {
-            
-            // busca de Álbuns
-            if (newFilters.includes('album')) {
-                albumStore.search(newQuery)
-            } else {
-                albumStore.searchResults = [] // Limpa se desmarcou
-            }
-
-            // busca de Artistas
-            if (newFilters.includes('artist')) {
-                artistStore.search(newQuery)
-            } else {
-                artistStore.searchResults = [] // Limpa se desmarcou
-            }
-
-            // busca de Pessoas
-            if (newFilters.includes('user')) {
-                userStore.search(newQuery)
-            } else {
-                userStore.searchResults = [] // Limpa se desmarcou
-            }
-            
+            saveToUrl()
+            if (query.value.length >= 2) runSearch()
         }, 500)
     })
+
+    // "Buscar" no menu, com a tela já aberta, volta para a busca vazia
+    watch(() => route.query, () => {
+        if (route.name !== 'search') return
+        if (query.value === textFromUrl() && activeFilters.value.join() === filtersFromUrl().join()) return
+        clearTimeout(searchTimeout)
+        query.value = textFromUrl()
+        activeFilters.value = filtersFromUrl()
+        runSearch()
+    })
+
+    // Sem isto, a espera terminaria no meio da troca de tela e a cancelaria
+    onBeforeRouteLeave(() => clearTimeout(searchTimeout))
+
+    // Ao abrir a tela: busca o que está na URL ou limpa o que sobrou da vez anterior
+    runSearch()
 
     return {
         query,

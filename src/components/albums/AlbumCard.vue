@@ -23,5 +23,9 @@ defineEmits(['click'])
                 <Check :size="14" class="text-black" stroke-width="3" />
             </div>
         </template>
+
+        <template #footer>
+            <slot name="footer" />
+        </template>
     </BaseEntityCard>
 </template>
