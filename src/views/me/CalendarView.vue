@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth_store'
 import { getMonthYear } from '@/utils/formatters'
 import { getUserName } from '@/utils/users'
 import CalendarYear from '@/components/me/CalendarYear.vue'
+import CalendarActions from '@/components/me/CalendarActions.vue'
 import { ChevronLeft } from 'lucide-vue-next'
 
 const props = defineProps({
@@ -55,14 +56,17 @@ watch([month, year], fetch)
             <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-organic-spin" />
         </div>
 
-        <CalendarYear
-            v-else
-            :month="month"
-            :year="year"
-            :calendar="userStore.currentCalendar || {}"
-            @update:month="month = $event"
-            @update:year="year = $event"
-        />
+        <template v-else>
+            <CalendarYear
+                :month="month"
+                :year="year"
+                :calendar="userStore.currentCalendar || {}"
+                @update:month="month = $event"
+                @update:year="year = $event"
+            />
+
+            <CalendarActions v-if="!id" :month="month" :year="year" :calendar="userStore.currentCalendar || {}" />
+        </template>
 
     </div>
 </template>

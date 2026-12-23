@@ -7,7 +7,6 @@ import UserHeader from '@/components/me/UserHeader.vue'
 import UserStats from '@/components/me/UserStats.vue'
 import PlatinumPreview from '@/components/me/PlatinumPreview.vue'
 import CalendarPreview from '@/components/me/CalendarPreview.vue'
-import WrappedLink from '@/components/me/WrappedLink.vue'
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
@@ -43,8 +42,6 @@ onMounted(() => {
             <PlatinumPreview :platinums="userStore.currentPlatinums" />
 
             <CalendarPreview :calendar="userStore.currentCalendar || {}" />
-
-            <WrappedLink />
 
         </template>
 

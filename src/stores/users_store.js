@@ -29,6 +29,8 @@ export const useUserStore = defineStore('users', () => {
     // De quem são os dados de perfil acima. Ao trocar de pessoa, os da anterior saem da tela,
     // e a resposta dela que ainda chegar é descartada.
     let profileOwner = null
+    // Última busca do calendário: ao trocar de mês depressa, a resposta atrasada é descartada
+    let calendarRequest = 0
 
     function switchProfile(userParam) {
         if (userParam === profileOwner) return
@@ -102,14 +104,18 @@ export const useUserStore = defineStore('users', () => {
 
     async function fetchUserCalendar(userParam, month, year) {
         switchProfile(userParam)
+        const request = ++calendarRequest
+        const isCurrent = () => userParam === profileOwner && request === calendarRequest
         isLoading.value.calendar = true
         try {
             const data = await userService.getUserCalendar(userParam, month, year)
-            if (userParam === profileOwner) currentCalendar.value = data
+            if (isCurrent()) currentCalendar.value = data
         } catch (err) {
             console.error('Erro ao buscar calendário:', err)
+            // Sem isto, ficaria na tela o mês anterior
+            if (isCurrent()) currentCalendar.value = null
         } finally {
-            if (userParam === profileOwner) isLoading.value.calendar = false
+            if (isCurrent()) isLoading.value.calendar = false
         }
     }
 

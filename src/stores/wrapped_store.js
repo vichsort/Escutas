@@ -5,7 +5,6 @@ import wrappedService from '@/services/wrapped_service'
 const keyOf = (month, year) => `${year}-${month}`
 const emptyEntry = () => ({
     wrapped: null, // situação do mês na API
-    postAction: null, // CREATED | UPDATED | KEPT, da última geração feita aqui
     isLoading: false,
     isGenerating: false,
     loadError: null,
@@ -55,11 +54,8 @@ export const useWrappedStore = defineStore('wrapped', () => {
         entry.isGenerating = true
         entry.loadError = null
         entry.generateError = null
-        entry.postAction = null
         try {
-            const { post_action, ...wrapped } = await wrappedService.generateMonthlyWrapped(month, year)
-            entry.wrapped = wrapped
-            entry.postAction = post_action
+            entry.wrapped = await wrappedService.generateMonthlyWrapped(month, year)
         } catch (err) {
             console.error('Erro ao gerar o Wrapped:', err)
             entry.isGenerating = false

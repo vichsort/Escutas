@@ -20,7 +20,6 @@ const MeIndex = () => import('@/views/me/Index.vue')
 const MeCalendar = () => import('@/views/me/CalendarView.vue')
 const MePlatinums = () => import('@/views/me/PlatinumsView.vue')
 const MeTierlist = () => import('@/views/me/TierlistView.vue')
-const MeWrapped = () => import('@/views/me/WrappedView.vue')
 const UserProfile = () => import('@/views/users/ProfileView.vue')
 
 // O próprio perfil fica em /me, com os textos e atalhos do dono
@@ -57,7 +56,8 @@ const router = createRouter({
         { path: '/me/calendar', name: 'me-calendar', component: MeCalendar, meta: { requiresAuth: true } },
         { path: '/me/platinums', name: 'me-platinums', component: MePlatinums, meta: { requiresAuth: true } },
         { path: '/me/tierlist', name: 'me-tierlist', component: MeTierlist, meta: { requiresAuth: true } },
-        { path: '/me/wrapped', name: 'me-wrapped', component: MeWrapped, meta: { requiresAuth: true } },
+        // Endereço antigo: o wrapped agora é gerado no calendário
+        { path: '/me/wrapped', redirect: () => ({ name: 'me-calendar', query: {} }) },
         { path: '/users/:id', name: 'user', component: UserProfile, props: true, beforeEnter: ownProfileTo('me'), meta: { requiresAuth: true } },
         { path: '/users/:id/calendar', name: 'user-calendar', component: MeCalendar, props: true, beforeEnter: ownProfileTo('me-calendar'), meta: { requiresAuth: true } },
         { path: '/users/:id/platinums', name: 'user-platinums', component: MePlatinums, props: true, beforeEnter: ownProfileTo('me-platinums'), meta: { requiresAuth: true } },
