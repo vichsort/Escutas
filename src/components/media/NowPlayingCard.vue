@@ -22,7 +22,7 @@ defineEmits(['rate'])
 
         <div class="text-center md:text-left">
             <span class="text-xs font-bold text-primary uppercase tracking-wider mb-1 block">
-                Ouvindo agora
+                {{ track.is_playing ? 'Ouvindo agora' : 'Pausado' }}
             </span>
             <h2 class="text-xl font-bold text-gray-900 dark:text-white leading-tight">
                 {{ track.track_name }}
@@ -36,7 +36,7 @@ defineEmits(['rate'])
             <button @click="$emit('rate')"
                 class="bg-primary text-white px-5 py-2.5 rounded-full font-bold text-sm hover:scale-105 transition-transform flex items-center gap-2 shadow-sm shadow-primary/20">
                 <PenTool :size="16" />
-                Avaliar Álbum
+                Avaliar
             </button>
         </div>
 

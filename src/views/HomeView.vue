@@ -22,6 +22,12 @@ const nowPlaying = computed(() => meStore.nowPlaying)
 const suggestions = computed(() => meStore.suggestions)
 
 onMounted(async () => {
+  // Visitante: as duas rotas exigem login
+  if (!authStore.isAuthenticated) {
+    isPageLoading.value = false
+    return
+  }
+
   try {
     isPageLoading.value = true
 
