@@ -5,12 +5,10 @@ import artistService from '@/services/artist_service'
 export const useArtistStore = defineStore('artists', () => {
     const searchResults = ref([])
     const currentDiscography = ref(null)
-    const currentProgress = ref(null)
 
     const isLoading = ref({
         search: false,
-        discography: false,
-        progress: false
+        discography: false
     })
     const error = ref(null)
 
@@ -35,6 +33,8 @@ export const useArtistStore = defineStore('artists', () => {
     async function fetchDiscography(artistId) {
         isLoading.value.discography = true
         error.value = null
+        // O artista anterior não fica na tela enquanto este carrega
+        if (currentDiscography.value?.artist.id !== artistId) currentDiscography.value = null
         try {
             currentDiscography.value = await artistService.getArtistDiscography(artistId)
             return currentDiscography.value
@@ -46,28 +46,12 @@ export const useArtistStore = defineStore('artists', () => {
         }
     }
 
-    async function fetchPlatinumProgress(artistId) {
-        isLoading.value.progress = true
-        error.value = null
-        try {
-            currentProgress.value = await artistService.getPlatinumProgress(artistId)
-            return currentProgress.value
-        } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao carregar progresso de platina'
-            throw err
-        } finally {
-            isLoading.value.progress = false
-        }
-    }
-
     return {
         searchResults,
         currentDiscography,
-        currentProgress,
         isLoading,
         error,
         search,
-        fetchDiscography,
-        fetchPlatinumProgress
+        fetchDiscography
     }
 })

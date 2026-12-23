@@ -16,26 +16,20 @@ const route = useRoute()
 const authStore = useAuthStore()
 const userStore = useUserStore()
 
-const recentReviews = computed(() => {
-    return userStore.currentReviews?.items || userStore.currentReviews?.data || []
-})
-const isLoading = computed(() => userStore.isLoading.reviews)
-
-const fetchSidebarReviews = () => {
-    userStore.fetchUserReviews('me', { page: 1, per_page: 5 })
-}
+const recentReviews = computed(() => userStore.recentReviews || [])
+const isLoading = computed(() => userStore.isLoading.recentReviews)
 
 onMounted(() => {
     if (authStore.user) {
-        fetchSidebarReviews()
+        userStore.fetchRecentReviews()
     }
 })
 
 watch(() => authStore.user, (newUser) => {
     if (newUser) {
-        fetchSidebarReviews()
+        userStore.fetchRecentReviews()
     } else {
-        userStore.currentReviews = null
+        userStore.recentReviews = null
     }
 })
 </script>

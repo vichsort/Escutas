@@ -2,6 +2,10 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useBlogPost } from '@/composables/useBlogPost'
+import { formatShortDate, getPostDate } from '@/utils/formatters'
+import AuthorLink from '@/components/users/AuthorLink.vue'
+import InteractionSection from '@/components/interactions/InteractionSection.vue'
+import PostContent from '@/components/blog/PostContent.vue'
 import BlogMentionChip from '@/components/blog/BlogMentionChip.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -47,7 +51,7 @@ const confirmDelete = async () => {
             <div class="mb-6">
                 <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ post.title }}</h1>
                 <p class="text-sm text-gray-400">
-                    {{ post.author?.display_name }} · {{ new Date(post.created_at).toLocaleDateString('pt-BR') }}
+                    <AuthorLink :author="post.author" /> · {{ formatShortDate(getPostDate(post)) }}
                 </p>
             </div>
 
@@ -61,8 +65,7 @@ const confirmDelete = async () => {
             </div>
 
             <!-- Corpo -->
-            <div class="prose prose-sm dark:prose-invert max-w-none text-gray-800 dark:text-gray-200"
-                v-html="post.content" />
+            <PostContent :html="post.content" :mentions="post.mentions" />
 
             <!-- Menções -->
             <div v-if="post.mentions?.length" class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
@@ -71,6 +74,10 @@ const confirmDelete = async () => {
                     <BlogMentionChip v-for="mention in post.mentions" :key="mention.target_id" :mention="mention" />
                 </div>
             </div>
+
+            <!-- Até a busca começar, a store ainda tem o post da tela anterior -->
+            <InteractionSection v-if="post.slug === route.params.slug" target-type="POST" :target-id="post.id"
+                class="mt-8" />
 
         </template>
 

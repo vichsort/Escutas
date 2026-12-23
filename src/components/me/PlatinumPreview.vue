@@ -5,7 +5,8 @@ import { Trophy } from 'lucide-vue-next'
 import PlatinumArtistCard from '@/components/me/PlatinumArtistCard.vue'
 
 const props = defineProps({
-    platinums: { type: Array, default: () => [] }
+    platinums: { type: Array, default: () => [] },
+    userId: { type: String, default: null } // sem valor, é o perfil do próprio usuário
 })
 
 const router = useRouter()
@@ -23,7 +24,8 @@ const preview = computed(() => props.platinums.slice(0, 3))
                 </h3>
                 <span class="text-xs text-gray-400">({{ platinums.length }})</span>
             </div>
-            <button v-if="platinums.length > 3" @click="router.push({ name: 'me-platinums' })"
+            <button v-if="platinums.length > 3"
+                @click="router.push(userId ? { name: 'user-platinums', params: { id: userId } } : { name: 'me-platinums' })"
                 class="text-xs font-medium text-primary hover:underline transition-colors">
                 Ver todas
             </button>

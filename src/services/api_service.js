@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { getActivePinia } from 'pinia';
+import { useToastStore } from '@/stores/toast_store';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -28,6 +30,11 @@ api.interceptors.response.use(
             if (window.location.pathname !== '/') {
                 window.location.href = '/'
             }
+        }
+
+        // Limite de requisições: avisa aqui, para todas as rotas (menos as chamadas em segundo plano, com silent)
+        if (error.response?.status === 429 && !error.config?.silent && getActivePinia()) {
+            useToastStore().add(error.response.data?.message || 'Você está indo rápido demais! Tente de novo em instantes.')
         }
         return Promise.reject(error)
     }

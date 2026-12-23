@@ -7,7 +7,6 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import ReviewLayout from '@/layouts/ReviewLayout.vue'
 import { useAuthStore } from '@/stores/auth_store'
 import { usePreferencesStore } from '@/stores/preferences_store'
-import { Sun, Moon } from 'lucide-vue-next'
 
 const authStore = useAuthStore()
 
@@ -16,7 +15,7 @@ onMounted(() => {
 })
 
 const route = useRoute()
-const preferencesStore = usePreferencesStore()
+usePreferencesStore() // aplica o tema em todas as telas
 
 const layouts = {
   review: ReviewLayout,
@@ -38,15 +37,6 @@ watch(
   <GlobalLoader />
 
   <component :is="currentLayout">
-    <!-- obs. isso aqui vai sair daqui logo com a página de config -->
-    <template #header-actions>
-      <button @click="preferencesStore.toggleTheme()"
-        class="p-2 rounded-full bg-white dark:bg-surfaceDark shadow-sm hover:scale-105 transition-transform">
-        <Moon v-if="!preferencesStore.isDark" :size="20" class="text-gray-800" />
-        <Sun v-else :size="20" class="text-yellow-400" />
-      </button>
-    </template>
-
     <RouterView />
   </component>
 </template>

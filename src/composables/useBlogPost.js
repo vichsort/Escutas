@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth_store'
 import { useBlogStore } from '@/stores/blog_store'
 import { MENTION_ROUTES } from '@/constants/link_constants'
+import { deleteCopy, listCopies } from '@/utils/post_copies'
 import { useToast } from '@/composables/useToast'
 
 export function useBlogPost() {
@@ -31,9 +32,11 @@ export function useBlogPost() {
     const handleDelete = async () => {
         if (!post.value) return
         try {
-            await blogStore.deletePost(post.value.id)
+            const { id } = post.value
+            await blogStore.deletePost(id)
+            listCopies(authStore.user?.id, id).forEach(copy => deleteCopy(authStore.user?.id, copy.id))
             toastSuccess('Post deletado.')
-            router.push('/blog')
+            router.push({ name: 'blog-my-posts' })
         } catch (e) {
             toastError(e.response?.data?.message || 'Erro ao deletar post.')
         }

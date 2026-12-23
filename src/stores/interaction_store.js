@@ -2,131 +2,190 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import interactionService from '@/services/interaction_service'
 
+const COMMENTS_PER_PAGE = 10
+
+const emptyComments = () => ({ items: [], total: 0, next_cursor: null, loaded: false })
+const noLoading = () => ({ comments: false, more: false, votes: false, send: false, vote: false })
+const noErrors = () => ({ comments: null, more: null, votes: null })
+const keyOf = (type, id) => `${type}:${id}`
+
+// Comentários e votos da review ou do post que está na tela
 export const useInteractionStore = defineStore('interactions', () => {
-    const currentComments = ref({
-        items: [],
-        page: 1,
-        per_page: 10,
-        total: 0,
-        has_next: false
-    })
+    const target = ref(null) // { type: 'REVIEW' | 'POST', id }
+    const comments = ref(emptyComments())
+    const votes = ref(null) // { upvotes, downvotes, score, user_vote: 1 | -1 | null }
 
-    // Estado de Votos (Mapeado por ID para funcionar bem em listas/feeds)
-    // Ex: { "uuid-da-review-1": { upvotes: 10, downvotes: 2, total: 8 }, ... }
-    const voteCounts = ref({})
+    // Texto ainda não enviado, por alvo: a tela recria o bloco ao recarregar a review
+    const drafts = ref({})
 
-    const isLoading = ref({
-        comments: false,
-        action: false
-    })
-    const error = ref(null)
+    // Ids dos comentários com voto em andamento: um não trava os outros
+    const votingComments = ref(new Set())
 
-    async function fetchComments(targetType, targetId, page = 1, perPage = 10, reset = false) {
-        if (reset) {
-            currentComments.value.items = []
-        }
-        
+    // Cada ação tem o próprio estado, para uma não travar a outra nem mostrar o erro dela.
+    // Falha ao enviar, votar ou excluir sobe para quem chamou.
+    const isLoading = ref(noLoading())
+    const error = ref(noErrors())
+
+    // Muda a cada alvo aberto: descarta a resposta que chega depois da troca de tela
+    let session = 0
+    // Muda a cada busca da primeira página
+    let commentsRequest = 0
+
+    function open(type, id) {
+        session++
+        target.value = { type, id }
+        comments.value = emptyComments()
+        votes.value = null
+        isLoading.value = noLoading()
+        error.value = noErrors()
+        votingComments.value = new Set()
+        return Promise.all([fetchComments(), fetchVotes()])
+    }
+
+    async function fetchComments() {
+        const request = ++commentsRequest
+        const { type, id } = target.value
         isLoading.value.comments = true
-        error.value = null
+        error.value.comments = null
         try {
-            const data = await interactionService.getComments(targetType, targetId, page, perPage)
-            
-            const newItems = data.items || data.data || []
-            if (reset) {
-                currentComments.value.items = newItems
-            } else {
-                currentComments.value.items = [...currentComments.value.items, ...newItems]
-            }
-            
-            currentComments.value.page = page
-            currentComments.value.per_page = perPage
-            currentComments.value.total = data.total_items || data.total || currentComments.value.items.length
-            currentComments.value.has_next = page < (data.total_pages || data.pages || 1)
+            const { data, meta } = await interactionService.getComments(type, id, { perPage: COMMENTS_PER_PAGE })
+            if (request !== commentsRequest) return
+            comments.value = { items: data, total: meta.total_items, next_cursor: meta.next_cursor, loaded: true }
         } catch (err) {
             console.error('Erro ao buscar comentários:', err)
-            error.value = 'Falha ao carregar comentários.'
+            if (request === commentsRequest) error.value.comments = 'Falha ao carregar os comentários.'
         } finally {
-            isLoading.value.comments = false
+            if (request === commentsRequest) isLoading.value.comments = false
         }
     }
 
-    async function addComment(payload) {
-        isLoading.value.action = true
-        error.value = null
+    // Continua do último recebido, e não de um número de página, que desloca ao comentar ou excluir
+    async function fetchMoreComments() {
+        const cursor = comments.value.next_cursor
+        if (!cursor || isLoading.value.more) return
+        const current = session
+        const { type, id } = target.value
+        const totalBefore = comments.value.total
+        isLoading.value.more = true
+        error.value.more = null
         try {
-            const newComment = await interactionService.createComment(payload)
-            currentComments.value.items.unshift(newComment)
-            currentComments.value.total += 1
-            return newComment
+            const { data, meta } = await interactionService.getComments(type, id, { perPage: COMMENTS_PER_PAGE, cursor })
+            if (current !== session) return
+            const { items, total } = comments.value
+            comments.value = {
+                items: [...items, ...data],
+                // Se comentou ou excluiu durante a busca, o total da resposta pode já estar velho
+                total: total === totalBefore ? meta.total_items : total,
+                next_cursor: meta.next_cursor,
+                loaded: true
+            }
         } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao enviar comentário.'
-            throw err
+            console.error('Erro ao buscar mais comentários:', err)
+            if (current === session) error.value.more = 'Falha ao carregar mais comentários.'
         } finally {
-            isLoading.value.action = false
+            if (current === session) isLoading.value.more = false
+        }
+    }
+
+    async function addComment(content) {
+        if (isLoading.value.send) return
+        const current = session
+        const { type, id } = target.value
+        isLoading.value.send = true
+        try {
+            const comment = await interactionService.createComment({ target_type: type, target_id: id, content })
+            delete drafts.value[keyOf(type, id)]
+            if (current !== session) return
+            if (comments.value.loaded) {
+                comments.value.items.unshift(comment)
+                comments.value.total++
+            } else {
+                // A lista ainda não chegou ou falhou: busca de novo, já com o comentário
+                fetchComments()
+            }
+        } finally {
+            if (current === session) isLoading.value.send = false
         }
     }
 
     async function removeComment(commentId) {
-        isLoading.value.action = true
-        error.value = null
+        const current = session
         try {
             await interactionService.deleteComment(commentId)
-            currentComments.value.items = currentComments.value.items.filter(c => c.id !== commentId)
-            currentComments.value.total = Math.max(0, currentComments.value.total - 1)
-            return true
         } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao excluir comentário.'
-            throw err
-        } finally {
-            isLoading.value.action = false
+            // 404: já foi excluído em outra aba
+            if (err.response?.status !== 404) throw err
         }
+        if (current !== session) return
+        comments.value.items = comments.value.items.filter(c => c.id !== commentId)
+        comments.value.total = Math.max(0, comments.value.total - 1)
+        if (!comments.value.items.length) await fetchMoreComments()
     }
 
-    async function fetchVotes(targetType, targetId) {
+    async function fetchVotes() {
+        const current = session
+        const { type, id } = target.value
+        isLoading.value.votes = true
+        error.value.votes = null
         try {
-            const counts = await interactionService.getVotes(targetType, targetId)
-            // Salva no dicionário global usando o ID do alvo como chave
-            voteCounts.value = {
-                ...voteCounts.value,
-                [targetId]: counts
-            }
-            return counts
+            const counts = await interactionService.getVotes(type, id)
+            if (current === session) votes.value = counts
         } catch (err) {
             console.error('Erro ao buscar votos:', err)
+            if (current === session) error.value.votes = 'Falha ao carregar os votos.'
+        } finally {
+            if (current === session) isLoading.value.votes = false
         }
     }
 
-    async function toggleVote(targetType, targetId, value) {
-        isLoading.value.action = true
-        error.value = null
+    // Repetir o mesmo valor tira o voto
+    async function toggleVote(value) {
+        if (isLoading.value.vote) return
+        const current = session
+        const { type, id } = target.value
+        isLoading.value.vote = true
         try {
-            const response = await interactionService.toggleVote({
-                target_type: targetType,
-                target_id: targetId,
-                value: value
-            })
-            voteCounts.value = {
-                ...voteCounts.value,
-                [targetId]: response.counts
-            }
-            return response
-        } catch (err) {
-            error.value = err.response?.data?.message || 'Erro ao processar voto.'
-            throw err
+            const { counts } = await interactionService.toggleVote({ target_type: type, target_id: id, value })
+            if (current === session) votes.value = counts
         } finally {
-            isLoading.value.action = false
+            if (current === session) isLoading.value.vote = false
         }
     }
+
+    async function toggleCommentVote(commentId, value) {
+        if (votingComments.value.has(commentId)) return
+        const current = session
+        votingComments.value.add(commentId)
+        try {
+            const { counts } = await interactionService.toggleVote({ target_type: 'COMMENT', target_id: commentId, value })
+            if (current !== session) return
+            // Procurado agora: a lista pode ter mudado durante a espera
+            const comment = comments.value.items.find(c => c.id === commentId)
+            if (comment) comment.votes = counts
+        } finally {
+            if (current === session) votingComments.value.delete(commentId)
+        }
+    }
+
+    const getDraft = (type, id) => drafts.value[keyOf(type, id)] ?? ''
+    const setDraft = (type, id, text) => { drafts.value[keyOf(type, id)] = text }
 
     return {
-        currentComments,
-        voteCounts,
+        target,
+        comments,
+        votes,
+        votingComments,
         isLoading,
         error,
+        open,
         fetchComments,
+        fetchMoreComments,
         addComment,
         removeComment,
         fetchVotes,
-        toggleVote
+        toggleVote,
+        toggleCommentVote,
+        getDraft,
+        setDraft
     }
 })

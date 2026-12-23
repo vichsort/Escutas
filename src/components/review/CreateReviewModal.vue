@@ -1,14 +1,18 @@
 <script setup>
 import { watch, computed, nextTick } from 'vue'
-import { X, Loader2, Maximize2 } from 'lucide-vue-next'
+import { Disc, X, Loader2, Maximize2 } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { LEGACY_OPTIONS } from '@/constants/review_constants'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import ReviewModeToggle from '@/components/review/ReviewModeToggle.vue'
+import ReviewPrivacyToggle from '@/components/review/ReviewPrivacyToggle.vue'
 import TrackListSkeleton from '@/components/review/TrackListSkeleton.vue'
+import TierBadge from '@/components/review/TierBadge.vue'
+import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import { useAlbumDetails } from '@/composables/useAlbumDetails'
 import { useReviewDraft } from '@/composables/useReviewDraft'
+import { groupByDisc } from '@/utils/discs'
 
 const props = defineProps({
     isOpen: Boolean,
@@ -25,8 +29,8 @@ const {
 } = useAlbumDetails()
 
 const { 
-    tracks, reviewText, isLegacyMode, isSubmitting, error: submitError, currentAverage, 
-    initializeDraft, toggleIgnoreTrack, submitReview 
+    tracks, reviewText, isLegacyMode, isPrivate, isSubmitting, error: submitError, currentAverage, hasValidScores,
+    initializeDraft, setTrackScore, toggleIgnoreTrack, submitReview 
 } = useReviewDraft(() => props.album?.id)
 
 const router = useRouter()
@@ -46,11 +50,8 @@ watch(() => props.isOpen, async (isOpen) => {
         await loadAlbum(props.album.id)
         
         if (fullAlbum.value?.tracks) {
-            initializeDraft(fullAlbum.value, fullAlbum.value.tracks)
+            await initializeDraft(fullAlbum.value, fullAlbum.value.tracks)
         }
-    } else {
-        // Limpa o estado visual quando fecha
-        isLegacyMode.value = false
     }
 })
 
@@ -73,8 +74,12 @@ const handleSubmit = async () => {
             <div class="flex flex-col gap-4">
                 <div class="flex items-start justify-between">
                     <div class="flex items-center gap-4">
-                        <img :src="album?.cover_url" class="w-16 h-16 rounded shadow-lg object-cover"
-                            :alt="album?.name" />
+                        <img v-if="album?.cover_url" :src="album.cover_url"
+                            class="w-16 h-16 rounded shadow-lg object-cover" :alt="album?.name" />
+                        <div v-else
+                            class="w-16 h-16 flex-shrink-0 rounded flex items-center justify-center bg-gray-200 dark:bg-gray-800">
+                            <Disc class="text-gray-400 dark:text-gray-600" :size="28" />
+                        </div>
                         <div>
                             <h2 class="text-xl font-bold leading-tight truncate text-gray-900 dark:text-white">{{
                                 album?.name }}</h2>
@@ -105,16 +110,20 @@ const handleSubmit = async () => {
                 <TrackListSkeleton v-if="isLoadingTracks" :count="album?.total_tracks || 8" />
 
                 <div v-else class="space-y-1">
-                    <TrackRatingRow v-for="track in tracks" :key="track.id" :track="track"
-                        :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
-                        @update:score="(payload) => track.userScore = payload.score"
-                        @toggle-ignore="toggleIgnoreTrack" />
+                    <template v-for="disc in groupByDisc(tracks)" :key="disc.label">
+                        <DiscHeading v-if="disc.label" :label="disc.label" />
+                        <TrackRatingRow v-for="track in disc.tracks" :key="track.id" :track="track"
+                            :is-legacy-mode="isLegacyMode" :legacy-options="LEGACY_OPTIONS"
+                            @update:score="setTrackScore"
+                            @toggle-ignore="toggleIgnoreTrack" />
+                    </template>
 
                     <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
                         <textarea v-model="reviewText" rows="4" placeholder="O que você achou do álbum?"
                             class="w-full p-4 rounded-xl outline-none resize-none transition-all border
                                    bg-backgroundLight border-gray-200 text-gray-900 focus:border-primary focus:ring-1 focus:ring-primary placeholder-gray-400
                                    dark:bg-backgroundDark dark:border-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-primary"></textarea>
+                        <ReviewPrivacyToggle v-model="isPrivate" class="mt-4" />
                     </div>
                 </div>
 
@@ -129,6 +138,7 @@ const handleSubmit = async () => {
             <div class="mr-auto flex items-center gap-2">
                 <span class="text-sm uppercase font-bold text-gray-400">Média:</span>
                 <span class="text-2xl font-black text-gray-900 dark:text-white">{{ currentAverage }}</span>
+                <TierBadge v-if="!isLoadingTracks && hasValidScores" :average="currentAverage" />
             </div>
 
             <button @click="handleClose"

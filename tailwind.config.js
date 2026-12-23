@@ -1,3 +1,5 @@
+import typography from '@tailwindcss/typography'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
@@ -17,6 +19,18 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
       },
+      // Textos do blog (classe prose): sem as aspas e crases que o plugin põe em volta de citação e código
+      typography: {
+        DEFAULT: {
+          css: {
+            '--tw-prose-bullets': '#6b7280',
+            'code::before': { content: 'none' },
+            'code::after': { content: 'none' },
+            'blockquote p:first-of-type::before': { content: 'none' },
+            'blockquote p:last-of-type::after': { content: 'none' },
+          },
+        },
+      },
       keyframes: {
         'organic-spin': {
           '0%': { transform: 'rotate(0deg)' },
@@ -29,5 +43,5 @@ export default {
       }
     },
   },
-  plugins: [],
+  plugins: [typography],
 }

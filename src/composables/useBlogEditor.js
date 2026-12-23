@@ -1,13 +1,19 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useEventListener } from '@vueuse/core'
 import { useBlogStore } from '@/stores/blog_store'
 import { MENTION_ROUTES } from '@/constants/link_constants'
+import { useAuthStore } from '@/stores/auth_store'
+import { deleteCopy, listCopies, saveCopy } from '@/utils/post_copies'
+import { postErrorMessage, TITLE_MIN } from '@/utils/post_errors'
 
 const AUTOSAVE_DELAY = 1500
 
 export function useBlogEditor(postId = null) {
     const router = useRouter()
     const blogStore = useBlogStore()
+    // Guardado na abertura: se a sessão cair, a cópia continua sendo de quem escreveu
+    const userId = useAuthStore().user?.id
 
     const title = ref('')
     const coverImageUrl = ref('')
@@ -15,8 +21,29 @@ export function useBlogEditor(postId = null) {
     const isSaving = ref(false)
     const isPublishing = ref(false)
     const error = ref(null)
+    const loadError = ref(null)
     const savedPostId = ref(postId)
+    // Post existente: nada é gravado antes de o conteúdo original estar no editor
+    const isLoaded = ref(!postId)
+    // Edição de post publicado só vai ao ar pelo botão, nunca pelo autosave
+    const isPublished = ref(false)
     let autosaveTimer = null
+    let saveQueue = Promise.resolve()
+    // Alteração do usuário que ainda não foi gravada na API
+    const isDirty = ref(false)
+    const wasSaved = ref(false)
+    let lastSaveWasPublish = false
+    // Mudança feita pela própria tela, que não conta como edição
+    let isSystemChange = false
+
+    // Cópia local deste editor: existe enquanto houver algo que a API não tem
+    let copyId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    const hasLocalCopy = ref(false)
+    // Textos de outra vez que não chegaram à API. A pessoa decide sobre eles antes de escrever
+    const pendingCopies = ref(postId ? [] : listCopies(userId))
+    const pendingCopy = computed(() => pendingCopies.value[0] ?? null)
+    const isReady = computed(() => isLoaded.value && !pendingCopy.value)
+    let isLeaving = false
 
     // Mapeamento target_type para rota
     const resolveMentionRoute = (targetType, attrs) => {
@@ -32,7 +59,8 @@ export function useBlogEditor(postId = null) {
                 mentions.push({
                     target_type: node.attrs.targetType,
                     target_id: node.attrs.targetId,
-                    target_name: node.attrs.label
+                    target_name: node.attrs.label,
+                    ...(node.attrs.spotifyAlbumId && { spotify_album_id: node.attrs.spotifyAlbumId })
                 })
             }
             if (node.content) node.content.forEach(walk)
@@ -42,7 +70,7 @@ export function useBlogEditor(postId = null) {
     }
 
     const buildPayload = () => {
-        if (!editorInstance.value) return null
+        if (!isLoaded.value || !editorInstance.value || editorInstance.value.isDestroyed) return null
         const json = editorInstance.value.getJSON()
         const html = editorInstance.value.getHTML()
         return {
@@ -53,11 +81,18 @@ export function useBlogEditor(postId = null) {
         }
     }
 
-    const save = async (publish = false) => {
+    const persist = async (publish, isAutosave) => {
+        // Conferido aqui, na vez da fila: o post pode ter sido publicado depois do agendamento
+        if (isAutosave && isPublished.value) return
+
         const payload = buildPayload()
-        if (!payload || !payload.title) return
+        if (!payload) return
 
         if (publish) payload.status = 'PUBLISHED'
+
+        const wasDirty = isDirty.value
+        isDirty.value = false
+        lastSaveWasPublish = publish
 
         try {
             publish ? isPublishing.value = true : isSaving.value = true
@@ -69,7 +104,15 @@ export function useBlogEditor(postId = null) {
             } else {
                 post = await blogStore.createPost(payload)
                 savedPostId.value = post.id
+                // Recarregar passa a reabrir o rascunho. Saindo da tela, não: cancelaria a navegação do usuário
+                if (!isLeaving) router.replace({ name: 'blog-edit', params: { id: post.id } })
+                // A API cria sempre como rascunho: publicar exige o PUT
+                if (publish) post = await blogStore.updatePost(post.id, payload)
             }
+
+            isPublished.value = post.status === 'PUBLISHED'
+            wasSaved.value = true
+            updateLocalCopy()
 
             if (publish) {
                 router.push({ name: 'blog-post', params: { slug: post.slug } })
@@ -77,34 +120,161 @@ export function useBlogEditor(postId = null) {
 
             return post
         } catch (e) {
-            error.value = e.response?.data?.message || 'Erro ao salvar.'
+            isDirty.value = isDirty.value || wasDirty
+            error.value = postErrorMessage(e.response?.data) || 'Erro ao salvar.'
         } finally {
             isSaving.value = false
             isPublishing.value = false
         }
     }
 
-    const scheduleAutosave = () => {
+    // Um salvamento por vez, para o autosave não criar o mesmo post duas vezes
+    const save = (publish = false, isAutosave = false) => {
+        saveQueue = saveQueue.then(() => persist(publish, isAutosave))
+        return saveQueue
+    }
+
+    const retrySave = () => save(lastSaveWasPublish)
+
+    const needsTitle = computed(() => !savedPostId.value && title.value.trim().length < TITLE_MIN)
+
+    // Post já criado vai mesmo sem título, para o erro da API aparecer
+    const canAutosave = () => isReady.value && !isPublished.value && !needsTitle.value
+
+    // Guarda o que a API ainda não tem, ou apaga a cópia quando não falta mais nada
+    const updateLocalCopy = () => {
+        const content = editorInstance.value
+        if (isDirty.value && !isBlankDraft()) {
+            // Com o editor já fechado, a última cópia é a que vale
+            if (!content || content.isDestroyed) return
+            hasLocalCopy.value = saveCopy(userId, {
+                id: copyId,
+                postId: savedPostId.value,
+                title: title.value,
+                coverImageUrl: coverImageUrl.value,
+                content: content.getHTML()
+            })
+        } else {
+            deleteCopy(userId, copyId)
+            hasLocalCopy.value = false
+        }
+    }
+
+    // Toda edição da pessoa passa por aqui: título, capa e texto
+    const handleChange = () => {
+        if (isSystemChange || !isReady.value) return
+        isDirty.value = true
+        updateLocalCopy()
         clearTimeout(autosaveTimer)
         autosaveTimer = setTimeout(() => {
-            if (title.value) save(false)
+            if (canAutosave()) save(false, true)
         }, AUTOSAVE_DELAY)
+    }
+
+    // Post novo que voltou a ficar vazio não tem o que perder
+    const isBlankDraft = () => !savedPostId.value && !title.value && !coverImageUrl.value
+        && (editorInstance.value?.isEmpty ?? true)
+
+    const hasUnsavedChanges = () => isDirty.value && !isBlankDraft()
+
+    // Fechar ou recarregar a aba não espera o salvamento: o navegador pergunta antes
+    useEventListener(window, 'beforeunload', (event) => {
+        if (hasUnsavedChanges() || isSaving.value || isPublishing.value) event.preventDefault()
+    })
+
+    // Segura a saída da tela até gravar o que falta, enquanto o editor ainda existe.
+    // Devolve false se sobrou texto que o autosave não pode gravar (sem título, publicado ou erro da API)
+    const saveBeforeLeave = async () => {
+        isLeaving = true
+        await saveQueue
+        // Repete porque dá para digitar durante o salvamento
+        while (isDirty.value && canAutosave()) {
+            if (!await save(false, true)) break
+        }
+        if (hasUnsavedChanges()) return false
+        clearTimeout(autosaveTimer)
+        return true
+    }
+
+    // O usuário desistiu de sair: o editor volta ao normal
+    const cancelLeave = () => { isLeaving = false }
+
+    // Sem contar como edição e fora do histórico, senão o desfazer esvaziaria o post
+    const setEditorContent = (html) => {
+        editorInstance.value.chain()
+            .setMeta('addToHistory', false)
+            .setContent(html, { emitUpdate: false })
+            .run()
     }
 
     const initWithPost = (post) => {
         title.value = post.title
         coverImageUrl.value = post.cover_image_url || ''
         savedPostId.value = post.id
+        isPublished.value = post.status === 'PUBLISHED'
+        setEditorContent(post.content)
+
+        const isSame = (copy) => copy.title === title.value && copy.coverImageUrl === coverImageUrl.value
+            && copy.content === editorInstance.value.getHTML()
+        const copies = listCopies(userId, post.id)
+        copies.filter(isSame).forEach(copy => deleteCopy(userId, copy.id))
+        pendingCopies.value = copies.filter(copy => !isSame(copy))
+        isLoaded.value = true
+    }
+
+    const loadPost = async () => {
+        loadError.value = null
+        try {
+            initWithPost(await blogStore.fetchMyPost(postId))
+        } catch (e) {
+            loadError.value = e.response?.data?.message || 'Erro ao carregar o post.'
+        }
+    }
+
+    const restoreCopy = () => {
+        const copy = pendingCopy.value
+        title.value = copy.title
+        coverImageUrl.value = copy.coverImageUrl
+        setEditorContent(copy.content)
+        // Continua na mesma cópia. Outras que existam são oferecidas na próxima vez
+        copyId = copy.id
+        pendingCopies.value = []
+        handleChange()
+    }
+
+    const discardCopy = () => {
+        deleteCopy(userId, pendingCopy.value.id)
+        pendingCopies.value = pendingCopies.value.slice(1)
     }
 
     const initWithMention = (targetType, targetId, targetName) => {
         // Pré-popula menção vinda do ReviewGuide
-        if (!editorInstance.value) return
-        editorInstance.value.commands.insertContent({
+        const editor = editorInstance.value
+        if (!editor) return
+        // O texto restaurado pode já ter a menção
+        if (extractMentions(editor.getJSON()).some(m => m.target_type === targetType && m.target_id === targetId)) return
+
+        // Quem inseriu foi a tela, não o usuário
+        isSystemChange = true
+        editor.chain().setTextSelection(editor.state.doc.content.size).insertContent({
             type: 'mention',
-            attrs: { targetType, targetId, label: targetName }
-        })
+            attrs: { id: targetId, targetType, targetId, label: targetName }
+        }).run()
+        isSystemChange = false
+        // Com um texto restaurado, a cópia precisa levar a menção
+        if (isDirty.value) handleChange()
     }
+
+    // O que a tela mostra sobre o salvamento
+    const saveStatus = computed(() => {
+        if (isSaving.value || isPublishing.value) return 'saving'
+        if (error.value) return 'failed'
+        if (isDirty.value && !hasLocalCopy.value) return isBlankDraft() ? null : 'unsaved'
+        if (isDirty.value && isPublished.value) return 'local-published'
+        if (isDirty.value && needsTitle.value) return 'local-untitled'
+        if (isDirty.value) return 'pending'
+        return wasSaved.value ? 'saved' : null
+    })
 
     return {
         title,
@@ -113,10 +283,22 @@ export function useBlogEditor(postId = null) {
         isSaving,
         isPublishing,
         error,
+        loadError,
+        saveStatus,
         savedPostId,
+        isLoaded,
+        isReady,
+        pendingCopy,
+        hasLocalCopy,
+        isPublished,
         save,
-        scheduleAutosave,
-        initWithPost,
+        retrySave,
+        handleChange,
+        restoreCopy,
+        discardCopy,
+        saveBeforeLeave,
+        cancelLeave,
+        loadPost,
         initWithMention,
         resolveMentionRoute,
         extractMentions

@@ -1,10 +1,15 @@
 import { ref, computed, toValue } from 'vue'
 import { useReviewStore } from '@/stores/reviews_store'
 import { useDraftsStore } from '@/stores/drafts_store'
+import { useSettingsStore } from '@/stores/settings_store'
+import { useToast } from '@/composables/useToast'
+import { getRatingError } from '@/utils/review_scores'
 
 export function useReviewDraft(albumIdParam) {
     const reviewStore = useReviewStore()
     const draftsStore = useDraftsStore()
+    const settingsStore = useSettingsStore()
+    const { toastError } = useToast()
 
     // toValue resolve ref, computed E getter function (() => value)
     const currentId = computed(() => toValue(albumIdParam))
@@ -36,12 +41,7 @@ export function useReviewDraft(albumIdParam) {
 
     const isLegacyMode = computed({
         get: () => activeDraft.value?.isLegacyMode || false,
-        set: (val) => { 
-            if (activeDraft.value) {
-                activeDraft.value.isLegacyMode = val
-                draftsStore.touchDraft(currentId.value)
-            }
-        }
+        set: (val) => draftsStore.setLegacyMode(currentId.value, val)
     })
 
     const isPrivate = computed({
@@ -56,10 +56,32 @@ export function useReviewDraft(albumIdParam) {
 
     const currentAverage = computed(() => draftsStore.getDraftAverage(currentId.value))
 
-    const initializeDraft = (albumData, rawTracks) => {
+    const ratingError = computed(() => getRatingError(tracks.value, isLegacyMode.value))
+    const hasValidScores = computed(() => !ratingError.value)
+
+    const initializeDraft = async (albumData, rawTracks) => {
         if (!albumData || !rawTracks) return
-        draftsStore.initDraft(albumData, rawTracks)
+
+        let defaults = null
+        if (!draftsStore.drafts[albumData.id]) {
+            try {
+                defaults = await settingsStore.ensureLoaded()
+            } catch {
+                // Sem isto, quem prefere privada publicaria como pública sem perceber
+                toastError('Suas preferências não carregaram. Confira a privacidade antes de publicar.')
+            }
+        }
+
+        draftsStore.initDraft(albumData, rawTracks, defaults)
         error.value = null
+    }
+
+    const setTrackScore = ({ trackId, score }) => {
+        const track = activeDraft.value?.tracks.find(t => t.id === trackId)
+        if (!track) return
+        track.userScore = score
+        track.isRated = true
+        draftsStore.touchDraft(currentId.value)
     }
 
     const toggleIgnoreTrack = (trackId) => {
@@ -73,6 +95,11 @@ export function useReviewDraft(albumIdParam) {
 
     const submitReview = async () => {
         if (!activeDraft.value) return false
+
+        if (ratingError.value) {
+            error.value = ratingError.value
+            return false
+        }
 
         try {
             isSubmitting.value = true
@@ -90,7 +117,8 @@ export function useReviewDraft(albumIdParam) {
                     is_ignored: t.isIgnored
                 })),
                 review_text: draft.reviewText,
-                is_private: draft.isPrivate
+                is_private: draft.isPrivate,
+                rating_mode: draft.isLegacyMode ? 'legacy' : 'numeric'
             }
 
             await reviewStore.createReview(payload)
@@ -98,7 +126,10 @@ export function useReviewDraft(albumIdParam) {
             return true 
 
         } catch (e) {
-            error.value = e.response?.data?.message || "Erro ao salvar review."
+            // O 429 já aparece no toast do api_service
+            if (e.response?.status !== 429) {
+                error.value = e.response?.data?.message || "Erro ao salvar review."
+            }
             return false
         } finally {
             isSubmitting.value = false
@@ -113,7 +144,9 @@ export function useReviewDraft(albumIdParam) {
         error,
         isPrivate,
         currentAverage,
+        hasValidScores,
         initializeDraft,
+        setTrackScore,
         toggleIgnoreTrack,
         submitReview
     }

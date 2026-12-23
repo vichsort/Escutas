@@ -10,10 +10,6 @@ import AppSidebar from '@/components/layout/AppSidebar.vue'
 
     <main class="flex-1 overflow-y-auto relative bg-background-light dark:bg-background-dark">
       <div class="min-h-full">
-        <header class="sticky top-0 z-10 p-4 flex justify-end">
-          <slot name="header-actions" />
-        </header>
-
         <slot />
       </div>
     </main>

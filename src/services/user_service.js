@@ -30,6 +30,13 @@ class UserService {
         return response.data.data
     }
 
+    async getUserPosts(userParam, page = 1, perPage = 10) {
+        const response = await api.get(`/users/${userParam}/posts`, {
+            params: { page, per_page: perPage }
+        })
+        return response.data.data
+    }
+
     async getUserStats(userParam) {
         const response = await api.get(`/users/${userParam}/stats`)
         return response.data.data

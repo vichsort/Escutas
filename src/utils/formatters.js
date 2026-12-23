@@ -1,10 +1,19 @@
+// O dia é sempre o de Brasília, como na API, e não o do fuso do aparelho
+const TIME_ZONE = 'America/Sao_Paulo'
+
 /**
  * Soma a duração de um array de faixas e retorna no formato do Spotify (ex: "37min 54s" ou "1 h 15 min")
  */
 export function formatAlbumDuration(tracks = []) {
     if (!tracks || tracks.length === 0) return '0 s'
 
-    const totalMs = tracks.reduce((acc, track) => acc + (Number(track.duration_ms) || 0), 0)
+    return formatDuration(tracks.reduce((acc, track) => acc + (Number(track.duration_ms) || 0), 0))
+}
+
+/**
+ * Formata uma duração em milissegundos (ex: "37min 54s" ou "1h 15min")
+ */
+export function formatDuration(totalMs) {
     const totalSeconds = Math.floor(totalMs / 1000)
     
     const hours = Math.floor(totalSeconds / 3600)
@@ -62,6 +71,42 @@ export function formatDate(dateString) {
     return new Date(dateString).toLocaleDateString('pt-BR', {
         day: '2-digit',
         month: 'short',
-        year: 'numeric'
+        year: 'numeric',
+        timeZone: TIME_ZONE
     })
+}
+
+/**
+ * Formata uma data como dd/mm/aaaa
+ */
+export function formatShortDate(dateString) {
+    if (!dateString) return ''
+    return new Date(dateString).toLocaleDateString('pt-BR', { timeZone: TIME_ZONE })
+}
+
+/**
+ * Formata data e hora como dd/mm/aaaa, hh:mm
+ */
+export function formatDateTime(dateString) {
+    if (!dateString) return ''
+    return new Date(dateString).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: TIME_ZONE })
+}
+
+/**
+ * Mês (1-12) e ano de uma data em Brasília; sem argumento, os atuais
+ */
+export function getMonthYear(date = new Date()) {
+    const [month, year] = new Date(date)
+        .toLocaleDateString('en-US', { month: 'numeric', year: 'numeric', timeZone: TIME_ZONE })
+        .split('/')
+        .map(Number)
+    return { month, year }
+}
+
+/**
+ * Data que aparece em um post: a de publicação ou, fora do ar, a de criação.
+ * Pelo status: um post que saiu do ar continua com o published_at de quando foi publicado
+ */
+export function getPostDate(post) {
+    return (post.status === 'PUBLISHED' && post.published_at) || post.created_at
 }

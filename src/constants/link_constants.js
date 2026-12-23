@@ -1,4 +1,4 @@
-import { Home, Search, Library, BookOpen } from 'lucide-vue-next'
+import { Home, Compass, Search, Library, BookOpen } from 'lucide-vue-next'
 
 export const SIDEBAR_LINKS = [
     { 
@@ -7,11 +7,17 @@ export const SIDEBAR_LINKS = [
         icon: Home, 
         requiresAuth: false 
     },
-    { 
-        name: 'Explorar', 
-        to: '/search', 
-        icon: Search, 
-        requiresAuth: false 
+    {
+        name: 'Explorar',
+        to: '/explore',
+        icon: Compass,
+        requiresAuth: false
+    },
+    {
+        name: 'Buscar',
+        to: '/search',
+        icon: Search,
+        requiresAuth: false
     },
     { 
         name: 'Sua Biblioteca', 
@@ -21,7 +27,7 @@ export const SIDEBAR_LINKS = [
     },
     { 
         name: 'Blog', 
-        to: '/blog-home', 
+        to: '/blog', 
         icon: BookOpen, 
         requiresAuth: false 
     }
@@ -30,6 +36,7 @@ export const SIDEBAR_LINKS = [
 export const MENTION_ROUTES = {
     REVIEW: (mention) => ({ name: 'review-details', params: { id: mention.target_id } }),
     ARTIST: (mention) => ({ name: 'artist', params: { id: mention.target_id } }),
-    ALBUM: (mention) => ({ name: 'create-review', params: { id: mention.target_id } }),
-    TRACK: (mention) => ({ name: 'create-review', params: { id: mention.spotify_album_id } })
+    ALBUM: (mention) => ({ name: 'album', params: { id: mention.target_id } }),
+    // Menção antiga pode não ter o álbum da faixa: aí não há para onde ir
+    TRACK: (mention) => mention.spotify_album_id ? { name: 'album', params: { id: mention.spotify_album_id } } : null
 }

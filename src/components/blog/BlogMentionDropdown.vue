@@ -1,13 +1,24 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { Disc, Mic2, BookOpen, Music } from 'lucide-vue-next'
 
 const props = defineProps({
     items: { type: Array, default: () => [] },
+    status: { type: String, default: 'done' }, // 'short' | 'searching' | 'done' | 'failed'
     command: { type: Function, required: true }
 })
 
 const selectedIndex = ref(0)
+// A lista nova pode ser menor que a posição marcada na anterior
+watch(() => props.items, () => { selectedIndex.value = 0 })
+
+const EMPTY_TEXTS = {
+    short: 'Digite pelo menos 2 letras para buscar um artista, álbum, faixa ou review.',
+    searching: 'Buscando...',
+    done: 'Nenhum resultado encontrado.',
+    failed: 'A busca falhou. Continue digitando para tentar de novo.'
+}
+const emptyText = computed(() => EMPTY_TEXTS[props.status])
 
 const TYPE_CONFIG = {
     ARTIST: { icon: Mic2, label: 'Artista' },
@@ -28,6 +39,8 @@ const selectItem = (item) => {
 }
 
 const onKeyDown = ({ event }) => {
+    // Sem opções, as teclas continuam sendo do texto
+    if (!props.items.length) return false
     if (event.key === 'ArrowUp') {
         selectedIndex.value = (selectedIndex.value - 1 + props.items.length) % props.items.length
         return true
@@ -51,8 +64,8 @@ defineExpose({ onKeyDown })
 <template>
     <div class="w-72 rounded-xl bg-white dark:bg-surfaceDark border border-gray-200 dark:border-gray-800 shadow-xl overflow-hidden">
 
-        <div v-if="items.length === 0" class="px-4 py-3 text-sm text-gray-400 dark:text-gray-500">
-            Nenhum resultado encontrado.
+        <div v-if="items.length === 0" role="status" class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
+            {{ emptyText }}
         </div>
 
         <ul v-else class="py-1 max-h-64 overflow-y-auto">
@@ -85,3 +98,14 @@ defineExpose({ onKeyDown })
 
     </div>
 </template>
+
+<style>
+/* O menu já tem fundo e borda próprios: tira a caixa escura padrão do tippy */
+.tippy-box[data-theme~='mention'] {
+    background-color: transparent;
+}
+
+.tippy-box[data-theme~='mention'] > .tippy-content {
+    padding: 0;
+}
+</style>

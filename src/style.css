@@ -7,3 +7,29 @@
     @apply bg-backgroundLight text-gray-900 dark:bg-backgroundDark dark:text-white transition-colors duration-300 font-sans antialiased;
   }
 }
+
+/* Texto do blog, no editor e na leitura. O HTML vem pronto da API, então o Tailwind não vê estas classes */
+.prose a:not(.mention-chip) {
+  @apply text-green-700 underline [overflow-wrap:anywhere] dark:text-primary;
+}
+
+/* O editor põe um parágrafo dentro de cada item: sem isto, a lista fica toda espaçada */
+.prose li > p {
+  @apply my-1;
+}
+
+.prose .tiptap > :first-child {
+  @apply mt-0;
+}
+
+.prose :not(pre) > code {
+  @apply rounded bg-gray-200/70 px-1 py-0.5 dark:bg-white/10;
+}
+
+.prose .mention-chip {
+  @apply rounded bg-primary/10 px-1 py-0.5 font-medium text-green-700 no-underline dark:bg-primary/20 dark:text-primary;
+}
+
+.prose a.mention-chip:hover {
+  @apply underline;
+}

@@ -2,16 +2,21 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { BookOpen } from 'lucide-vue-next'
-import { formatDate } from '@/utils/formatters'
+import { formatDate, getPostDate } from '@/utils/formatters'
+import AuthorLink from '@/components/users/AuthorLink.vue'
 
 const props = defineProps({
     post: { type: Object, required: true },
-    viewMode: { type: String, default: 'grid', validator: (v) => ['grid', 'list'].includes(v) }
+    viewMode: { type: String, default: 'grid', validator: (v) => ['grid', 'list'].includes(v) },
+    // Na comunidade; nas listas de uma pessoa só, o autor é sempre o mesmo
+    showAuthor: { type: Boolean, default: false }
 })
 
 const router = useRouter()
 
-const handleClick = () => {
+const handleClick = (event) => {
+    // O nome do autor tem o próprio link
+    if (event.target.closest('a')) return
     router.push({ name: 'blog-post', params: { slug: props.post.slug } })
 }
 
@@ -20,9 +25,9 @@ const excerpt = computed(() => {
     return ''
 })
 
-const formattedDate = computed(() => formatDate(props.post.published_at || props.post.created_at))
+const isDraft = computed(() => props.post.status !== 'PUBLISHED')
 
-const isDraft = computed(() => !props.post.published_at)
+const formattedDate = computed(() => formatDate(getPostDate(props.post)))
 </script>
 
 <template>
@@ -72,7 +77,11 @@ const isDraft = computed(() => !props.post.published_at)
                 {{ excerpt }}
             </p>
 
-            <span class="text-xs text-gray-400 dark:text-gray-500 mt-1.5">
+            <span v-if="showAuthor" class="text-xs text-gray-500 dark:text-gray-400 truncate mt-1.5">
+                por <AuthorLink :author="post.author" class="font-bold text-gray-900 dark:text-white" />
+            </span>
+
+            <span class="text-xs text-gray-400 dark:text-gray-500" :class="showAuthor ? 'mt-0.5' : 'mt-1.5'">
                 {{ formattedDate }}
             </span>
         </div>

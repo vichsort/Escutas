@@ -7,11 +7,12 @@ class InteractionService {
         return response.data.data
     }
 
-    async getComments(targetType, targetId, page = 1, perPage = 10) {
+    // cursor: o meta.next_cursor da resposta anterior, para continuar a lista
+    async getComments(targetType, targetId, { perPage = 10, cursor } = {}) {
         const response = await api.get(`/interactions/${targetType}/${targetId}/comments`, {
-            params: { page, per_page: perPage }
+            params: { per_page: perPage, cursor }
         })
-        return response.data // Retorna o objeto paginado
+        return response.data // Retorna { data: [comentários], meta: { total_items, next_cursor, ... } }
     }
 
     async deleteComment(commentId) {
@@ -22,12 +23,12 @@ class InteractionService {
     async toggleVote(payload) {
         // payload: { target_id, target_type, value: 1 ou -1 }
         const response = await api.post('/interactions/vote', payload)
-        return response.data.data // Retorna { action: "added|removed", counts: {...} }
+        return response.data.data // Retorna { action: "added|updated|removed", counts: {...} }
     }
 
     async getVotes(targetType, targetId) {
         const response = await api.get(`/interactions/${targetType}/${targetId}/votes`)
-        return response.data.data // Retorna o dicionário de counts
+        return response.data.data // Retorna { upvotes, downvotes, score, user_vote }
     }
 }
 

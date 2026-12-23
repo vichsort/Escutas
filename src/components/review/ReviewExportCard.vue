@@ -1,10 +1,15 @@
 <script setup>
-import { Music2 } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { Disc, Music2 } from 'lucide-vue-next'
+import { formatScore } from '@/utils/review_scores'
+import { groupByDisc } from '@/utils/discs'
+import DiscHeading from '@/components/review/DiscHeading.vue'
 
-defineProps({
-    review: { type: Object, required: true },
-    userName: { type: String, default: '' }
+const props = defineProps({
+    review: { type: Object, required: true }
 })
+
+const isLegacy = computed(() => props.review.rating_mode === 'legacy')
 
 const getScoreColor = (score) => {
     if (score >= 9.5) return 'text-yellow-400'
@@ -23,10 +28,14 @@ const getScoreColor = (score) => {
             <div class="flex flex-col items-center gap-6 w-1/3 min-w-[220px] text-center shrink-0">
                 <div class="relative w-full aspect-square rounded-2xl overflow-hidden shadow-2xl bg-black">
                     <img
+                        v-if="review.cover_url"
                         :src="review.cover_url"
                         class="w-full h-full object-cover"
                         crossorigin="anonymous"
                     />
+                    <div v-else class="w-full h-full flex items-center justify-center">
+                        <Disc class="text-gray-600" :size="72" />
+                    </div>
                 </div>
 
                 <div class="w-full space-y-3">
@@ -57,25 +66,29 @@ const getScoreColor = (score) => {
                 </div>
 
                 <div class="flex flex-col gap-0 w-full">
-                    <div
-                        v-for="track in review.tracks"
-                        :key="track.id"
-                        class="py-3 px-2 rounded-lg border-b border-dashed border-gray-200 dark:border-gray-800 last:border-0 w-full grid grid-cols-[32px_1fr_48px] gap-6 items-center"
-                    >
-                        <span class="text-sm font-mono text-gray-500 text-center shrink-0">
-                            {{ track.track_number }}
-                        </span>
+                    <template v-for="disc in groupByDisc(review.tracks)" :key="disc.label">
+                        <DiscHeading v-if="disc.label" :label="disc.label" />
+                        <div
+                            v-for="track in disc.tracks"
+                            :key="track.id"
+                            class="py-3 px-2 rounded-lg border-b border-dashed border-gray-200 dark:border-gray-800 last:border-0 w-full grid gap-6 items-center"
+                            :class="isLegacy ? 'grid-cols-[32px_1fr_112px]' : 'grid-cols-[32px_1fr_48px]'"
+                        >
+                            <span class="text-sm font-mono text-gray-500 text-center shrink-0">
+                                {{ track.track_number }}
+                            </span>
 
-                        <span class="text-lg font-medium text-gray-700 dark:text-gray-200 truncate min-w-0 block pb-1 leading-relaxed"
-                            :title="track.track_name">
-                            {{ track.track_name }}
-                        </span>
+                            <span class="text-lg font-medium text-gray-700 dark:text-gray-200 truncate min-w-0 block pb-1 leading-relaxed"
+                                :title="track.track_name">
+                                {{ track.track_name }}
+                            </span>
 
-                        <div class="text-lg font-bold font-mono text-right shrink-0"
-                            :class="track.is_ignored ? 'text-gray-400' : getScoreColor(track.score)">
-                            {{ track.is_ignored ? '—' : track.score }}
+                            <div class="text-lg font-bold font-mono text-right shrink-0"
+                                :class="track.is_ignored ? 'text-gray-400' : getScoreColor(track.score)">
+                                {{ track.is_ignored ? '—' : formatScore(track.score, isLegacy) }}
+                            </div>
                         </div>
-                    </div>
+                    </template>
                 </div>
             </div>
 
@@ -89,7 +102,7 @@ const getScoreColor = (score) => {
                 <span class="text-base font-bold tracking-tight">Escutas.app</span>
             </div>
             <span class="text-sm font-medium truncate max-w-[200px]">
-                Review por {{ userName || review.user_name }}
+                Review por {{ review.author.display_name || 'Usuário do Escutas' }}
             </span>
         </div>
 
