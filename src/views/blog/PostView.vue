@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useBlogPost } from '@/composables/useBlogPost'
 import { formatShortDate } from '@/utils/formatters'
 import AuthorLink from '@/components/users/AuthorLink.vue'
+import InteractionSection from '@/components/interactions/InteractionSection.vue'
 import BlogMentionChip from '@/components/blog/BlogMentionChip.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -73,6 +74,10 @@ const confirmDelete = async () => {
                     <BlogMentionChip v-for="mention in post.mentions" :key="mention.target_id" :mention="mention" />
                 </div>
             </div>
+
+            <!-- Até a busca começar, a store ainda tem o post da tela anterior -->
+            <InteractionSection v-if="post.slug === route.params.slug" target-type="POST" :target-id="post.id"
+                class="mt-8" />
 
         </template>
 

@@ -9,6 +9,7 @@ import ReviewHeader from '@/components/review/ReviewHeader.vue'
 import ReviewActionFooter from '@/components/review/ReviewActionFooter.vue'
 import ReviewGuide from '@/components/review/ReviewGuide.vue'
 import ReviewExportCard from '@/components/review/ReviewExportCard.vue'
+import InteractionSection from '@/components/interactions/InteractionSection.vue'
 import DiscHeading from '@/components/review/DiscHeading.vue'
 import TrackRatingRow from '@/components/review/TrackRatingRow.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -103,6 +104,10 @@ watch(() => route.params.id, fetchReviewData)
                 :review-text="review.review_text"
                 @blog-post="handleBlogPost"
             />
+
+            <!-- Até a busca começar, a store ainda tem a review da tela anterior -->
+            <InteractionSection v-if="!isEditing && review.id === route.params.id" target-type="REVIEW"
+                :target-id="review.id" class="max-w-3xl" />
 
             <section v-if="!isEditing" class="pt-4 border-t border-gray-200 dark:border-gray-800/50">
                 <div class="flex items-center justify-between mb-6">
