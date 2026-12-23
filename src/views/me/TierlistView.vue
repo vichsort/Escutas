@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/users_store'
 import { useAuthStore } from '@/stores/auth_store'
+import { MONTH_NAMES } from '@/constants/month_constants'
 import { getMonthYear } from '@/utils/formatters'
 import TierlistExport from '@/components/me/TierlistExport.vue'
 import { ChevronLeft, Download } from 'lucide-vue-next'
@@ -21,11 +22,6 @@ const month = Number(route.query.month) || now.month
 const year = Number(route.query.year) || now.year
 
 const TIERS = ['S', 'A', 'B', 'C', 'D', 'E']
-
-const MONTH_NAMES = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-]
 
 const label = computed(() => `${MONTH_NAMES[month - 1]} ${year}`)
 

@@ -6,6 +6,7 @@ import { usePreferencesStore } from '@/stores/preferences_store'
 import BlogHeader from '@/components/blog/BlogHeader.vue'
 import BlogPostList from '@/components/blog/BlogPostList.vue'
 import ExploreSection from '@/components/explore/ExploreSection.vue'
+import WrappedLink from '@/components/me/WrappedLink.vue'
 import SkeletonGrid from '@/components/ui/SkeletonGrid.vue'
 
 const blogStore = useBlogStore()
@@ -20,6 +21,8 @@ onMounted(blogStore.fetchMyPosts)
 <template>
     <div class="max-w-[1400px] mx-auto p-6 md:p-8 lg:p-12 space-y-10">
         <BlogHeader title="Seus posts" />
+
+        <WrappedLink class="max-w-2xl" />
 
         <ExploreSection v-if="drafts.length" title="Rascunhos" description="Só você vê." :icon="FilePen"
             :items="drafts" empty-text="Nenhum rascunho.">

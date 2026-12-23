@@ -1,10 +1,15 @@
 import api from '@/services/api_service'
 
 class WrappedService {
-    async generateMonthlyWrapped(payload = {}) {
-        // payload: { month: 4, year: 2026 } (Opcional, backend assume a data atual se vazio)
-        const response = await api.post('/wrapped/generate-monthly', payload)
-        return response.data
+    // O que já foi gerado para o mês; generated_at nulo: nada ainda
+    async getMonthlyWrapped(month, year) {
+        const response = await api.get('/wrapped/monthly', { params: { month, year } })
+        return response.data.data
+    }
+
+    async generateMonthlyWrapped(month, year) {
+        const response = await api.post('/wrapped/generate-monthly', { month, year })
+        return response.data.data
     }
 }
 

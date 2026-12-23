@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import CalendarMonth from '@/components/me/CalendarMonth.vue'
+import { MONTH_NAMES } from '@/constants/month_constants'
 
 const props = defineProps({
     month: { type: Number, required: true },
@@ -10,11 +11,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:month', 'update:year'])
-
-const MONTH_NAMES = [
-    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-]
 
 const label = computed(() => `${MONTH_NAMES[props.month - 1]} ${props.year}`)
 
